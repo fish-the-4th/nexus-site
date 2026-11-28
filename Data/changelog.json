@@ -68,7 +68,7 @@
   {
     "title": "Version 1.6",
     "type": "new",
-    "date": "2026-11-26",
+    "date": "2026-11-27",
     "text": "- New Honeypot feature apart of Automod. If you don`t know what a honeypot is: A honeypot is meant to ban off hacked accounts due to the bots controlling them will just send messages anywhere, a honeypot is meant to track a message sent in a trap channel and flag the account as a bot.\n  - Only works in dashboard, no command support.\n  - Setup a honeypot channel where Nexus takes care of everything, do an easy setup and ban anyone who types in your channel will become banned.\n- Multiple bug fixes for tickets.\n- Dashboard changes: Personal dashboard is now in one central area with all the same dashboard tools, option to filter results to a certain server if you would like to.\n- Removed direct support, no longer a feature."
   }
 ]
