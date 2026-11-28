@@ -17,7 +17,13 @@
       "status": "identified",
       "date": "2026-11-28",
       "ends": "2026-11-28",
-      "message": "Out hosting service, Wispbyte currently has some nodes down including the one Nexus is running on."
+      "message": "Out hosting service, Wispbyte currently has some nodes down including the one Nexus is running on.",
+      "updates": [
+        {
+          "date": "2026-11-28",
+          "text": "Nexus is back online though the dashboard is still in this outage."
+        }
+      ]
     }
   ]
 }
