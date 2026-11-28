@@ -11,6 +11,13 @@
       "status": "resolved",
       "date": "2026-11-20",
       "message": "All testing is finished as the recent 1.4 update was released"
+    },
+    {
+      "title": "Hosting Outage",
+      "status": "identified",
+      "date": "2026-11-28",
+      "ends": "2026-11-28",
+      "message": "Out hosting service, Wispbyte currently has some nodes down including the one Nexus is running on."
     }
   ]
 }
