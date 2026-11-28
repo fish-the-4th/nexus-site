@@ -1,5 +1,5 @@
 {
-  "sections": [
+  "staff": [
     {
       "id": "development",
       "title": "Development",
@@ -42,7 +42,19 @@
     {
       "id": "support",
       "title": "Support Staff",
-      "members": []
+      "members": [
+        {
+          "displayName": "Red_OP",
+          "username": "realredop",
+          "avatar": "red.op.avatar.webp",
+          "rank": "Jr. Support Team",
+          "color": "#c27c0e"
+        }
+      ]
     }
-  ]
+  ],
+  "helpers": [],
+  "ambassadors": [],
+  "testers": [],
+  "council": []
 }
