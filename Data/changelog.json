@@ -70,5 +70,11 @@
     "type": "new",
     "date": "2026-11-27",
     "text": "- New Honeypot feature apart of Automod. If you don`t know what a honeypot is: A honeypot is meant to ban off hacked accounts due to the bots controlling them will just send messages anywhere, a honeypot is meant to track a message sent in a trap channel and flag the account as a bot.\n  - Only works in dashboard, no command support.\n  - Setup a honeypot channel where Nexus takes care of everything, do an easy setup and ban anyone who types in your channel will become banned.\n- Multiple bug fixes for tickets.\n- Dashboard changes: Personal dashboard is now in one central area with all the same dashboard tools, option to filter results to a certain server if you would like to.\n- Removed direct support, no longer a feature."
+  },
+  {
+    "title": "Version 1.7",
+    "type": "new",
+    "date": "2026-11-29",
+    "text": "This update is a **complete rebuild of the ticket system**, now set up entirely on the dashboard.\n- The \"ticket setup\" and \"ticket panel\" commands are removed. Existing tickets and panels carry over automatically.\n- Ticket categories, each with its own support roles, pings, up to 5 questions and a custom welcome message.\n- Tickets can now be private threads instead of channels.\n- Panels can use buttons or a dropdown menu, with custom embed styling and a live preview.\n- Claim, transfer and assign tickets, with Low, Normal, High and Urgent priority levels.\n- Closed tickets can be kept with Reopen and Delete buttons, or deleted straight away.\n- **Encrypted transcripts**, only readable with the link. Sent to your log channel and the ticket opener, deleted after 90 days.\n- Ticket limits, cooldowns, auto-close with a warning, and a ticket blacklist.\n- Permission manager to choose exactly what openers, added members and staff can do.\n- Staff stats: tickets claimed and closed, messages and average reply time.\n- New commands: claim, unclaim, transfer, priority, rename, reopen, delete, blacklist and stats.\n- Bug fixes: tickets no longer break when a channel fails to delete, and hand-deleted tickets no longer block new ones."
   }
 ]
