@@ -35,7 +35,7 @@
     {
       "name": "Tickets Expansion",
       "description": "An expansion on how tickets work, such as more panels, advanced permissions, transcription, more logging options, and much more.",
-      "status": "development",
+      "status": "launched",
       "tags": [
         "Tickets"
       ]
