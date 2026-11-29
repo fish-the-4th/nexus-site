@@ -17,7 +17,7 @@
 <header class="page-hero">
   <div class="wrap narrow">
     <h1>Privacy</h1>
-    <p>What Nexus keeps, why it keeps it, how long it stays, and how to ask for it to be removed. Last updated 23 November 2026.</p>
+    <p>What Nexus keeps, why it keeps it, how long it stays, and how to ask for it to be removed. Last updated 28 November 2026.</p>
   </div>
 </header>
 
@@ -67,6 +67,7 @@
       <tr><td>Uptime history</td><td>One record for each minute Nexus was online, used for the status calendar. It holds only the time, nothing about any person or server.</td><td>120 days</td></tr>
       <tr><td>Past staff applications and reports</td><td>No longer collected. Records from when the site had Apply and Report pages may still exist: your user ID, the position or report type, when you sent it, its outcome, who handled it and when. Your answers and images were never kept by Nexus or the website.</td><td>Until removal is requested</td></tr>
       <tr><td>Support server message count</td><td>No longer collected. An old running count of how many messages you sent in the Nexus support server may still exist. The messages themselves were never saved.</td><td>Until removal is requested</td></tr>
+      <tr><td>Premium</td><td>Only when a server buys Premium: the server ID, the user ID of whoever bought it, the Paddle customer and subscription IDs, the plan, its status (active, cancelled, past due) and when the current period ends. Card numbers, billing addresses and other payment details are never sent to Nexus. Paddle keeps them.</td><td>While the subscription is active, then up to 7 years for tax and refund records</td></tr>
       <tr><td>Data wipe requests</td><td>Server ID and name, the server owner, who ran the request, its status and the times.</td><td>Until the request is deleted</td></tr>
     </tbody>
   </table>
@@ -77,7 +78,8 @@
     <li><strong style="color:var(--text)">The text of messages.</strong> Activity stats count messages, they don't save them. AutoMod reads a message as it arrives to check for spam and scam links, then moves on.</li>
     <li><strong style="color:var(--text)">Direct messages.</strong> Nexus only answers three commands in DMs (<code>-ping</code>, <code>-commands</code> and <code>-help</code>). Nothing from those is saved.</li>
     <li><strong style="color:var(--text)">Voice audio, files, images or attachments.</strong></li>
-    <li><strong style="color:var(--text)">Emails, passwords or payment details.</strong> Nexus never asks for any of these.</li>
+    <li><strong style="color:var(--text)">Passwords or payment details.</strong> Nexus never asks for them. If you buy Premium, your card and billing details go straight to Paddle and never reach Nexus.</li>
+    <li><strong style="color:var(--text)">Emails</strong>, except when you email us yourself, or when Paddle shares the buyer's email so we can help with a Premium purchase.</li>
     <li><strong style="color:var(--text)">IP addresses.</strong> The dashboard uses your IP address for a minute or two to stop people spamming it. It is held in memory only and never saved.</li>
     <li><strong style="color:var(--text)">Who reacted to a giveaway.</strong> The list of entries lives on Discord.</li>
   </ul>
@@ -90,7 +92,8 @@
     <li><strong style="color:var(--text)">Wispbyte.</strong> The bot and its database file run on a Wispbyte server.</li>
     <li><strong style="color:var(--text)">Google Translate.</strong> When someone runs <code>-translate</code>, the text they typed in that command is sent to Google Translate to get the result. Nothing else is sent, and Nexus doesn't save it.</li>
     <li><strong style="color:var(--text)">GitHub.</strong> The website you're reading is hosted on GitHub Pages.</li>
-    <li><strong style="color:var(--text)">Cloudflare.</strong> Traffic to the dashboard passes through Cloudflare, which keeps the connection encrypted and protects the bot's server.</li>
+    <li><strong style="color:var(--text)">Cloudflare.</strong> Traffic to the dashboard passes through Cloudflare, which keeps the connection encrypted and protects the bot's server. Cloudflare also handles the nexusbothq.com domain and forwards emails sent to it.</li>
+    <li><strong style="color:var(--text)">Paddle.</strong> Paddle.com is the reseller and Merchant of Record for Nexus Premium. When you buy Premium, you pay Paddle, and Paddle handles your payment details, billing address, email, taxes, invoices and refunds under its own <a class="inline" href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a>. Paddle tells Nexus which server the purchase is for and whether the subscription is active.</li>
   </ul>
 
   <h2 id="who-sees-it">Who can see it</h2>
@@ -149,7 +152,7 @@
   <p>If what Nexus stores changes, this page changes with it and the date at the top is updated. Meaningful changes are also listed in the <a class="inline" href="changelog.html">changelog</a>.</p>
 
   <h2 id="contact">Contact</h2>
-  <p>Questions, wipe requests, or something that doesn't look right? Join the <a class="inline" data-link="support" href="#">support server</a> and ask there.</p>
+  <p>Questions, wipe requests, or something that doesn't look right? Join the <a class="inline" data-link="support" href="#">support server</a> and ask there, or email <a class="inline" href="mailto:support@nexusbothq.com">support@nexusbothq.com</a>. For anything about a Premium payment, email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>. See the <a class="inline" href="policies.html">Premium policies</a> for terms and refunds.</p>
 
   <div class="actions" style="margin-top:28px">
     <a class="btn btn-outline" href="about.html">About Nexus</a>
