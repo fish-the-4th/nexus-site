@@ -188,9 +188,9 @@ nav.site-nav.scrolled { top: 8px; height: 56px; background: var(--glass-strong);
 .dd.dd-wide { position: static; }
 .dd-menu.dd-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; width: min(660px, calc(100vw - 40px)); padding: 16px;
-  border-radius: 22px; background: linear-gradient(160deg, rgba(40, 44, 70, .78), rgba(18, 19, 26, .9));
+  border-radius: 22px; background: var(--glass-strong);
   backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+  border: 1px solid var(--line-strong); box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 .dd-grid a { align-items: center; gap: 16px; padding: 12px 14px; border-radius: 16px; }
 .dd-grid a:hover { background: rgba(255, 255, 255, .07); }
