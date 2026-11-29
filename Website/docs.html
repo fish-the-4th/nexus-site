@@ -5,243 +5,276 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://nexus-bot.wispbyte.org; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Documentation - Nexus</title>
+<title>Nexus Docs</title>
 <meta name="description" content="Guides for every part of Nexus: setup, moderation, AutoMod, logging, tickets, roles, stats, games and more.">
 <link rel="icon" type="image/png" href="../Assets/Logo/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="docs">
+<body data-page="docs" class="docs-body">
 
 <div id="site-nav"></div>
 
-<header class="page-hero">
-  <div class="wrap wide">
-    <h1>Documentation</h1>
-    <p>Guides for every part of Nexus, from the first five minutes to running a busy server. Looking for a plain list of commands? Jump to the <a class="inline" href="#/commands">command list</a>.</p>
-  </div>
-</header>
-
-<div class="wrap wide docs docs-wide">
+<div class="docs-shell docs">
 
   <button class="docs-menu-btn" id="doc-menu" type="button" aria-expanded="false"><span>Overview</span><span aria-hidden="true">&#9662;</span></button>
 
-  <aside class="docs-side">
-    <input id="doc-search" class="search docs-search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+  <aside class="docs-side" aria-label="Documentation">
+    <a class="docs-side-brand" href="#/overview"><img src="../Assets/Logo/logo.png" alt="" width="26" height="26"><span>Nexus Docs</span></a>
+    <label class="docs-search-wrap">
+      <input id="doc-search" class="search docs-search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+      <kbd>/</kbd>
+    </label>
     <div id="doc-nomatch" class="no-match" hidden>Nothing matches that.</div>
 
-    <h5>Start here</h5>
-    <a href="#/overview" data-doc="overview">Overview</a>
-    <a href="#/getting-started" data-doc="getting-started">Getting started</a>
-    <a href="#/how-nexus-works" data-doc="how-nexus-works">How Nexus works</a>
-    <a href="#/time-formats" data-doc="time-formats">Time formats</a>
+    <div class="docs-group" data-group="Start here">
+      <button class="docs-group-head" type="button" aria-expanded="true">Start here</button>
+      <div class="docs-group-body">
+        <a href="#/overview" data-doc="overview">Overview</a>
+        <a href="#/getting-started" data-doc="getting-started">Getting started</a>
+        <a href="#/how-nexus-works" data-doc="how-nexus-works">How Nexus works</a>
+        <a href="#/time-formats" data-doc="time-formats">Time formats</a>
+      </div>
+    </div>
 
-    <h5>Guides</h5>
-    <a href="#/guide-new-server" data-doc="guide-new-server">Set up a new server</a>
-    <a href="#/guide-protect" data-doc="guide-protect">Protect your server</a>
-    <a href="#/guide-staff" data-doc="guide-staff">Run a moderation team</a>
-    <a href="#/guide-events" data-doc="guide-events">Run events and giveaways</a>
+    <div class="docs-group" data-group="Guides">
+      <button class="docs-group-head" type="button" aria-expanded="true">Guides</button>
+      <div class="docs-group-body">
+        <a href="#/guide-new-server" data-doc="guide-new-server">Set up a new server</a>
+        <a href="#/guide-protect" data-doc="guide-protect">Protect your server</a>
+        <a href="#/guide-staff" data-doc="guide-staff">Run a moderation team</a>
+        <a href="#/guide-events" data-doc="guide-events">Run events and giveaways</a>
+      </div>
+    </div>
 
-    <h5>Moderation</h5>
-    <a href="#/moderation" data-doc="moderation">Moderation</a>
-    <a href="#/cases" data-doc="cases">Cases and history</a>
-    <a href="#/notes" data-doc="notes">Staff notes</a>
-    <a href="#/automod" data-doc="automod">AutoMod</a>
-    <a href="#/logging" data-doc="logging">Logging</a>
+    <div class="docs-group" data-group="Moderation">
+      <button class="docs-group-head" type="button" aria-expanded="true">Moderation</button>
+      <div class="docs-group-body">
+        <a href="#/moderation" data-doc="moderation">Moderation</a>
+        <a href="#/cases" data-doc="cases">Cases and history</a>
+        <a href="#/notes" data-doc="notes">Staff notes</a>
+        <a href="#/automod" data-doc="automod">AutoMod</a>
+        <a href="#/logging" data-doc="logging">Logging</a>
+      </div>
+    </div>
 
-    <h5>Server tools</h5>
-    <a href="#/tickets" data-doc="tickets">Tickets</a>
-    <a href="#/roles" data-doc="roles">Roles and autoroles</a>
-    <a href="#/command-access" data-doc="command-access">Command access</a>
-    <a href="#/starboard" data-doc="starboard">Starboard</a>
-    <a href="#/giveaways" data-doc="giveaways">Giveaways</a>
+    <div class="docs-group" data-group="Server tools">
+      <button class="docs-group-head" type="button" aria-expanded="true">Server tools</button>
+      <div class="docs-group-body">
+        <a href="#/tickets" data-doc="tickets">Tickets</a>
+        <a href="#/roles" data-doc="roles">Roles and autoroles</a>
+        <a href="#/command-access" data-doc="command-access">Command access</a>
+        <a href="#/starboard" data-doc="starboard">Starboard</a>
+        <a href="#/giveaways" data-doc="giveaways">Giveaways</a>
+      </div>
+    </div>
 
-    <h5>For members</h5>
-    <a href="#/games" data-doc="games">Games</a>
-    <a href="#/stats" data-doc="stats">Stats</a>
-    <a href="#/reminders" data-doc="reminders">Reminders</a>
-    <a href="#/info" data-doc="info">Info and lookup</a>
-    <a href="#/utilities" data-doc="utilities">Utilities</a>
+    <div class="docs-group" data-group="For members">
+      <button class="docs-group-head" type="button" aria-expanded="true">For members</button>
+      <div class="docs-group-body">
+        <a href="#/games" data-doc="games">Games</a>
+        <a href="#/stats" data-doc="stats">Stats</a>
+        <a href="#/reminders" data-doc="reminders">Reminders</a>
+        <a href="#/info" data-doc="info">Info and lookup</a>
+        <a href="#/utilities" data-doc="utilities">Utilities</a>
+      </div>
+    </div>
 
-    <h5>Help</h5>
-    <a href="#/troubleshooting" data-doc="troubleshooting">Troubleshooting</a>
-    <a href="#/data-wipe" data-doc="data-wipe">Data wipe</a>
-    <a href="#/commands" data-doc="commands">Command list</a>
-    <a href="#/privacy" data-doc="privacy">Privacy</a>
-    <a data-link="support" href="#" data-external>Support server</a>
+    <div class="docs-group" data-group="Help">
+      <button class="docs-group-head" type="button" aria-expanded="true">Help</button>
+      <div class="docs-group-body">
+        <a href="#/troubleshooting" data-doc="troubleshooting">Troubleshooting</a>
+        <a href="#/data-wipe" data-doc="data-wipe">Data wipe</a>
+        <a href="#/commands" data-doc="commands">Command list</a>
+      </div>
+    </div>
+
+    <div class="docs-side-foot">
+      <a data-link="support" href="#" data-external>Support server</a>
+      <a href="status.html">Status</a>
+      <a href="changelog.html">Changelog</a>
+    </div>
   </aside>
 
   <main class="docs-main doc prose" id="doc-root">
 
 
-<article class="doc-page" data-doc="overview" data-title="Overview">
+<article class="doc-page" data-doc="overview" data-title="Overview" data-keywords="home introduction welcome what is nexus">
+  <div class="doc-banner" aria-hidden="true"><img src="../Assets/Logo/logo.png" alt=""></div>
   <div class="doc-crumb">Start here</div>
-  <h1>Overview</h1>
-  <p class="lead">Nexus is a Discord bot that takes care of moderation, protection, logging, tickets, roles, stats, games and a handful of everyday tools, all from one place, with nothing to log in to.</p>
+  <h1>Nexus Documentation</h1>
+  <p class="lead">Welcome! This is the home of everything you need to know about Nexus, from adding it to your server for the first time to running a busy community with a full moderation team.</p>
 
-  <h2>What Nexus does</h2>
-  <p>Everything is a text command, and every feature has its own guide in these docs.</p>
+  <p>Nexus is an all-in-one Discord bot. Instead of juggling five bots that all fight over the same permissions, Nexus handles moderation, AutoMod, logging, tickets, roles, stats, giveaways and games in one place. Every core feature is free.</p>
+
+  <h2>Pick where to start</h2>
+  <div class="grid two">
+    <a class="card" href="#/getting-started"><h4>🚀 New here?</h4><p>Add Nexus, fix the role order and run your first command. Takes about five minutes.</p></a>
+    <a class="card" href="#/guide-new-server"><h4>🧭 Setting up a server?</h4><p>A step-by-step walkthrough for logs, AutoMod, join roles and tickets.</p></a>
+    <a class="card" href="#/guide-protect"><h4>🛡️ Dealing with spam or raids?</h4><p>Turn on the protection that matters, including the honeypot.</p></a>
+    <a class="card" href="#/troubleshooting"><h4>🧰 Something not working?</h4><p>Fixes for the problems people run into most.</p></a>
+  </div>
+
+  <h2>What Nexus can do</h2>
   <div class="grid three">
-    <a class="card" href="#/moderation"><span class="icon">🔨</span><h4>Moderation</h4><p>Kick, ban, mute and warn, with numbered cases for everything.</p></a>
-    <a class="card" href="#/automod"><span class="icon">🛡️</span><h4>AutoMod</h4><p>Stops spam, scam links and raids while you're away.</p></a>
-    <a class="card" href="#/logging"><span class="icon">📋</span><h4>Logging</h4><p>Nine kinds of events, each sent to the channel you choose.</p></a>
-    <a class="card" href="#/tickets"><span class="icon">🎫</span><h4>Tickets</h4><p>Private support channels members open with one click.</p></a>
-    <a class="card" href="#/roles"><span class="icon">🎭</span><h4>Roles</h4><p>Join roles, roles that come back, and roles that expire.</p></a>
-    <a class="card" href="#/stats"><span class="icon">📊</span><h4>Stats</h4><p>Up to 90 days of activity, turned into graphs.</p></a>
-    <a class="card" href="#/games"><span class="icon">🎮</span><h4>Games</h4><p>Twelve games to play against Nexus or a friend.</p></a>
-    <a class="card" href="#/giveaways"><span class="icon">🎉</span><h4>Giveaways and starboard</h4><p>Run giveaways and celebrate the best messages.</p></a>
-    <a class="card" href="#/utilities"><span class="icon">🧰</span><h4>Everyday tools</h4><p>Reminders, translation, lookups and server info.</p></a>
+    <a class="card" href="#/moderation"><h4>Moderation</h4><p>Ban, kick, mute and warn, with a numbered case for every action.</p></a>
+    <a class="card" href="#/automod"><h4>AutoMod</h4><p>Catches spam, scam links, raids and hacked accounts while you sleep.</p></a>
+    <a class="card" href="#/logging"><h4>Logging</h4><p>Every kind of server event, sent to the channel you choose.</p></a>
+    <a class="card" href="#/tickets"><h4>Tickets</h4><p>Private support channels members open with one button.</p></a>
+    <a class="card" href="#/roles"><h4>Roles</h4><p>Join roles, roles that come back, and roles that expire.</p></a>
+    <a class="card" href="#/stats"><h4>Stats</h4><p>Up to 90 days of activity, turned into graphs.</p></a>
+    <a class="card" href="#/giveaways"><h4>Giveaways</h4><p>Entry rules, scheduling and role pings, all from the dashboard.</p></a>
+    <a class="card" href="#/games"><h4>Games</h4><p>Play against Nexus or a friend, right in the chat.</p></a>
+    <a class="card" href="#/utilities"><h4>Everyday tools</h4><p>Reminders, translation, lookups and server info.</p></a>
   </div>
 
-  <h2>How you use it</h2>
-  <p>You type a command in any channel where Nexus can read and send messages. Commands start with the server's prefix, which is <code>-</code> unless someone changed it. You can also mention Nexus instead of using a prefix.</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-ping</div></div>
-    <div class="line bot"><span class="who">Nexus</span><div>🏓 Pong! 42ms</div></div>
-  </div>
-  <p>There's no website dashboard to learn. Settings are stored per server, so what you set up in one server never affects another.</p>
-
-  <h2>Where to start</h2>
-  <div class="table-wrap">
-  <table class="ref">
-    <thead><tr><th>You are</th><th>Start with</th></tr></thead>
-    <tbody>
-      <tr><td>Adding Nexus to a new server</td><td><a class="inline" href="#/getting-started">Getting started</a>, then <a class="inline" href="#/guide-new-server">Set up a new server</a></td></tr>
-      <tr><td>Worried about spam or raids</td><td><a class="inline" href="#/guide-protect">Protect your server</a></td></tr>
-      <tr><td>A moderator or building a team</td><td><a class="inline" href="#/guide-staff">Run a moderation team</a></td></tr>
-      <tr><td>Planning something for your community</td><td><a class="inline" href="#/guide-events">Run events and giveaways</a></td></tr>
-      <tr><td>A member who wants to play or look things up</td><td><a class="inline" href="#/games">Games</a>, <a class="inline" href="#/reminders">Reminders</a> and <a class="inline" href="#/info">Info and lookup</a></td></tr>
-      <tr><td>Stuck on something</td><td><a class="inline" href="#/troubleshooting">Troubleshooting</a></td></tr>
-    </tbody>
-  </table>
+  <h2>Two ways to use Nexus</h2>
+  <div class="cols">
+    <div class="card"><h4>Commands</h4><p>Type <code>/</code> in Discord to browse every command, or use the prefix, which is <code>-</code> by default. Both do exactly the same thing.</p></div>
+    <div class="card"><h4>The dashboard</h4><p>Log in at the <a class="inline" href="dashboard.html">dashboard</a> to set things up with forms instead of commands. Some features, like giveaways and the honeypot, live only there.</p></div>
   </div>
 
-  <h2>How these docs are organised</h2>
+  <h2>How these docs are laid out</h2>
   <ul>
     <li><strong>Start here</strong> covers the basics every server needs.</li>
-    <li><strong>Guides</strong> walk through a whole job from start to finish, like setting up a server or handling a raid.</li>
-    <li><strong>Feature pages</strong> explain how one system works, what it does in practice, and the things worth knowing before you rely on it.</li>
-    <li>The exact syntax of every command is in the <a class="inline" href="#/commands">command list</a>, so these pages don't repeat it all.</li>
+    <li><strong>Guides</strong> walk you through a whole job from start to finish.</li>
+    <li><strong>Feature pages</strong> explain how each system works and what's worth knowing before you rely on it.</li>
+    <li>The <a class="inline" href="#/commands">command list</a> has the exact syntax for every command, so the other pages don't repeat it.</li>
   </ul>
 
-  <h2>Getting help</h2>
-  <p>Check <a class="inline" href="#/troubleshooting">Troubleshooting</a> first. If you're still stuck, ask in the <a class="inline" data-link="support" href="#">support server</a> and include what you typed and what Nexus said back. The <a class="inline" href="status.html">status page</a> shows whether anything is down.</p>
+  <div class="callout"><strong>Still stuck?</strong> Check <a class="inline" href="#/troubleshooting">Troubleshooting</a>, then ask in the <a class="inline" data-link="support" href="#">support server</a>. Tell us what you typed and what Nexus said back, and we'll sort it out. You can also see whether anything is down on the <a class="inline" href="status.html">status page</a>.</div>
 </article>
 
-<article class="doc-page" data-doc="getting-started" data-title="Getting started">
+<article class="doc-page" data-doc="getting-started" data-title="Getting started" data-keywords="invite add setup install first prefix role order permissions">
   <div class="doc-crumb">Start here</div>
   <h1>Getting started</h1>
-  <p class="lead">Add Nexus, put its role in the right place, and check that it answers. This takes about five minutes, and the role order is the step people most often skip.</p>
+  <p class="lead">Let's get Nexus running in your server. You'll add it, move its role to the right spot and make sure it answers. Give it five minutes.</p>
 
-  <h2>1. Add Nexus</h2>
-  <p>Use the invite link and pick your server. You need the Manage Server permission to add a bot.</p>
+  <h2>1. Add Nexus to your server</h2>
+  <p>Click the button below and pick your server. You'll need the <strong>Manage Server</strong> permission to add a bot.</p>
   <div class="actions">
     <a class="btn btn-primary" data-link="invite" href="#">Add Nexus</a>
-    <a class="btn btn-outline" data-link="support" href="#">Ask in the support server</a>
+    <a class="btn btn-outline" href="dashboard.html">Open the dashboard</a>
   </div>
-  <p>The invite asks for the Administrator permission. That's deliberate: it means every feature works without a permission puzzle. If you'd rather give Nexus less, you can edit its role after it joins. A feature that needs a permission Nexus doesn't have will tell you which one is missing.</p>
+  <p>The invite asks for <strong>Administrator</strong>. That's on purpose: it means every feature just works, with no permission puzzles. If you'd rather give Nexus less, you can trim its role later. Whenever a feature is missing a permission, Nexus tells you exactly which one.</p>
 
-  <h2>2. Put the Nexus role in the right place</h2>
-  <p>Discord decides what a bot can do by its permissions and by where its role sits in the role list. A bot can only act on people and roles <em>below</em> its own role. That means Nexus can't ban, mute, or give a role to anyone who sits above it.</p>
-  <p>Open <strong>Server Settings, Roles</strong> and drag the Nexus role up so it sits above every role it needs to manage, but below your own admin roles.</p>
+  <h2>2. Move the Nexus role up</h2>
+  <p>This is the step people skip most, and it causes most of the "why won't it work" questions.</p>
+  <p>Discord only lets a bot act on people and roles that sit <em>below</em> its own role. So if a member's highest role is above Nexus, Nexus can't ban them, mute them, or give them a role.</p>
+  <p>Go to <strong>Server Settings → Roles</strong> and drag the Nexus role above every role it should manage. Keep your own admin roles above it.</p>
   <div class="table-wrap">
   <table class="ref">
     <thead><tr><th>Position</th><th>Role</th><th>Why</th></tr></thead>
     <tbody>
       <tr><td>Top</td><td>Owner and admin roles</td><td>People Nexus should never act on</td></tr>
-      <tr><td>Next</td><td><strong class="hl">Nexus</strong></td><td>Needs to be above anything it moderates or hands out</td></tr>
-      <tr><td>Below that</td><td>Moderator roles</td><td>Moderators can act on members, and Nexus can act on them</td></tr>
+      <tr><td>Next</td><td><strong class="hl">Nexus</strong></td><td>Has to be above anything it moderates or hands out</td></tr>
+      <tr><td>Below</td><td>Moderator roles</td><td>Mods can act on members, and Nexus can act on mods</td></tr>
       <tr><td>Bottom</td><td>Member roles</td><td>What join roles and timed roles usually give out</td></tr>
     </tbody>
   </table>
   </div>
-  <div class="callout warn"><strong>If you do only one thing from this page, do this.</strong> When Nexus says <em>"I can't do that to X, their role sits above mine"</em>, the role order is almost always the reason.</div>
+  <div class="callout warn"><strong>If you only do one thing on this page, do this.</strong> When Nexus says it can't act on someone because their role is above its own, the role order is almost always the reason.</div>
 
-  <h2>3. Check that it answers</h2>
-  <p>In any channel Nexus can see, type:</p>
+  <h2>3. Say hello</h2>
+  <p>In any channel Nexus can see, run <code>/ping</code> or <code>-ping</code>:</p>
   <div class="chat">
     <div class="line you"><span class="who">You</span><div>-ping</div></div>
     <div class="line bot"><span class="who">Nexus</span><div>🏓 Pong! 38ms</div></div>
   </div>
-  <p>If nothing comes back, check that Nexus can view and send messages in that channel, then see <a class="inline" href="#/troubleshooting">Troubleshooting</a>.</p>
+  <p>No reply? Make sure Nexus can view and send messages in that channel, then have a look at <a class="inline" href="#/troubleshooting">Troubleshooting</a>.</p>
 
-  <h2>4. Open the commands menu</h2>
-  <p>Run <code>-commands</code> for a menu with a button for every category. Only you can see what comes up when you press a button, so it won't clutter the channel. <code>-help</code> gives a shorter set of tips, with buttons for the support server and the dashboard.</p>
+  <h2>4. Look around</h2>
+  <ul>
+    <li><code>-commands</code> opens a menu with a button for every category. Only you see what pops up, so it won't clutter the channel.</li>
+    <li><code>-help</code> gives you a short card with the basics and links to the support server and dashboard.</li>
+    <li>Type <code>/</code> to browse every slash command with descriptions.</li>
+  </ul>
 
-  <h2>What permissions Nexus needs</h2>
-  <p>If you're giving Nexus specific permissions instead of Administrator, this is what each feature uses.</p>
+  <h2>5. Set things up on the dashboard</h2>
+  <p>Log in to the <a class="inline" href="dashboard.html">dashboard</a> with Discord, pick your server and open <strong>Server admin</strong>. You can set the prefix, AutoMod, logging, tickets, autoroles, giveaways and more without typing a command. You need to be the server owner or have Administrator.</p>
+
+  <h2>Permissions Nexus uses</h2>
+  <p>Only need this if you're giving Nexus specific permissions instead of Administrator.</p>
   <div class="table-wrap">
   <table class="ref">
     <thead><tr><th>Permission</th><th>Used for</th></tr></thead>
     <tbody>
-      <tr><td>View Channels, Send Messages, Embed Links</td><td>Everything. Nexus answers with embeds.</td></tr>
-      <tr><td>Ban Members</td><td><code>-ban</code>, <code>-unban</code>, timed bans, voiding a ban</td></tr>
-      <tr><td>Kick Members</td><td><code>-kick</code>, and AutoMod raid lockdown kicks</td></tr>
-      <tr><td>Moderate Members</td><td><code>-mute</code> and <code>-unmute</code> (Discord timeouts)</td></tr>
-      <tr><td>Manage Messages</td><td><code>-purge</code>, and AutoMod deleting spam and scam links</td></tr>
-      <tr><td>Manage Channels</td><td><code>-slowmode</code>, ticket channels</td></tr>
-      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, <code>-role</code> commands, and changing channel permissions for <code>-lock</code>, tickets and raid lockdown</td></tr>
-      <tr><td>Manage Server</td><td>Reading invites for <code>-stats invite</code> and invite logs</td></tr>
+      <tr><td>View Channels, Send Messages, Embed Links</td><td>Everything. Nexus replies with embeds.</td></tr>
+      <tr><td>Ban Members</td><td>Bans, unbans and timed bans</td></tr>
+      <tr><td>Kick Members</td><td>Kicks, and kicks during a raid lockdown</td></tr>
+      <tr><td>Moderate Members</td><td>Mutes (Discord timeouts)</td></tr>
+      <tr><td>Manage Messages</td><td>Purging, and AutoMod deleting spam and scam links</td></tr>
+      <tr><td>Manage Channels</td><td>Slowmode and ticket channels</td></tr>
+      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, locking channels, tickets and raid lockdown</td></tr>
+      <tr><td>Manage Server</td><td>Reading invites for invite stats and invite logs</td></tr>
       <tr><td>View Audit Log</td><td>Telling kicks and bans apart in logs</td></tr>
-      <tr><td>Add Reactions, Read Message History</td><td>Giveaways and the starboard. Giveaways also need Manage Messages to remove reactions from people who can't enter</td></tr>
+      <tr><td>Add Reactions, Read Message History</td><td>Giveaways and the starboard</td></tr>
     </tbody>
   </table>
   </div>
 
   <h2>Changing the prefix</h2>
-  <p>The default prefix is <code>-</code>. Anyone with Manage Server can change it for the server.</p>
+  <p>The default prefix is <code>-</code>. Anyone with Manage Server can change it, either on the dashboard under <strong>General</strong> or with a command:</p>
   <div class="chat">
     <div class="line you"><span class="who">You</span><div>-prefix set !</div></div>
     <div class="line bot"><span class="who">Nexus</span><div>Done. My prefix here is now `!`.</div></div>
   </div>
-  <p>A prefix can be up to five characters with no spaces. Mentioning Nexus always works as a prefix too, even if you forget the one you chose. Run <code>-prefix</code> on its own to see the current one.</p>
+  <p>A prefix can be up to five characters with no spaces. Forgot it? Mentioning Nexus always works as a prefix, and slash commands never need one.</p>
 
-  <h2>What to do next</h2>
+  <h2>Where to next</h2>
   <div class="grid two">
-    <a class="card" href="#/guide-new-server"><h4>Set up a new server</h4><p>A step-by-step first setup: logs, AutoMod, join roles and tickets.</p></a>
-    <a class="card" href="#/how-nexus-works"><h4>How Nexus works</h4><p>Cooldowns, cases, permissions and the things that apply everywhere.</p></a>
+    <a class="card" href="#/guide-new-server"><h4>Set up a new server</h4><p>Logs, AutoMod, join roles and tickets, one step at a time.</p></a>
+    <a class="card" href="#/how-nexus-works"><h4>How Nexus works</h4><p>The few rules that apply to every command.</p></a>
   </div>
 </article>
 
-<article class="doc-page" data-doc="how-nexus-works" data-title="How Nexus works">
+<article class="doc-page" data-doc="how-nexus-works" data-title="How Nexus works" data-keywords="prefix slash cooldown cases permissions role order dms blacklist timestamps">
   <div class="doc-crumb">Start here</div>
   <h1>How Nexus works</h1>
-  <p class="lead">A handful of rules apply to every command. Knowing them makes the rest of the docs easier, and explains most of the "why did it say that" moments.</p>
+  <p class="lead">A few rules apply to every command. Once you know them, the rest of the docs make more sense, and you'll understand most of the "why did it say that?" moments.</p>
 
-  <h2>Commands and the prefix</h2>
-  <p>A command is a prefix followed by a name and any details: <code>-ban @Sam 7d spamming</code>. The default prefix is <code>-</code>. Each server can set its own, and you can always mention Nexus instead (<code>@Nexus ping</code>).</p>
-  <p>Square brackets in the docs, like <code>[user]</code>, mean "fill this in". Nexus reads the inputs in the order shown.</p>
-  <div class="callout">When a command asks for a <strong>user</strong>, a mention or a Discord ID always works. Most commands also accept a username. IDs are the safest choice when two people have similar names, and they're the only way to reach someone who isn't in the server.</div>
+  <h2>Running commands</h2>
+  <p>There are three ways to run any command, and they all do the same thing:</p>
+  <ul>
+    <li><strong>Slash commands:</strong> type <code>/</code> and pick from the list. Discord shows you what to fill in.</li>
+    <li><strong>The prefix:</strong> <code>-ban @Sam 7d spamming</code>. The default is <code>-</code>, and each server can pick its own.</li>
+    <li><strong>A mention:</strong> <code>@Nexus ping</code> works even if you've forgotten the prefix.</li>
+  </ul>
+  <p>In these docs, square brackets like <code>[user]</code> mean "fill this in". Fill things in in the order shown.</p>
+  <div class="callout">Whenever a command asks for a <strong>user</strong>, a mention or a Discord ID always works, and most commands take a username too. IDs are the safest choice when two people have similar names, and the only way to reach someone who isn't in the server.</div>
 
   <h2>Two permission checks</h2>
-  <p>Every command that changes something goes through two checks.</p>
+  <p>Anything that changes something goes through two checks before it happens.</p>
   <div class="cols">
-    <div class="card"><h4>1. Do you have permission?</h4><p>Each command needs a Discord permission, like Kick Members or Manage Roles. Owners and administrators can use everything. The Commands page lists the permission for each command, and <a class="inline" href="#/command-access">Command access</a> lets admins change who can use what.</p></div>
-    <div class="card"><h4>2. Does the role order allow it?</h4><p>You can only act on someone whose top role is below yours. Nexus needs the same: its role must be above them. The server owner is exempt from the first rule.</p></div>
+    <div class="card"><h4>1. Are you allowed?</h4><p>Each command needs a Discord permission, like Kick Members or Manage Roles. Owners and Administrators can use everything. Admins can change who can use what with <a class="inline" href="#/command-access">command access</a>.</p></div>
+    <div class="card"><h4>2. Does the role order allow it?</h4><p>You can only act on someone whose highest role is below yours, and Nexus's role has to be above them too. The server owner skips the first part.</p></div>
   </div>
-  <p>When the role order blocks something, Nexus says so in the channel instead of failing quietly. See <a class="inline" href="#/troubleshooting">Troubleshooting</a> if you hit it.</p>
+  <p>If the role order gets in the way, Nexus tells you in the channel instead of failing quietly.</p>
 
   <h2>Cooldowns</h2>
-  <p>Nexus runs on a small host with limited resources, so each person is limited in how fast they can run commands:</p>
+  <p>Nexus runs on a small host, so there's a gentle speed limit per person:</p>
   <ul>
     <li>No two commands within <strong>2 seconds</strong> of each other.</li>
     <li>The same command can't be repeated within <strong>3 seconds</strong>.</li>
   </ul>
-  <p>If you hit a limit, Nexus tells you how long to wait. It only affects you, never anyone else in the channel.</p>
+  <p>If you hit it, Nexus tells you how long to wait. It only ever affects you, not anyone else in the channel.</p>
 
   <h2>Cases</h2>
-  <p>Kicks, bans, mutes, warnings and their reversals each create a <strong>case</strong>: a record with a number like <code>A1B2-C3D4-E5F6</code>. The member is sent a DM with the reason (if their DMs are closed, the action still goes through). Cases are kept per server, so one server can never see another's. The <a class="inline" href="#/cases">Cases and history</a> page covers looking them up.</p>
+  <p>Every ban, kick, mute and warning, and every undo, creates a <strong>case</strong>: a record with a number like <code>A1B2-C3D4-E5F6</code>. The member gets a DM with the reason, and if their DMs are closed the action still goes through. Cases belong to your server, and no other server can see them. More on this in <a class="inline" href="#/cases">Cases and history</a>.</p>
+
+  <h2>The dashboard</h2>
+  <p>Everything you set up on the <a class="inline" href="dashboard.html">dashboard</a> is the same setting the commands change, so you can mix and match. Members can open their own page there too, to see their stats, reminders, giveaways and moderation history.</p>
 
   <h2>Direct messages</h2>
-  <p>Nexus is built for servers. In a DM, only <code>-ping</code>, <code>-commands</code> and <code>-help</code> work. The one thing Nexus does send you privately is your own moderation history, when you run <code>-myhistory</code> in a server.</p>
+  <p>Nexus is built for servers. In DMs, only <code>ping</code>, <code>commands</code> and <code>help</code> work. The one thing Nexus will send you privately is your own moderation history, when you run <code>-myhistory</code> in a server.</p>
 
-  <h2>Timestamps</h2>
-  <p>When Nexus shows a time, like when a reminder is due or a giveaway ends, it uses Discord's own timestamps. Everyone sees them converted to their own time zone automatically.</p>
+  <h2>Times and timestamps</h2>
+  <p>Whenever Nexus shows a time, like when a reminder is due or a giveaway ends, it uses Discord's timestamps. Everyone sees them in their own time zone automatically. For how to type a length of time, see <a class="inline" href="#/time-formats">Time formats</a>.</p>
 
-  <h2>Blacklist</h2>
-  <p>The Nexus owner can blacklist a user who abuses the bot. A blacklisted user gets a message the next time they try a command, and Nexus ignores them otherwise. If you think it's a mistake, ask in the <a class="inline" data-link="support" href="#">support server</a>.</p>
+  <h2>The blacklist</h2>
+  <p>People who abuse Nexus can be blacklisted. A blacklisted user gets one message the next time they try a command, and Nexus ignores them after that. Think it's a mistake? Ask in the <a class="inline" data-link="support" href="#">support server</a>.</p>
 
   <h2>Your server's data</h2>
-  <p>Settings, cases and the rest are stored per server and stay until they're removed or the server's data is wiped. Activity stats and join records are deleted after 90 days. The <a class="inline" href="privacy.html">privacy page</a> lists exactly what is kept.</p>
+  <p>Settings and records are kept per server until they're removed or the server's data is wiped. Activity stats and join records are deleted after 90 days. The <a class="inline" href="privacy.html">Privacy Policy</a> lists exactly what's kept.</p>
 </article>
 
 <article class="doc-page" data-doc="time-formats" data-title="Time formats">
@@ -1936,14 +1969,7 @@ Translated with Google Translate</div></div>
   <p style="font-size:13.5px;color:var(--muted);margin-top:18px">Square brackets mean you fill something in. Nexus asks for the same inputs in the same order as shown. Want to know how permissions work? Read <a class="inline" href="#/command-access">command access</a>.</p>
 </article>
 
-<article class="doc-page" data-doc="privacy" data-title="Privacy" data-keywords="privacy data what nexus keeps stores delete wipe retention security cookies website gdpr">
-  <div class="doc-crumb">Reference</div>
-  <h1>Privacy</h1>
-  <p class="lead">What Nexus keeps, what it never keeps, who can see it and how to remove it. This is the same text as the <a class="inline" href="privacy.html" data-external>Privacy page</a>.</p>
-  <div data-include="privacy.html"><p class="docs-privacy-loading">Loading…</p></div>
-</article>
-
-  </main>
+</main>
 </div>
 
 <div id="site-footer"></div>
