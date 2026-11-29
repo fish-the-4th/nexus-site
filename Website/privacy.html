@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://nexus-bot.wispbyte.org; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privacy - Nexus</title>
-<meta name="description" content="What data Nexus keeps, why, how long it is kept, and how to ask for a wipe.">
+<title>Privacy Policy - Nexus</title>
+<meta name="description" content="The Nexus Privacy Policy: what information Nexus collects, how it is used and shared, how long it is kept, and your rights.">
 <link rel="icon" type="image/png" href="../Assets/Logo/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,150 +14,197 @@
 
 <div id="site-nav"></div>
 
-<header class="page-hero">
-  <div class="wrap narrow">
-    <h1>Privacy</h1>
-    <p>What Nexus keeps, why it keeps it, how long it stays, and how to ask for it to be removed. Last updated 28 November 2026.</p>
-  </div>
-</header>
+<main class="wrap narrow legal">
+  <header class="legal-head">
+    <p class="eyebrow">Policies</p>
+    <h1>Privacy Policy</h1>
+    <div class="legal-meta">
+      <span><b>Effective:</b> November 28, 2026.</span>
+      <span><b>Last updated:</b> November 28, 2026.</span>
+    </div>
+    <div class="legal-rel">
+      <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/terms.html</a></span>
+      <span><b>Refund Policy:</b> <a href="refunds.html">nexusbothq.com/Website/refunds.html</a></span>
+      <span><b>Acceptable Use Policy:</b> <a href="acceptable-use.html">nexusbothq.com/Website/acceptable-use.html</a></span>
+    </div>
+  </header>
 
-<main class="wrap narrow prose" style="padding-bottom:70px">
-
-  <div class="callout">
-    <strong>The short version.</strong> Nexus stores your server's settings, moderation records and a few small things for features like reminders and games. It does not store the text of your messages. Activity counts and join records are deleted after 90 days. Everything else stays until it's removed or the server's data is wiped.
-  </div>
-
-  <nav class="toc-inline" aria-label="On this page">
-    <a href="#what-nexus-keeps">What Nexus keeps</a>
-    <a href="#what-it-doesnt-keep">What it doesn't keep</a>
-    <a href="#where-it-goes">Where it goes</a>
-    <a href="#who-sees-it">Who can see it</a>
-    <a href="#how-long">How long it's kept</a>
-    <a href="#your-options">Your options</a>
-    <a href="#the-website">The website</a>
-    <a href="#security">Security</a>
-    <a href="#contact">Contact</a>
+  <nav class="legal-toc" aria-label="Contents">
+    <h6>Contents</h6>
+    <ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#collect">Information we collect</a></li>
+      <li><a href="#not-collect">Information we do not collect</a></li>
+      <li><a href="#use">How we use information</a></li>
+      <li><a href="#share">How information is shared</a></li>
+      <li><a href="#access">Who can access information</a></li>
+      <li><a href="#retention">Retention and deletion</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#rights">Your rights and choices</a></li>
+      <li><a href="#transfers">International transfers</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#changes">Changes to this policy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
   </nav>
 
-  <h2 id="what-nexus-keeps">What Nexus keeps</h2>
-  <p>Nexus runs on Discord IDs. A user ID, role ID or channel ID is a long number that points to something on Discord. Nexus stores these numbers, and in a few places a name that was current at the time. Here is everything it stores, feature by feature.</p>
+  <div class="legal-body">
 
-  <div class="table-wrap">
-  <table class="ref">
-    <thead><tr><th>Feature</th><th>What is stored</th><th>How long</th></tr></thead>
-    <tbody>
-      <tr><td>Server settings</td><td>Prefix, join roles, ticket setup (category, support role, log channel), logging channels and the ignore list, AutoMod levels, the AutoMod whitelist and log channel, the starboard emoji and channel, and any command access changes.</td><td>While the server uses Nexus, until a wipe</td></tr>
-      <tr><td>Moderation cases</td><td>Case number, the moderator and the member (ID and name), the time, the action, the reason and the length if there was one.</td><td>Until a moderator deletes the case, or a wipe</td></tr>
-      <tr><td>Saved mutes and timed bans</td><td>Who, in which server, and when it ends, linked to a case number. This is what lets Nexus finish a mute or a ban after a restart.</td><td>Until it ends or is cancelled</td></tr>
-      <tr><td>Staff notes</td><td>Who the note is about, who wrote it (ID and name), the text and the time.</td><td>Until a moderator removes it, or a wipe</td></tr>
-      <tr><td>Message activity</td><td>One entry per message with the user ID, channel ID and time. The message itself is not saved, only the fact that it was sent. Stats commands can show the last 7, 14, 30, 60 or 90 days of it.</td><td>90 days</td></tr>
-      <tr><td>Voice activity</td><td>User ID, channel ID, how long the session lasted and when.</td><td>90 days</td></tr>
-      <tr><td>Joins and leaves</td><td>User ID, whether they joined or left, which invite they used and when.</td><td>90 days</td></tr>
-      <tr><td>Invite list</td><td>Invite codes, who created each one and how many times it has been used. This is how Nexus knows which invite someone came through.</td><td>While the server uses Nexus, until a wipe</td></tr>
-      <tr><td>Roles</td><td>Join roles, roles that persist when someone leaves and returns (server, user, role), and timed roles with their expiry.</td><td>Persistent roles until removed. Timed roles until they expire.</td></tr>
-      <tr><td>Tickets</td><td>The ticket channel, the server and who opened it. What people say inside a ticket stays in the Discord channel and is not copied into Nexus.</td><td>While the ticket exists</td></tr>
-      <tr><td>Reminders</td><td>Your user ID, the channel and server where you set it, the reminder text and the times.</td><td>Until it is sent or you delete it</td></tr>
-      <tr><td>Giveaways</td><td>The giveaway message, channel, server, host, prize, number of winners, start and end times, the role to ping, the entry requirements chosen by the admins, and the user IDs of the winners. Entries are not stored. Nexus reads the reactions from Discord when it picks winners.</td><td>Kept after the giveaway ends so it can be rerolled, until a wipe</td></tr>
-      <tr><td>Starboard</td><td>The IDs of messages already posted, so the same message is not posted twice.</td><td>While the server uses Nexus, until a wipe</td></tr>
-      <tr><td>Games</td><td>Per user and per game: wins, losses, draws, current streak, best streak and best score. This is not tied to any server.</td><td>Until removal is requested</td></tr>
-      <tr><td>Blacklist</td><td>User ID, the reason and the time. Added by the bot owner only. A blacklisted user can't use Nexus or its dashboard in servers they own.</td><td>Until the owner removes it</td></tr>
-      <tr><td>Dashboard changes</td><td>When someone changes a setting on the dashboard: the server, their user ID, what changed and the time.</td><td>Until a wipe</td></tr>
-      <tr><td>Moderation settings</td><td>Whether members get a DM for moderation actions, an optional note added to that DM, the default reason, whether a reason is required, and roles that are immune to warns, mutes, kicks or bans.</td><td>While the server uses Nexus, until a wipe</td></tr>
-      <tr><td>Error log</td><td>Things Nexus tried to do in a server but couldn't, like giving a role that sits above its own. Each entry has the time, where it happened and a short message, which can include the member's name. Only that server's admins can see it on the dashboard.</td><td>Up to 200 entries for 30 days, or until an admin clears it</td></tr>
-      <tr><td>Uptime history</td><td>One record for each minute Nexus was online, used for the status calendar. It holds only the time, nothing about any person or server.</td><td>120 days</td></tr>
-      <tr><td>Past staff applications and reports</td><td>No longer collected. Records from when the site had Apply and Report pages may still exist: your user ID, the position or report type, when you sent it, its outcome, who handled it and when. Your answers and images were never kept by Nexus or the website.</td><td>Until removal is requested</td></tr>
-      <tr><td>Support server message count</td><td>No longer collected. An old running count of how many messages you sent in the Nexus support server may still exist. The messages themselves were never saved.</td><td>Until removal is requested</td></tr>
-      <tr><td>Premium</td><td>Only when a server buys Premium: the server ID, the user ID of whoever bought it, the Paddle customer and subscription IDs, the plan, its status (active, cancelled, past due) and when the current period ends. Card numbers, billing addresses and other payment details are never sent to Nexus. Paddle keeps them.</td><td>While the subscription is active, then up to 7 years for tax and refund records</td></tr>
-      <tr><td>Data wipe requests</td><td>Server ID and name, the server owner, who ran the request, its status and the times.</td><td>Until the request is deleted</td></tr>
-    </tbody>
-  </table>
-  </div>
+    <h2 id="introduction">1. Introduction</h2>
+    <p>This Privacy Policy explains how Nexus ("Nexus", "we", "us" or "our") collects, uses, shares and protects information when you use the Nexus Discord bot (the "Bot"), the website at nexusbothq.com including the dashboard (the "Website"), and Nexus Premium (together, the "Service").</p>
+    <p>By adding the Bot to a server, using its commands, or using the Website, you acknowledge that you have read this Privacy Policy. If you do not agree with it, please do not use the Service. This policy should be read together with our <a href="terms.html">Terms of Service</a>.</p>
+    <p>In this policy, "server administrators" means the owner of a Discord server and any member with the Administrator permission in that server, or other permissions that let them configure Nexus.</p>
 
-  <h2 id="what-it-doesnt-keep">What Nexus doesn't keep</h2>
-  <ul>
-    <li><strong style="color:var(--text)">The text of messages.</strong> Activity stats count messages, they don't save them. AutoMod reads a message as it arrives to check for spam and scam links, then moves on.</li>
-    <li><strong style="color:var(--text)">Direct messages.</strong> Nexus only answers three commands in DMs (<code>-ping</code>, <code>-commands</code> and <code>-help</code>). Nothing from those is saved.</li>
-    <li><strong style="color:var(--text)">Voice audio, files, images or attachments.</strong></li>
-    <li><strong style="color:var(--text)">Passwords or payment details.</strong> Nexus never asks for them. If you buy Premium, your card and billing details go straight to Paddle and never reach Nexus.</li>
-    <li><strong style="color:var(--text)">Emails</strong>, except when you email us yourself, or when Paddle shares the buyer's email so we can help with a Premium purchase.</li>
-    <li><strong style="color:var(--text)">IP addresses.</strong> The dashboard uses your IP address for a minute or two to stop people spamming it. It is held in memory only and never saved.</li>
-    <li><strong style="color:var(--text)">Who reacted to a giveaway.</strong> The list of entries lives on Discord.</li>
-  </ul>
-  <p>Some features do put copies of messages <em>into your server</em>, because that is what they are for. If message logging is on, deleted and edited messages are posted to the log channel your staff chose. The starboard copies a starred message into its channel. Moderation reasons appear in case records. Those copies are Discord messages in your server, so your server's own rules and Discord's terms apply to them, not this page.</p>
+    <h2 id="summary">2. Summary</h2>
+    <ul>
+      <li>Nexus works with Discord IDs. It stores server settings, moderation records and the data needed for the features a server uses.</li>
+      <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details.</li>
+      <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
+      <li>We do not sell personal information, and we do not use it for advertising.</li>
+      <li>Payments for Nexus Premium are processed by <strong>Paddle.com</strong>, our reseller and Merchant of Record.</li>
+      <li>Server owners can request a full wipe of their server's data, and anyone can ask what we hold about them.</li>
+    </ul>
 
-  <h2 id="where-it-goes">Where your data goes</h2>
-  <p>Nexus doesn't send data to advertisers or data brokers, and nothing here is sold. A few services are involved in running it:</p>
-  <ul>
-    <li><strong style="color:var(--text)">Discord.</strong> Nexus only sees what Discord gives to a bot in the servers it's in. Discord's own privacy policy covers everything on the platform.</li>
-    <li><strong style="color:var(--text)">Wispbyte.</strong> The bot and its database file run on a Wispbyte server.</li>
-    <li><strong style="color:var(--text)">Google Translate.</strong> When someone runs <code>-translate</code>, the text they typed in that command is sent to Google Translate to get the result. Nothing else is sent, and Nexus doesn't save it.</li>
-    <li><strong style="color:var(--text)">GitHub.</strong> The website you're reading is hosted on GitHub Pages.</li>
-    <li><strong style="color:var(--text)">Cloudflare.</strong> Traffic to the dashboard passes through Cloudflare, which keeps the connection encrypted and protects the bot's server. Cloudflare also handles the nexusbothq.com domain and forwards emails sent to it.</li>
-    <li><strong style="color:var(--text)">Paddle.</strong> Paddle.com is the reseller and Merchant of Record for Nexus Premium. When you buy Premium, you pay Paddle, and Paddle handles your payment details, billing address, email, taxes, invoices and refunds under its own <a class="inline" href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a>. Paddle tells Nexus which server the purchase is for and whether the subscription is active.</li>
-  </ul>
+    <h2 id="collect">3. Information we collect</h2>
 
-  <h2 id="who-sees-it">Who can see it</h2>
-  <ul>
-    <li><strong style="color:var(--text)">Server staff</strong> can see what the commands show them: cases, notes, stats and logs. Notes and cases need permissions like Kick Members. Staff in one server can't see another server's data.</li>
-    <li><strong style="color:var(--text)">You</strong> can see your own moderation history in a server with <code>-myhistory</code>, or on your page in the dashboard. Both only ever show your own records, and the dashboard also shows your own activity stats.</li>
-    <li><strong style="color:var(--text)">Anyone in a server</strong> can see game stats for any user with <code>-games stats</code>, since they aren't tied to a server.</li>
-    <li><strong style="color:var(--text)">The Nexus developer</strong> can read the database, because it sits on the machine that runs the bot. It is used to run, fix and support the bot.</li>
-  </ul>
+    <h3 id="collect-bot">3.1. Information collected through the Bot</h3>
+    <p>When the Bot is in a Discord server, it receives information from Discord as described in Discord's own policies. Of that information, Nexus stores only the following, and only when the related feature is used in that server.</p>
+    <div class="table-wrap">
+    <table class="ref">
+      <thead><tr><th>Category</th><th>Information stored</th><th>Retention</th></tr></thead>
+      <tbody>
+        <tr><td>Server settings</td><td>Prefix, join roles, ticket setup, logging channels and ignore list, AutoMod settings, whitelist and blocked links, honeypot settings, starboard settings, command access rules and moderation settings.</td><td>Until a server wipe</td></tr>
+        <tr><td>Moderation cases</td><td>Case number, moderator and member (ID and name at the time), action, reason, duration and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
+        <tr><td>Active punishments</td><td>Member, server, end time and linked case for mutes and timed bans.</td><td>Until it ends or is cancelled</td></tr>
+        <tr><td>Staff notes</td><td>Subject, author (ID and name), note text and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
+        <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days</td></tr>
+        <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days</td></tr>
+        <tr><td>Joins and leaves</td><td>User ID, event type, invite used and time.</td><td>90 days</td></tr>
+        <tr><td>Invites</td><td>Invite codes, their creators and use counts.</td><td>Until a server wipe</td></tr>
+        <tr><td>Roles</td><td>Persistent roles (server, user, role) and timed roles with their expiry.</td><td>Until removed or expired</td></tr>
+        <tr><td>Tickets</td><td>Ticket channel, server and the member who opened it. Messages inside tickets are not copied.</td><td>While the ticket exists</td></tr>
+        <tr><td>Reminders</td><td>User ID, channel, server, reminder text and times.</td><td>Until sent or deleted</td></tr>
+        <tr><td>Giveaways</td><td>Giveaway details, entry requirements, host and winner IDs. Entries are read from Discord and not stored.</td><td>Until a server wipe</td></tr>
+        <tr><td>Starboard</td><td>IDs of messages already posted.</td><td>Until a server wipe</td></tr>
+        <tr><td>Games</td><td>Per-user game results, streaks and best scores. Not tied to a server.</td><td>Until deletion is requested</td></tr>
+        <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
+        <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
+        <tr><td>Blacklist</td><td>User ID, reason and time, for users barred from the Service.</td><td>Until removed</td></tr>
+        <tr><td>Data wipe requests</td><td>Server ID and name, owner, requester, status and times.</td><td>Until the request is deleted</td></tr>
+        <tr><td>Uptime history</td><td>One record per minute the Bot was online. Contains no personal information.</td><td>120 days</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Some features post copies of content <em>into the server itself</em>, for example message logs and the starboard. Those copies are Discord messages controlled by the server, and the server's own rules and Discord's terms apply to them.</p>
 
-  <h2 id="how-long">How long it's kept</h2>
-  <ul>
-    <li><strong style="color:var(--text)">90 days:</strong> message activity, voice activity, and join and leave records. Older entries are deleted automatically. Stats commands let you look back 7, 14, 30, 60 or 90 days of it.</li>
-    <li><strong style="color:var(--text)">Until it ends:</strong> timed roles, saved mutes, timed bans and reminders.</li>
-    <li><strong style="color:var(--text)">Until someone removes it:</strong> cases, staff notes and persistent roles.</li>
-    <li><strong style="color:var(--text)">Until a wipe:</strong> everything else tied to a server.</li>
-  </ul>
-  <div class="callout warn">Removing Nexus from a server does <strong>not</strong> delete that server's data. Without a wipe, the data stays so that settings and cases are still there if Nexus is added back. Ask for a wipe if you want it gone.</div>
+    <h3 id="collect-web">3.2. Information collected through the Website and dashboard</h3>
+    <ul>
+      <li><strong>Discord login.</strong> When you log in with Discord, we request only the <code>identify</code> scope, which gives us your user ID, username and avatar. We do not request your email address or your list of servers. The Discord access token is discarded immediately after login.</li>
+      <li><strong>Session.</strong> Your user ID, username and avatar are held in the Bot's memory for up to 8 hours while you are logged in. They are not written to the database. Your browser stores a random session key in session storage, which is not a cookie.</li>
+      <li><strong>IP addresses.</strong> Your IP address is used for a short time, held in memory only, to apply rate limits and prevent abuse. It is not stored.</li>
+      <li><strong>Analytics.</strong> The Website does not use analytics, advertising or tracking scripts, and does not set cookies.</li>
+    </ul>
 
-  <h2 id="your-options">Your options</h2>
+    <h3 id="collect-premium">3.3. Information related to Nexus Premium</h3>
+    <p>If you purchase Nexus Premium, Paddle collects your payment details, billing address, email address and other information needed to process the transaction. Paddle provides us with the following, which we store:</p>
+    <ul>
+      <li>the Discord server the purchase is for, and the user ID of the purchaser;</li>
+      <li>Paddle customer and subscription identifiers, the plan, the subscription status and the current billing period;</li>
+      <li>the purchaser's email address, where needed to provide support or respond to a refund or billing request.</li>
+    </ul>
+    <p>We never receive or store full card numbers or other payment instrument details.</p>
 
-  <h3>Wipe a server's data</h3>
-  <p>The server owner can ask for a full wipe in the <a class="inline" data-link="support" href="#">support server</a>. Requests are reviewed by hand and take two confirmations before anything is deleted. A wipe removes everything tied to that server: settings, cases, notes, roles, tickets, reminders, giveaways, activity and the rest. It can't be undone.</p>
-  <p>A wipe does not remove game stats, since those belong to a user and not a server. Wipes are handled by hand and aren't guaranteed, but you'll be told what happened.</p>
+    <h3 id="collect-contact">3.4. Communications</h3>
+    <p>If you contact us by email or through our support server, we keep the contents of that conversation and your contact details for as long as needed to respond and to keep a record of the request.</p>
 
-  <h3>Ask about your own data</h3>
-  <p>If you want your game stats removed, or you want to know what Nexus holds about you, ask in the support server. Moderation records belong to the server that created them, so removing a case is usually a decision for that server's staff. Staff can delete a case themselves with <code>-casedelete</code>.</p>
+    <h2 id="not-collect">4. Information we do not collect</h2>
+    <ul>
+      <li>The content of messages sent in servers. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them.</li>
+      <li>Direct messages sent to the Bot.</li>
+      <li>Voice audio, files, images or attachments.</li>
+      <li>Passwords, government identifiers or payment card details.</li>
+      <li>Precise location, contacts or device identifiers.</li>
+    </ul>
 
-  <h3>Turn things off</h3>
-  <ul>
-    <li>Run <code>-automod setup [type] 0</code> to switch an AutoMod type off.</li>
-    <li>Use <code>-log remove [type]</code> to stop a kind of logging.</li>
-    <li>Stats start counting as soon as Nexus is in the server, and the only way to stop them is to remove Nexus. They never keep more than 90 days either way.</li>
-  </ul>
+    <h2 id="use">5. How we use information</h2>
+    <p>We use the information described above only to:</p>
+    <ol>
+      <li>provide the features of the Service that a server or user has chosen to use;</li>
+      <li>authenticate users of the dashboard and confirm their permissions in a server;</li>
+      <li>process and manage Nexus Premium subscriptions, including support, refunds and record keeping;</li>
+      <li>keep the Service secure, prevent abuse and enforce our <a href="terms.html">Terms of Service</a> and <a href="acceptable-use.html">Acceptable Use Policy</a>;</li>
+      <li>diagnose errors and improve the reliability of the Service;</li>
+      <li>comply with legal obligations.</li>
+    </ol>
+    <p>Where the law requires a legal basis for processing, we rely on performance of a contract (providing the Service you asked for), our legitimate interests (keeping the Service secure and working), and compliance with legal obligations (for example, tax records for purchases).</p>
 
-  <h2 id="the-website">The website</h2>
-  <p>Apart from the dashboard, this site is static. It has no other forms or comments, doesn't run analytics, and loads no scripts from other sites. The pages fetch a few small data files (the command list, status, staff, projects and changelog) from the same place they are hosted. The home, about and status pages also ask the Nexus bot for live public numbers: whether it's online, how many servers and members it has in total, and its uptime history. Those requests carry no login and no personal data, and your IP address is only used for a minute or two to stop spam, the same as the dashboard. GitHub, which hosts the site, may keep ordinary server logs under its own policy.</p>
-  <p>Links to Discord, Top.gg and the support server take you to those sites, and they follow their own privacy policies.</p>
+    <h2 id="share">6. How information is shared</h2>
+    <p>We do not sell, rent or trade personal information, and we do not share it with advertisers or data brokers. We share information only with the service providers needed to run the Service:</p>
+    <div class="table-wrap">
+    <table class="ref">
+      <thead><tr><th>Provider</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Discord</td><td>The platform the Bot runs on. Governed by Discord's privacy policy.</td></tr>
+        <tr><td>Wispbyte</td><td>Hosting for the Bot and its database.</td></tr>
+        <tr><td>Cloudflare</td><td>Domain, network protection and encrypted connections for the dashboard API, and email forwarding for nexusbothq.com.</td></tr>
+        <tr><td>GitHub</td><td>Hosting for the Website.</td></tr>
+        <tr><td>Google Translate</td><td>Only the text a user submits through the translate command, to return a translation.</td></tr>
+        <tr><td>Paddle</td><td>Reseller and Merchant of Record for Nexus Premium. Governed by <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">Paddle's privacy policy</a>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>We may also disclose information if required by law, to respond to valid legal process, or to protect the rights, safety or property of our users, the public or Nexus.</p>
 
-  <h3>The dashboard</h3>
-  <p>The dashboard is the one part of the site with a login. When you log in with Discord, Nexus only asks for your user ID, username and avatar. It never sees your password, email or server list. Discord's login token is thrown away straight after, so Nexus can't act as you.</p>
-  <ul>
-    <li>Your user ID, name and avatar are kept in the bot's memory while you're logged in, for up to 8 hours. They are never written to the database, and a bot restart clears them.</li>
-    <li>Your browser keeps a random login key in session storage until you log out or close the tab. It is not a cookie and isn't shared with other sites.</li>
-    <li>Every member can open their own page for a server they share with Nexus. It shows their profile, activity stats, moderation history, active reminders, which giveaways they have entered, which commands they can use and their game stats, and never anyone else's.</li>
-    <li>Only the server owner and members with the Administrator permission can open the admin side. Every change is checked against those permissions, and saved in the dashboard changes record shown above.</li>
-  </ul>
+    <h2 id="access">7. Who can access information</h2>
+    <ul>
+      <li><strong>Server staff</strong> can view the records their permissions allow, such as cases, notes, stats and logs, for their own server only.</li>
+      <li><strong>Members</strong> can view their own moderation history and activity through commands or the dashboard.</li>
+      <li><strong>Anyone in a server</strong> can view a user's game statistics, as these are not tied to a server.</li>
+      <li><strong>The Nexus developer</strong> has access to the database in order to operate, maintain and support the Service.</li>
+    </ul>
 
-  <h2 id="security">Security</h2>
-  <p>The bot's token is kept out of the code and set as a secret on the host. The database is a single file on the host. No system is perfectly secure, and Nexus is run by one person, so there are limits to what it can promise. If you think something is wrong, tell the team in the support server straight away.</p>
+    <h2 id="retention">8. Retention and deletion</h2>
+    <p>We keep information only as long as needed for the purposes in this policy. Specific retention periods are listed in section 3.1. In summary:</p>
+    <ul>
+      <li>activity, voice and join records are deleted automatically after 90 days;</li>
+      <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
+      <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data;</li>
+      <li>Premium purchase records are kept while the subscription is active and afterwards for as long as required for tax, accounting and dispute purposes.</li>
+    </ul>
 
-  <h2 id="age">Age</h2>
-  <p>Nexus runs on Discord, and Discord sets the minimum age for using it. Nexus doesn't ask for anyone's age and doesn't knowingly collect more than Discord already provides to a bot.</p>
+    <h2 id="security">9. Security</h2>
+    <p>We use reasonable technical and organisational measures to protect information, including:</p>
+    <ul>
+      <li>accepting dashboard API traffic only through Cloudflare, over encrypted connections;</li>
+      <li>storing session keys only as one-way hashes, and never storing Discord access tokens;</li>
+      <li>rate limiting, permission checks on every change, and a record of dashboard changes;</li>
+      <li>keeping secrets such as the Bot token outside the source code.</li>
+    </ul>
+    <p>No method of transmission or storage is completely secure, and we cannot guarantee absolute security. If you believe you have found a security issue, please report it to <a href="mailto:support@nexusbothq.com">support@nexusbothq.com</a>.</p>
 
-  <h2 id="changes">Changes to this page</h2>
-  <p>If what Nexus stores changes, this page changes with it and the date at the top is updated. Meaningful changes are also listed in the <a class="inline" href="changelog.html">changelog</a>.</p>
+    <h2 id="rights">10. Your rights and choices</h2>
+    <p>Depending on where you live, you may have the right to access, correct, delete or restrict the use of your personal information, to object to processing, and to receive a copy of it. We extend these rights to all users regardless of location. You can:</p>
+    <ul>
+      <li><strong>Request a server wipe.</strong> The server owner can request deletion of all data tied to a server. Wipes are reviewed and confirmed before they are carried out, and cannot be undone.</li>
+      <li><strong>Request your own data or its deletion.</strong> Contact us to learn what we hold about you, or to delete data such as your game statistics. Moderation records belong to the server that created them, and requests to remove them may be referred to that server's staff.</li>
+      <li><strong>Turn features off.</strong> Server administrators can disable AutoMod types and logging at any time. Activity statistics stop when the Bot is removed from the server.</li>
+    </ul>
+    <p>We will respond to requests within 30 days. We may need to verify your identity, for example by asking you to make the request from your Discord account. You also have the right to lodge a complaint with your local data protection authority.</p>
 
-  <h2 id="contact">Contact</h2>
-  <p>Questions, wipe requests, or something that doesn't look right? Join the <a class="inline" data-link="support" href="#">support server</a> and ask there, or email <a class="inline" href="mailto:support@nexusbothq.com">support@nexusbothq.com</a>. For anything about a Premium payment, email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>. See the <a class="inline" href="policies.html">Premium policies</a> for terms and refunds.</p>
+    <h2 id="transfers">11. International transfers</h2>
+    <p>Our service providers may process information in countries other than your own, including the European Union and the United States. Where required, those transfers rely on appropriate safeguards provided by the providers concerned.</p>
 
-  <div class="actions" style="margin-top:28px">
-    <a class="btn btn-outline" href="about.html">About Nexus</a>
-    <a class="btn btn-outline" href="about.html#faq">Support FAQ</a>
-    <a class="btn btn-outline" href="docs.html">Documentation</a>
+    <h2 id="children">12. Children</h2>
+    <p>The Service is available only to people old enough to use Discord under Discord's Terms of Service and the laws of their country. We do not knowingly collect information from anyone younger than that. Nexus Premium may only be purchased by a person who is at least 18, or with the permission of a parent or guardian. If you believe a child has provided us with information in breach of this section, contact us and we will delete it.</p>
+
+    <h2 id="changes">13. Changes to this policy</h2>
+    <p>We may update this Privacy Policy from time to time. When we do, we will change the "Last updated" date above, and we will announce material changes in our changelog or support server. Continuing to use the Service after a change takes effect means you accept the updated policy.</p>
+
+    <h2 id="contact">14. Contact</h2>
+    <p>For privacy questions or requests, contact us at <a href="mailto:support@nexusbothq.com">support@nexusbothq.com</a> or in our <a data-link="support" href="#">support server</a>. For questions about a Premium payment, contact <a href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
+
+    <p class="legal-foot">Nexus is an independent project and is not affiliated with, endorsed by or sponsored by Discord Inc.</p>
   </div>
 </main>
 
