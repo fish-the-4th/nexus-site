@@ -29,7 +29,7 @@
       "icon": "💰",
       "cells": {
         "nexus": {
-          "text": "Free, every feature",
+          "text": "Free core features + optional Premium",
           "tone": "good"
         },
         "mee6": {
@@ -236,6 +236,6 @@
       }
     }
   ],
-  "verdict": "Nexus gives you moderation, AutoMod, tickets, stats, games and more in one bot and none of these basic features are behind a paywall. Other bots are great at their one specialty, but most servers end up stacking several of them, often with a premium plan on top just to have the freedom to the most basic features.",
+  "verdict": "Nexus gives you moderation, AutoMod, tickets, stats, games and more in one bot and none of these core features are behind a paywall. Premium is optional and only adds extras on top. Other bots are great at their one specialty, but most servers end up stacking several of them, often with a premium plan on top just to have the freedom to the most basic features.",
   "note": "Ratings are the Nexus team's own view of each bot's free features as of November 2026. Other bots change over time, so check their sites for the latest details. MEE6, Dyno and Carl-bot are trademarks of their owners and are not affiliated with Nexus."
 }
