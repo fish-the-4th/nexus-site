@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "slug": "what-happened-during-the-november-28th-outage",
+      "title": "What happened during the November 28th outage?",
+      "excerpt": "The Nexus internet outage and what happened?",
+      "category": "Discord",
+      "date": "2026-11-29",
+      "banner": "Blog/blog_banner_3.png",
+      "authors": [
+        {
+          "name": "Red_OP",
+          "avatar": "Avatars/red.op.avatar.webp"
+        }
+      ]
+    },
+    {
       "slug": "what-nexus-does-with-your-data-that-others-don-t",
       "title": "What Nexus does with your data that others don`t",
       "excerpt": "Nexus asks for less, keeps less and deletes more than the larger Discord bots.",
