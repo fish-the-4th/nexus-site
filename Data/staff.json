@@ -53,7 +53,21 @@
       ]
     }
   ],
-  "helpers": [],
+  "helpers": [
+    {
+      "id": "writers",
+      "title": "Writers",
+      "members": [
+        {
+          "displayName": "Red_OP",
+          "username": "realredop",
+          "avatar": "red.op.avatar.webp",
+          "rank": "Writer",
+          "color": "#9b59b6"
+        }
+      ]
+    }
+  ],
   "ambassadors": [],
   "testers": [],
   "council": []
