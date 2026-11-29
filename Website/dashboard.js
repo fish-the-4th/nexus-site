@@ -854,9 +854,14 @@ const ADMIN_PAGES = {
     { id: 'a-am-links', label: 'Blocked links' }
   ] },
   tickets: { title: 'Tickets', icon: 'ticket', items: [
-    { id: 'a-ticket-setup', label: 'Setup' },
-    { id: 'a-ticket-panel', label: 'Ticket panel' },
-    { id: 'a-ticket-open', label: 'Open tickets' }
+    { id: 'a-tk-overview', label: 'Overview' },
+    { id: 'a-tk-open', label: 'Open tickets' },
+    { id: 'a-tk-categories', label: 'Categories' },
+    { id: 'a-tk-panels', label: 'Panels' },
+    { id: 'a-tk-settings', label: 'Settings' },
+    { id: 'a-tk-perms', label: 'Permissions' },
+    { id: 'a-tk-blacklist', label: 'Blacklist' },
+    { id: 'a-tk-history', label: 'Closed tickets' }
   ] },
   logging: { title: 'Logging', icon: 'log', items: [
     { id: 'a-log-channels', label: 'Log channels' },
@@ -1383,64 +1388,622 @@ function discordLink(href, text) {
   return el('a', { class: 'inline', href: url, target: '_blank', rel: 'noopener noreferrer', text: text || 'Open in Discord' });
 }
 
+const TK_PRIORITY = { low: ['Low', '🟢'], normal: ['Normal', ''], high: ['High', '🟠'], urgent: ['Urgent', '🔴'] };
+const TK_FLAG_NAMES = {
+  send: 'Send messages', attach: 'Attach files', embed: 'Embed links', react: 'Add reactions',
+  history: 'Read message history', external: 'Use external emojis', manage: 'Delete other people\'s messages',
+  close: 'Close the ticket', claim: 'Claim tickets', add: 'Add people', remove: 'Remove people',
+  rename: 'Rename the ticket', priority: 'Change priority', transfer: 'Transfer or assign',
+  reopen: 'Reopen closed tickets', delete: 'Delete closed tickets'
+};
+const TK_ROLE_NAMES = { opener: 'Ticket opener', added: 'Added members', support: 'Support team' };
+const TK_STYLES = [{ id: 'blurple', name: 'Blurple' }, { id: 'green', name: 'Green' }, { id: 'grey', name: 'Grey' }, { id: 'red', name: 'Red' }];
+const TK_STYLE_COLORS = { blurple: '#5865F2', green: '#248046', grey: '#4E5058', red: '#DA373C' };
+
+function tkRoles(data, ids) {
+  return (ids || []).map(id => data.roles.find(r => r.id === id)).filter(Boolean);
+}
+
+function tkPicker(data, ids, placeholder, onChange) {
+  return rolePicker(data.roles.filter(r => !r.managed), data.limits.roles, placeholder, onChange || null, tkRoles(data, ids));
+}
+
+function tkDur(s) {
+  return s === null || s === undefined ? '—' : fmtLeft(s);
+}
+
+function tkSafeLink(url) {
+  return typeof url === 'string' && url.indexOf('https://') === 0 ? url : null;
+}
+
+function tkPriorityTag(p) {
+  const v = TK_PRIORITY[p] || TK_PRIORITY.normal;
+  return el('span', { class: 'gtag' + (p === 'urgent' ? ' no' : p === 'low' ? ' ok' : ''), text: (v[1] ? v[1] + ' ' : '') + v[0] });
+}
+
+function tkFill(text, cat) {
+  return String(text || '').replace(/\{user\}/g, '@member').replace(/\{username\}/g, 'member')
+    .replace(/\{number\}/g, '0042').replace(/\{category\}/g, cat.name || 'Support').replace(/\{server\}/g, 'your server');
+}
+
+function tkColor(input, value) {
+  input.value = /^#[0-9a-fA-F]{6}$/.test(value || '') ? value : '#5865F2';
+  return input;
+}
+
 function buildTickets(main, guild, data) {
-  const cfg = data.config;
-  const cat = select(data.categories, 'No category (top of the channel list)');
-  cat.value = cfg.category || '';
-  const role = select(data.roles, 'No support role');
-  role.value = cfg.support_role || '';
-  const log = select(chanOptions(data.channels), 'No ticket log');
-  log.value = cfg.log_channel || '';
-  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save ticket settings' });
-  const msg = status();
-  save.addEventListener('click', async () => {
-    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/tickets/config'), {
-      category: cat.value || null, support_role: role.value || null, log_channel: log.value || null
-    }));
-    if (out) cfg.set_up = true;
-  });
-  main.appendChild(section('a-ticket-setup', 'Ticket setup', 'Where new tickets are created, who can see and claim them, and where closed tickets are logged. This is the same as -ticket setup.', [
-    cfg.set_up ? null : el('div', { class: 'callout', text: 'Tickets are not set up yet. Pick the options below and save to turn them on.' }),
-    el('div', { class: 'dash-grid' }, [
-      field('Category for new tickets', cat),
-      field('Support role (can see, claim and close tickets)', role),
-      field('Log channel for closed tickets', log)
-    ]),
-    el('div', { style: 'margin-top:14px' }, [save]), msg
-  ].filter(Boolean)));
+  const S = JSON.parse(JSON.stringify(data.settings));
+  buildTkOverview(main, data);
+  buildTkOpen(main, guild, data);
+  buildTkCategories(main, guild, data);
+  buildTkPanels(main, guild, data);
+  buildTkSettings(main, guild, data, S);
+  buildTkPerms(main, guild, data, S);
+  buildTkBlacklist(main, guild, data);
+  buildTkHistory(main, guild, data);
+}
 
-  const panelChan = select(chanOptions(data.channels), 'Pick a channel...');
-  const sendPanel = el('button', { class: 'btn btn-primary', type: 'button', text: 'Send panel' });
-  const panelMsg = status();
-  sendPanel.addEventListener('click', () => {
-    if (!panelChan.value) return panelMsg.set('Pick a channel first.', 'bad');
-    run(sendPanel, panelMsg, () => send('POST', guildPath(guild.id, '/tickets/panel'), { channel: panelChan.value }), 'Panel sent.');
-  });
-  main.appendChild(section('a-ticket-panel', 'Ticket panel', 'Posts the message with the Create Ticket button. Members press it to open a private ticket. Save the settings above first.', [
-    el('div', { class: 'ticket-preview' }, [el('b', { text: '🎫 Support Tickets' }), el('p', { text: 'Click the button below to create a support ticket. Our team will assist you as soon as possible.' }), el('span', { class: 'fake-btn', text: '🎫 Create Ticket' })]),
-    el('div', { class: 'dash-row', style: 'margin-top:12px' }, [panelChan, sendPanel]), panelMsg
+function buildTkOverview(main, data) {
+  const st = data.stats;
+  const panel = section('a-tk-overview', 'Overview', 'How the team is doing over the last 90 days.');
+  if (!data.categories.length) {
+    panel.appendChild(el('div', { class: 'callout', text: 'Tickets are not set up yet. Add a category below, then send a panel so members can open tickets.' }));
+  }
+  panel.appendChild(el('div', { class: 'stat-grid' }, [
+    statTile(st.total, 'Tickets opened'), statTile(st.open, 'Open right now'),
+    statTile(tkDur(st.avg_response), 'Average first reply'), statTile(tkDur(st.avg_duration), 'Average time open')
   ]));
+  const rows = st.staff.map(p => el('tr', {}, [
+    el('td', { text: p.name }), el('td', { text: String(p.claimed) }), el('td', { text: String(p.closed) }),
+    el('td', { text: String(p.messages) }), el('td', { text: tkDur(p.avg_response) })
+  ]));
+  panel.appendChild(el('h4', { class: 'tk-sub', text: 'Staff' }));
+  panel.appendChild(rows.length ? el('div', { class: 'tk-table-wrap' }, [el('table', { class: 'tk-table' }, [
+    el('thead', {}, [el('tr', {}, ['Member', 'Claimed', 'Closed', 'Messages', 'Avg first reply'].map(t => el('th', { text: t })))]),
+    el('tbody', {}, rows)
+  ])]) : emptyRow('Nobody has handled a ticket yet.'));
+  main.appendChild(panel);
+}
 
-  const openPanel = section('a-ticket-open', 'Open tickets', 'Every ticket that is open right now. Closing one here logs it and deletes the channel straight away.');
-  const list = el('div', { class: 'case-list' });
-  if (!data.tickets.length) list.appendChild(emptyRow('No open tickets.'));
-  data.tickets.forEach(t => {
-    const close = smallBtn('Close ticket', 'danger');
-    const rowMsg = status();
-    const row = el('div', { class: 'case-row' }, [
-      el('div', { class: 'case-head' }, [el('span', { class: 'case-type', text: '#' + t.channel }), el('span', { class: 'case-when', text: 'Opened ' + fmtWhen(t.created) })]),
-      el('p', { text: 'Opened by ' + t.opener + (t.claimed_by ? ' · Claimed by ' + t.claimed_by : ' · Not claimed yet') }),
-      el('div', { class: 'dash-row', style: 'margin-top:6px' }, [discordLink(t.link), close]), rowMsg
-    ]);
-    close.addEventListener('click', async () => {
-      if (!confirm('Close #' + t.channel + '? The channel is deleted and this cannot be undone.')) return;
-      const out = await run(close, rowMsg, () => send('POST', guildPath(guild.id, '/tickets/' + t.channel_id + '/close')), 'Closed.');
-      if (out) { row.classList.add('row-out'); setTimeout(() => { row.remove(); if (!list.children.length) list.appendChild(emptyRow('No open tickets.')); }, 350); }
+function tkRow(guild, t, closedList) {
+  const rowMsg = status();
+  const head = el('div', { class: 'case-head' }, [
+    el('span', { class: 'case-type', text: '#' + (t.channel || ('ticket-' + String(t.number).padStart(4, '0'))) }),
+    el('span', { class: 'gtag', text: t.category }),
+    tkPriorityTag(t.priority),
+    t.thread ? el('span', { class: 'gtag', text: 'Thread' }) : null,
+    el('span', { class: 'case-when', text: closedList ? 'Closed ' + fmtWhen(t.closed) : 'Opened ' + fmtWhen(t.opened) })
+  ].filter(Boolean));
+  const lines = [el('p', { text: 'Opened by ' + t.opener + (t.claimed_by ? ' · Claimed by ' + t.claimed_by : ' · Not claimed') })];
+  if (closedList) {
+    lines.push(el('p', { class: 'case-dur', text: 'Closed by ' + (t.closed_by || 'Nexus') + (t.reason ? ' · ' + t.reason : '') + (t.messages ? ' · ' + plural(t.messages, 'message') : '') }));
+  } else if (t.last_activity) {
+    lines.push(el('p', { class: 'case-dur', text: 'Last message ' + fmtWhen(t.last_activity) }));
+  }
+  const actions = el('div', { class: 'dash-row', style: 'margin-top:6px' });
+  if (t.link) actions.appendChild(discordLink(t.link));
+  const tr = tkSafeLink(t.transcript);
+  if (tr) actions.appendChild(el('a', { class: 'inline', href: tr, target: '_blank', rel: 'noopener noreferrer', text: 'View transcript' }));
+  const row = el('div', { class: 'case-row' }, [head].concat(lines, [actions, rowMsg]));
+  if (!closedList || (t.status === 'closed' && t.link)) {
+    const btn = smallBtn(closedList ? 'Delete channel' : 'Close ticket', 'danger');
+    btn.addEventListener('click', async () => {
+      const ask = closedList ? 'Delete the channel for this closed ticket? This cannot be undone.' : 'Close this ticket now? A transcript is saved first.';
+      if (!confirm(ask)) return;
+      const out = await run(btn, rowMsg, () => send('POST', guildPath(guild.id, '/tickets/records/' + t.id + '/close')), closedList ? 'Deleted.' : 'Closing. It can take a few seconds.');
+      if (out) { btn.remove(); row.classList.add('row-out'); setTimeout(() => row.remove(), 1200); }
     });
-    list.appendChild(row);
+    actions.appendChild(btn);
+  }
+  return row;
+}
+
+function buildTkOpen(main, guild, data) {
+  const panel = section('a-tk-open', 'Open tickets', 'Every ticket that is open right now, newest first. Closing one here saves a transcript and follows your close settings.');
+  const list = el('div', { class: 'case-list' });
+  if (!data.open.length) list.appendChild(emptyRow('No open tickets.'));
+  data.open.forEach(t => list.appendChild(tkRow(guild, t, false)));
+  panel.appendChild(list);
+  main.appendChild(panel);
+}
+
+function buildTkHistory(main, guild, data) {
+  const panel = section('a-tk-history', 'Closed tickets', 'The last 50 closed tickets. Transcript links work for anyone who has them, so only share them with people who should see the conversation. Records are kept for 90 days.');
+  const list = el('div', { class: 'case-list' });
+  if (!data.recent.length) list.appendChild(emptyRow('No closed tickets yet.'));
+  data.recent.forEach(t => list.appendChild(tkRow(guild, t, true)));
+  panel.appendChild(list);
+  main.appendChild(panel);
+}
+
+function tkQuestions(list, max) {
+  const box = el('div', { class: 'tk-questions' });
+  let items = (list || []).map(q => Object.assign({}, q));
+  const add = el('button', { class: 'btn btn-outline btn-small', type: 'button', text: '+ Add a question' });
+  add.addEventListener('click', () => { if (items.length < max) { items.push({ label: '', placeholder: '', required: true, long: false }); draw(); } });
+  function draw() {
+    box.replaceChildren();
+    items.forEach((q, i) => {
+      const label = textInput(q.label, { maxlength: '45', placeholder: 'Question, like What do you need help with?' });
+      const ph = textInput(q.placeholder, { maxlength: '100', placeholder: 'Hint inside the box (optional)' });
+      const req = toggle('Required', q.required !== false);
+      const long = toggle('Long answer', !!q.long);
+      const rm = smallBtn('Remove', 'danger');
+      label.addEventListener('input', () => { q.label = label.value; box.onchange && box.onchange(); });
+      ph.addEventListener('input', () => { q.placeholder = ph.value; });
+      req.input.addEventListener('change', () => { q.required = req.input.checked; });
+      long.input.addEventListener('change', () => { q.long = long.input.checked; });
+      rm.addEventListener('click', () => { items.splice(i, 1); draw(); box.onchange && box.onchange(); });
+      box.appendChild(el('div', { class: 'tk-q' }, [el('b', { class: 'tk-q-num', text: String(i + 1) }), el('div', { class: 'tk-q-body' }, [label, ph, el('div', { class: 'dash-row' }, [req, long, rm])])]));
+    });
+    if (!items.length) box.appendChild(el('p', { class: 'hint', text: 'No questions. Members go straight to their ticket.' }));
+    add.disabled = items.length >= max;
+    box.appendChild(add);
+  }
+  draw();
+  box.get = () => items.filter(q => (q.label || '').trim());
+  return box;
+}
+
+function tkCategoryEditor(guild, data, cat, onSaved, onDeleted) {
+  const isNew = !cat.id;
+  const name = textInput(cat.name, { maxlength: '40', placeholder: 'Support' });
+  const emoji = textInput(cat.emoji || '', { maxlength: '64', placeholder: '🎫' });
+  const desc = textInput(cat.description, { maxlength: '100', placeholder: 'Shown under the option in a dropdown menu' });
+  const style = segmented([['channel', 'Private channel'], ['thread', 'Private thread']], cat.style || 'channel', 'Ticket style');
+  const parent = select([], '');
+  const parentField = field('', parent);
+  const support = tkPicker(data, cat.support_roles, 'Add a support role...');
+  const pings = tkPicker(data, cat.ping_roles, 'Add a role to ping...', () => drawPreview());
+  const nameFmt = textInput(cat.name_format || 'ticket-{number}', { maxlength: '60' });
+  const maxOpen = numInput(cat.max_open || 0, 0, 10, 'Open tickets per member in this category');
+  const questions = tkQuestions(cat.questions, data.limits.questions);
+  const w = cat.welcome || {};
+  const wTitle = textInput(w.title || 'Ticket #{number}', { maxlength: '256' });
+  const wMsg = el('textarea', { class: 'search', rows: '4', maxlength: '2000' });
+  wMsg.value = w.message || '';
+  const wColor = tkColor(el('input', { type: 'color', class: 'tk-color', 'aria-label': 'Embed color' }), w.color);
+  const wAnswers = toggle('Show the answers in the welcome message', w.show_answers !== false);
+  const b = cat.button || {};
+  const bLabel = textInput(b.label || cat.name || '', { maxlength: '80', placeholder: 'Button text on the panel' });
+  const bStyle = select(TK_STYLES);
+  bStyle.value = b.style || 'blurple';
+  const claimBtn = toggle('Show a Claim button', cat.claim_button !== false);
+  const closeBtn = toggle('Show a Close button', cat.close_button !== false);
+  const enabled = toggle('Members can open this kind of ticket', cat.enabled !== false);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: isNew ? 'Add category' : 'Save category' });
+  const msg = status();
+  const preview = el('div', { class: 'preview-box', 'aria-live': 'polite' });
+
+  function fillParent() {
+    const thread = style.value === 'thread';
+    parentField.querySelector('label').textContent = thread ? 'Channel the threads go in' : 'Discord category for the channels';
+    const keep = parent.value || cat.parent || '';
+    parent.replaceChildren();
+    if (thread) {
+      parent.appendChild(el('option', { value: '', text: 'Pick a channel...' }));
+      chanOptions(data.channels).forEach(c => parent.appendChild(el('option', { value: c.id, text: c.name })));
+    } else {
+      parent.appendChild(el('option', { value: '', text: 'No category (top of the list)' }));
+      data.discord_categories.forEach(c => parent.appendChild(el('option', { value: c.id, text: c.name + ' (' + c.count + '/50)' })));
+    }
+    parent.value = keep;
+    if (parent.value !== keep) parent.value = '';
+  }
+  function drawPreview() {
+    const c = { name: name.value.trim() || 'Support' };
+    const qs = questions.get();
+    const kids = [el('p', { class: 'preview-label', text: 'Preview' })];
+    kids.push(el('span', { class: 'pv-ping', text: '@member' + (pings.names().length ? ' ' + pings.names().map(n => '@' + n).join(' ') : '') }));
+    const emb = el('div', { class: 'pv-embed', style: 'border-left-color:' + wColor.value }, [
+      el('b', { text: tkFill(wTitle.value, c) }),
+      el('p', { class: 'tk-pre', text: tkFill(wMsg.value || 'Hey @member, thanks for reaching out. Tell us what you need and someone from the team will be with you soon.', c) })
+    ]);
+    if (wAnswers.input.checked) qs.forEach(q => emb.appendChild(el('div', { class: 'pv-field' }, [el('strong', { text: q.label }), el('p', { text: 'Their answer' })])));
+    emb.appendChild(el('small', { class: 'pv-footer', text: 'Ticket #0042 · ' + c.name }));
+    kids.push(emb);
+    const btns = el('div', { class: 'pv-btns' });
+    if (closeBtn.input.checked) btns.appendChild(el('span', { class: 'pv-btn red', text: '🔒 Close' }));
+    if (claimBtn.input.checked) btns.appendChild(el('span', { class: 'pv-btn grey', text: '🙋 Claim' }));
+    if (btns.children.length) kids.push(btns);
+    if (qs.length) kids.push(el('p', { class: 'hint small', text: 'Members answer ' + plural(qs.length, 'question') + ' before the ticket opens.' }));
+    preview.replaceChildren.apply(preview, kids);
+  }
+  style.onpick = () => { fillParent(); drawPreview(); };
+  [name, wTitle, wMsg, wColor].forEach(i => i.addEventListener('input', drawPreview));
+  [wAnswers, claimBtn, closeBtn].forEach(t => t.input.addEventListener('change', drawPreview));
+  questions.onchange = drawPreview;
+  fillParent();
+  drawPreview();
+
+  save.addEventListener('click', async () => {
+    const body = {
+      name: name.value, emoji: emoji.value, description: desc.value, style: style.value, parent: parent.value || null,
+      support_roles: support.get(), ping_roles: pings.get(), name_format: nameFmt.value, max_open: wholeOf(maxOpen, 0),
+      questions: questions.get(), welcome: { title: wTitle.value, message: wMsg.value, color: wColor.value, show_answers: wAnswers.input.checked },
+      button: { label: bLabel.value, style: bStyle.value }, claim_button: claimBtn.input.checked, close_button: closeBtn.input.checked,
+      enabled: enabled.input.checked
+    };
+    const path = isNew ? '/tickets/categories' : '/tickets/categories/' + cat.id;
+    const out = await run(save, msg, () => send(isNew ? 'POST' : 'PUT', guildPath(guild.id, path), body), isNew ? 'Added.' : 'Saved.');
+    if (!out) return;
+    if (out.note) msg.set('Saved, but ' + out.note.charAt(0).toLowerCase() + out.note.slice(1), 'bad');
+    onSaved(out.category, isNew);
   });
-  openPanel.appendChild(list);
-  main.appendChild(openPanel);
+
+  const actions = [save];
+  if (!isNew) {
+    const del = el('button', { class: 'btn btn-outline danger', type: 'button', text: 'Delete category' });
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete ' + (cat.name || 'this category') + '? Panels stop showing it. Open tickets stay open.')) return;
+      const out = await run(del, msg, () => send('DELETE', guildPath(guild.id, '/tickets/categories/' + cat.id)), 'Deleted.');
+      if (out) onDeleted(cat.id);
+    });
+    actions.push(del);
+  }
+  const box = el('div', { class: 'access-edit tk-edit' }, [el('div', { class: 'split' }, [
+    el('div', { class: 'form-col' }, [
+      cat.parent_missing ? el('div', { class: 'callout warn', text: 'The channel or category this used was deleted. Pick a new one.' }) : null,
+      el('div', { class: 'dash-grid' }, [field('Name', name), field('Emoji', emoji)]),
+      field('Short description', desc),
+      el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Ticket style' }), style]),
+      el('p', { class: 'hint small', text: 'Private channels can have their own permissions. Private threads live inside one channel, need no category space and use that channel\'s permissions.' }),
+      parentField,
+      field('Support roles (leave empty to use the default ones from Settings)', support),
+      field('Roles to ping when a ticket opens', pings),
+      el('div', { class: 'dash-grid' }, [field('Ticket name', nameFmt), field('Open per member (0 = server limit)', maxOpen)]),
+      el('p', { class: 'hint small', text: 'You can use {number}, {user} and {category} in the name.' }),
+      el('h4', { class: 'tk-sub', text: 'Questions' }),
+      el('p', { class: 'hint small', text: 'Up to ' + data.limits.questions + '. Members fill these in before their ticket opens.' }),
+      questions,
+      el('h4', { class: 'tk-sub', text: 'Welcome message' }),
+      el('div', { class: 'dash-grid' }, [field('Title', wTitle), field('Color', wColor)]),
+      field('Message', wMsg),
+      el('p', { class: 'hint small', text: 'You can use {user}, {username}, {number}, {category} and {server}.' }),
+      wAnswers,
+      el('h4', { class: 'tk-sub', text: 'Buttons' }),
+      el('div', { class: 'dash-grid' }, [field('Panel button text', bLabel), field('Panel button color', bStyle)]),
+      el('div', { class: 'hp-toggles' }, [closeBtn, claimBtn, enabled]),
+      el('div', { class: 'form-actions dash-row' }, actions), msg
+    ].filter(Boolean)),
+    preview
+  ])]);
+  return box;
+}
+
+function buildTkCategories(main, guild, data) {
+  const panel = section('a-tk-categories', 'Categories', 'Each category is a kind of ticket, like Support, Reports or Billing. It has its own support roles, questions, welcome message and where its tickets go.');
+  const list = el('div', { class: 'access-list' });
+  const msg = status();
+  let openId = null;
+  const addBtn = el('button', { class: 'btn btn-primary', type: 'button', text: '+ Add category' });
+  function draw() {
+    list.replaceChildren();
+    data.categories.forEach((c, i) => {
+      const open = openId === c.id;
+      const tags = el('span', { class: 'access-tags' }, [
+        el('span', { class: 'gtag', text: c.style === 'thread' ? 'Thread' : 'Channel' }),
+        c.questions.length ? el('span', { class: 'gtag', text: plural(c.questions.length, 'question') }) : null,
+        c.enabled === false ? el('span', { class: 'gtag no', text: 'Off' }) : null,
+        c.parent_missing ? el('span', { class: 'gtag no', text: 'Needs a channel' }) : null
+      ].filter(Boolean));
+      const head = el('button', { class: 'access-head', type: 'button', 'aria-expanded': open ? 'true' : 'false' }, [
+        el('b', { text: (c.emoji ? c.emoji + ' ' : '') + c.name }), el('span', { class: 'access-desc', text: c.description || '' }), tags
+      ]);
+      head.addEventListener('click', () => { openId = open ? null : c.id; draw(); });
+      const up = smallBtn('↑'), down = smallBtn('↓');
+      up.disabled = i === 0;
+      down.disabled = i === data.categories.length - 1;
+      up.setAttribute('aria-label', 'Move ' + c.name + ' up');
+      down.setAttribute('aria-label', 'Move ' + c.name + ' down');
+      up.addEventListener('click', () => move(i, -1));
+      down.addEventListener('click', () => move(i, 1));
+      const item = el('div', { class: 'access-item tk-cat' + (open ? ' open' : '') }, [el('div', { class: 'tk-cat-row' }, [head, el('div', { class: 'tk-move' }, [up, down])])]);
+      if (open) item.appendChild(tkCategoryEditor(guild, data, c, saved => {
+        data.categories[data.categories.findIndex(x => x.id === c.id)] = saved; openId = saved.id; draw();
+        refreshPanels();
+      }, id => { data.categories = data.categories.filter(x => x.id !== id); openId = null; draw(); refreshPanels(); }));
+      list.appendChild(item);
+    });
+    if (openId === 'new') {
+      const blank = { name: '', emoji: '🎫', style: 'channel', questions: [], welcome: {}, button: { style: 'blurple' }, enabled: true };
+      list.appendChild(el('div', { class: 'access-item open' }, [el('div', { class: 'access-head tk-new-head' }, [el('b', { text: 'New category' })]),
+        tkCategoryEditor(guild, data, blank, saved => { data.categories.push(saved); openId = saved.id; draw(); refreshPanels(); }, () => {})]));
+    }
+    if (!data.categories.length && openId !== 'new') list.appendChild(emptyRow('No categories yet. Add one to get started.'));
+    addBtn.disabled = data.categories.length >= data.limits.categories || openId === 'new';
+  }
+  async function move(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= data.categories.length) return;
+    const copy = data.categories.slice();
+    const t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+    const out = await run(null, msg, () => send('PUT', guildPath(guild.id, '/tickets/categories/order'), { order: copy.map(c => c.id) }), 'Order saved. Resend a panel to update its button order.');
+    if (out) { data.categories = copy; draw(); }
+  }
+  function refreshPanels() { if (main.tkPanelsRedraw) main.tkPanelsRedraw(); }
+  addBtn.addEventListener('click', () => { openId = 'new'; draw(); });
+  panel.appendChild(list);
+  panel.appendChild(el('div', { class: 'dash-row', style: 'margin-top:12px' }, [addBtn, msg]));
+  main.appendChild(panel);
+  draw();
+}
+
+function tkPanelPreview(p, data) {
+  const cats = (p.categories || []).map(id => data.categories.find(c => c.id === id)).filter(Boolean);
+  const emb = el('div', { class: 'pv-embed', style: 'border-left-color:' + (p.color || '#5865F2') }, [
+    el('b', { text: p.title || 'Need a hand?' }),
+    el('p', { class: 'tk-pre', text: p.description || 'Pick an option below to open a private ticket with the team.' })
+  ]);
+  const img = tkSafeLink(p.image);
+  if (img) emb.appendChild(el('div', { class: 'pv-imgph', text: '🖼️ Your image shows here' }));
+  if (p.footer) emb.appendChild(el('small', { class: 'pv-footer', text: p.footer }));
+  const kids = [el('p', { class: 'preview-label', text: 'Preview' }), emb];
+  if (!cats.length) kids.push(el('p', { class: 'hint small', text: 'Pick at least one category.' }));
+  else if (p.mode === 'menu') kids.push(el('div', { class: 'pv-select' }, [el('span', { text: p.placeholder || 'Pick a topic' }), el('span', { text: '⌄' })]));
+  else kids.push(el('div', { class: 'pv-btns' }, cats.map(c => el('span', { class: 'pv-btn', style: 'background:' + (TK_STYLE_COLORS[(c.button || {}).style] || TK_STYLE_COLORS.blurple), text: (c.emoji ? c.emoji + ' ' : '') + ((c.button || {}).label || c.name) }))));
+  return kids;
+}
+
+function tkPanelEditor(guild, data, p, onSaved, onDeleted) {
+  const isNew = !p.id;
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  chan.value = p.channel || '';
+  const title = textInput(p.title || 'Need a hand?', { maxlength: '256' });
+  const desc = el('textarea', { class: 'search', rows: '4', maxlength: '4000' });
+  desc.value = p.description || 'Pick an option below to open a private ticket with the team.';
+  const color = tkColor(el('input', { type: 'color', class: 'tk-color', 'aria-label': 'Embed color' }), p.color);
+  const image = textInput(p.image || '', { maxlength: '500', placeholder: 'https://… (optional)' });
+  const thumb = textInput(p.thumbnail || '', { maxlength: '500', placeholder: 'https://… (optional)' });
+  const footer = textInput(p.footer || '', { maxlength: '200', placeholder: 'Optional' });
+  const mode = segmented([['buttons', 'Buttons'], ['menu', 'Dropdown menu']], p.mode || 'buttons', 'Panel style');
+  const ph = textInput(p.placeholder || 'Pick a topic', { maxlength: '100' });
+  const phField = field('Menu placeholder', ph);
+  let picked = (p.categories || []).slice();
+  const catBox = el('div', { class: 'tk-checks' });
+  const preview = el('div', { class: 'preview-box', 'aria-live': 'polite' });
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: isNew ? 'Send panel' : 'Save and update' });
+  const msg = status();
+  function current() {
+    return { channel: chan.value, title: title.value, description: desc.value, color: color.value, image: image.value.trim(),
+      thumbnail: thumb.value.trim(), footer: footer.value, mode: mode.value, placeholder: ph.value, categories: picked };
+  }
+  function drawCats() {
+    catBox.replaceChildren();
+    if (!data.categories.length) catBox.appendChild(el('p', { class: 'hint', text: 'Add a category first.' }));
+    data.categories.forEach(c => {
+      const t = toggle((c.emoji ? c.emoji + ' ' : '') + c.name + (c.enabled === false ? ' (off)' : ''), picked.indexOf(c.id) >= 0);
+      t.input.addEventListener('change', () => {
+        picked = t.input.checked ? picked.concat([c.id]) : picked.filter(x => x !== c.id);
+        draw();
+      });
+      catBox.appendChild(t);
+    });
+  }
+  function draw() {
+    phField.hidden = mode.value !== 'menu';
+    preview.replaceChildren.apply(preview, tkPanelPreview(current(), data));
+  }
+  mode.onpick = draw;
+  [title, desc, color, image, footer, ph].forEach(i => i.addEventListener('input', draw));
+  drawCats();
+  draw();
+  save.addEventListener('click', async () => {
+    if (!chan.value) return msg.set('Pick a channel for the panel.', 'bad');
+    if (!picked.length) return msg.set('Pick at least one category.', 'bad');
+    const out = await run(save, msg, () => send(isNew ? 'POST' : 'PUT', guildPath(guild.id, isNew ? '/tickets/panels' : '/tickets/panels/' + p.id), current()), isNew ? 'Panel sent.' : 'Panel updated.');
+    if (!out) return;
+    if (out.note) msg.set('Saved, but ' + out.note.charAt(0).toLowerCase() + out.note.slice(1), 'bad');
+    onSaved(out.panel, isNew);
+  });
+  const actions = [save];
+  if (!isNew) {
+    const del = el('button', { class: 'btn btn-outline danger', type: 'button', text: 'Delete panel' });
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete this panel? Its message in Discord is removed too.')) return;
+      const out = await run(del, msg, () => send('DELETE', guildPath(guild.id, '/tickets/panels/' + p.id)), 'Deleted.');
+      if (out) onDeleted(p.id);
+    });
+    actions.push(del);
+    if (p.link) actions.push(discordLink(p.link, 'Open in Discord'));
+  }
+  return el('div', { class: 'access-edit tk-edit' }, [el('div', { class: 'split' }, [
+    el('div', { class: 'form-col' }, [
+      field('Channel', chan),
+      el('div', { class: 'dash-grid' }, [field('Title', title), field('Color', color)]),
+      field('Message', desc),
+      el('div', { class: 'dash-grid' }, [field('Big image link', image), field('Small image link', thumb)]),
+      field('Footer', footer),
+      el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'How members pick' }), mode]),
+      phField,
+      el('h4', { class: 'tk-sub', text: 'Categories on this panel' }),
+      catBox,
+      el('div', { class: 'form-actions dash-row' }, actions), msg
+    ]),
+    preview
+  ])]);
+}
+
+function buildTkPanels(main, guild, data) {
+  const panel = section('a-tk-panels', 'Panels', 'The message members use to open tickets. Saving a panel posts it, or updates the one already in Discord.');
+  const list = el('div', { class: 'access-list' });
+  let openId = null;
+  const addBtn = el('button', { class: 'btn btn-primary', type: 'button', text: '+ New panel' });
+  function chanName(id) { const c = data.channels.find(x => x.id === id); return c ? '#' + c.name : 'A deleted channel'; }
+  function draw() {
+    list.replaceChildren();
+    data.panels.forEach(p => {
+      const open = openId === p.id;
+      const head = el('button', { class: 'access-head', type: 'button', 'aria-expanded': open ? 'true' : 'false' }, [
+        el('b', { text: p.title || 'Panel' }), el('span', { class: 'access-desc', text: chanName(p.channel) }),
+        el('span', { class: 'access-tags' }, [el('span', { class: 'gtag', text: p.mode === 'menu' ? 'Dropdown' : 'Buttons' }), el('span', { class: 'gtag' + (p.posted ? ' ok' : ' no'), text: p.posted ? 'Posted' : 'Not posted' })])
+      ]);
+      head.addEventListener('click', () => { openId = open ? null : p.id; draw(); });
+      const item = el('div', { class: 'access-item' + (open ? ' open' : '') }, [head]);
+      if (open) item.appendChild(tkPanelEditor(guild, data, p, saved => {
+        data.panels[data.panels.findIndex(x => x.id === p.id)] = saved; openId = saved.id; draw();
+      }, id => { data.panels = data.panels.filter(x => x.id !== id); openId = null; draw(); }));
+      list.appendChild(item);
+    });
+    if (openId === 'new') {
+      list.appendChild(el('div', { class: 'access-item open' }, [el('div', { class: 'access-head tk-new-head' }, [el('b', { text: 'New panel' })]),
+        tkPanelEditor(guild, data, { categories: data.categories.filter(c => c.enabled !== false).map(c => c.id) }, saved => { data.panels.push(saved); openId = saved.id; draw(); }, () => {})]));
+    }
+    if (!data.panels.length && openId !== 'new') list.appendChild(emptyRow(data.categories.length ? 'No panels yet.' : 'Add a category first, then make a panel for it.'));
+    addBtn.disabled = !data.categories.length || data.panels.length >= data.limits.panels || openId === 'new';
+  }
+  main.tkPanelsRedraw = draw;
+  addBtn.addEventListener('click', () => { openId = 'new'; draw(); });
+  panel.appendChild(list);
+  panel.appendChild(el('div', { style: 'margin-top:12px' }, [addBtn]));
+  main.appendChild(panel);
+  draw();
+}
+
+function tkSaveSettings(guild, S, button, msg) {
+  return run(button, msg, () => send('PUT', guildPath(guild.id, '/tickets/settings'), S));
+}
+
+function buildTkSettings(main, guild, data, S) {
+  const on = toggle('Members can open tickets', S.enabled);
+  const log = select(chanOptions(data.channels), 'No log channel');
+  log.value = S.log_channel || '';
+  const trChan = select(chanOptions(data.channels), 'Same as the log channel');
+  trChan.value = S.transcript_channel || '';
+  const transcriptsOn = toggle('Save a transcript when a ticket closes', S.transcripts);
+  const dm = toggle('DM the opener a copy when their ticket closes', S.dm_transcript);
+  const confirmClose = toggle('Ask "Close this ticket?" before closing', S.confirm_close);
+  const claimLock = toggle('When someone claims a ticket, only they can reply (other staff can still read it)', S.claim_lock);
+  const prio = toggle('Show high and urgent priority at the start of the ticket name', S.priority_prefix);
+  const action = segmented([['close', 'Close and keep'], ['delete', 'Close and delete']], S.close_action, 'When a ticket closes');
+  const actionHint = el('p', { class: 'hint small' });
+  const maxOpen = numInput(S.max_open, 1, 10, 'Open tickets per member');
+  const cooldown = numInput(S.cooldown, 0, 1440, 'Minutes between new tickets');
+  const hours = numInput(S.autoclose_hours, 0, 720, 'Auto-close after hours');
+  const warn = numInput(S.autoclose_warn, 0, 719, 'Warn hours before');
+  const support = tkPicker(data, S.support_roles, 'Add a support role...');
+  const blocked = tkPicker(data, S.blacklist_roles, 'Add a role...');
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save settings' });
+  const msg = status();
+  function hint() {
+    actionHint.textContent = action.value === 'delete'
+      ? 'The channel is deleted a few seconds after closing. The transcript is the only copy left.'
+      : 'The opener loses access, and staff get Reopen and Delete buttons.';
+  }
+  action.onpick = hint;
+  hint();
+  save.addEventListener('click', () => {
+    Object.assign(S, {
+      enabled: on.input.checked, log_channel: log.value || null, transcript_channel: trChan.value || null,
+      transcripts: transcriptsOn.input.checked, dm_transcript: dm.input.checked, confirm_close: confirmClose.input.checked,
+      claim_lock: claimLock.input.checked, priority_prefix: prio.input.checked, close_action: action.value,
+      max_open: wholeOf(maxOpen, 1), cooldown: wholeOf(cooldown, 0), autoclose_hours: wholeOf(hours, 0), autoclose_warn: wholeOf(warn, 0),
+      support_roles: support.get(), blacklist_roles: blocked.get()
+    });
+    tkSaveSettings(guild, S, save, msg);
+  });
+  main.appendChild(section('a-tk-settings', 'Settings', 'Rules for every ticket in this server.', [
+    data.transcripts_ready ? null : el('div', { class: 'callout', text: 'Transcript links are not available on Nexus yet, so closed tickets get a plain text copy in the log channel instead.' }),
+    on,
+    el('div', { class: 'dash-grid' }, [field('Log channel', log), field('Transcript channel', trChan)]),
+    el('div', { class: 'hp-toggles' }, [transcriptsOn, dm, confirmClose, claimLock, prio]),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'When a ticket closes' }), action]), actionHint,
+    el('h4', { class: 'tk-sub', text: 'Limits' }),
+    el('div', { class: 'dash-grid four' }, [
+      field('Open tickets per member', maxOpen), field('Minutes between new tickets', cooldown),
+      field('Auto-close after (hours quiet, 0 = off)', hours), field('Warn this many hours before', warn)
+    ]),
+    el('h4', { class: 'tk-sub', text: 'Roles' }),
+    field('Default support roles', support),
+    el('p', { class: 'hint small', text: 'Used by every category that has no support roles of its own. Members with Manage Server can always handle tickets.' }),
+    field('Roles that can\'t open tickets', blocked),
+    el('div', { class: 'form-actions' }, [save]), msg
+  ].filter(Boolean)));
+}
+
+function buildTkPerms(main, guild, data, S) {
+  const flags = data.perm_flags;
+  const rows = flags.channel.concat(flags.actions);
+  const boxes = {};
+  const table = el('table', { class: 'tk-table tk-perms' });
+  table.appendChild(el('thead', {}, [el('tr', {}, [el('th', { text: 'Permission' })].concat(Object.keys(TK_ROLE_NAMES).map(r => el('th', { text: TK_ROLE_NAMES[r] }))))]));
+  const body = el('tbody');
+  body.appendChild(el('tr', { class: 'tk-perm-sep' }, [el('td', { colspan: '4', text: 'In the ticket' })]));
+  rows.forEach((flag, i) => {
+    if (i === flags.channel.length) body.appendChild(el('tr', { class: 'tk-perm-sep' }, [el('td', { colspan: '4', text: 'Ticket actions' })]));
+    const tr = el('tr', {}, [el('td', { text: TK_FLAG_NAMES[flag] || flag })]);
+    Object.keys(TK_ROLE_NAMES).forEach(role => {
+      if (flags.allowed[role].indexOf(flag) < 0) { tr.appendChild(el('td', { class: 'tk-na', text: '—' })); return; }
+      const box = el('input', { type: 'checkbox', 'aria-label': TK_ROLE_NAMES[role] + ': ' + (TK_FLAG_NAMES[flag] || flag) });
+      box.checked = !!(S.perms[role] || {})[flag];
+      if (flag === 'history' && role !== 'added') { box.checked = true; box.disabled = true; }
+      boxes[role + ':' + flag] = box;
+      tr.appendChild(el('td', {}, [box]));
+    });
+    body.appendChild(tr);
+  });
+  table.appendChild(body);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save permissions' });
+  const reset = el('button', { class: 'btn btn-outline', type: 'button', text: 'Reset to default' });
+  const msg = status();
+  const DEFAULTS = {
+    opener: { send: true, attach: true, embed: true, react: true, history: true, external: true, close: true, add: false, remove: false, rename: false, priority: false },
+    added: { send: true, attach: true, embed: true, react: true, history: true, external: true, close: false },
+    support: {}
+  };
+  rows.forEach(f => { DEFAULTS.support[f] = true; });
+  reset.addEventListener('click', () => {
+    Object.keys(boxes).forEach(k => { const [role, flag] = k.split(':'); boxes[k].checked = !!DEFAULTS[role][flag]; });
+    msg.set('Reset. Press Save to keep it.');
+  });
+  save.addEventListener('click', () => {
+    const perms = { opener: {}, added: {}, support: {} };
+    Object.keys(boxes).forEach(k => { const [role, flag] = k.split(':'); perms[role][flag] = boxes[k].checked; });
+    S.perms = perms;
+    tkSaveSettings(guild, S, save, msg);
+  });
+  main.appendChild(section('a-tk-perms', 'Permissions', 'Exactly what each group can do inside a ticket. Members with Manage Server or Administrator can always do everything.', [
+    el('div', { class: 'tk-table-wrap' }, [table]),
+    el('p', { class: 'hint small', text: 'Changes apply to new tickets, and to people added or reopened after you save. Thread tickets use the parent channel\'s message permissions, so only the ticket actions apply to them.' }),
+    el('div', { class: 'form-actions dash-row' }, [save, reset]), msg
+  ]));
+}
+
+function buildTkBlacklist(main, guild, data) {
+  const panel = section('a-tk-blacklist', 'Blacklist', 'People on this list can\'t open tickets in this server. Staff with Manage Server can also use -ticket blacklist.');
+  const list = el('div', { class: 'case-list' });
+  const msg = status();
+  let items = data.blacklist.slice();
+  function draw() {
+    list.replaceChildren();
+    if (!items.length) list.appendChild(emptyRow('Nobody is blacklisted.'));
+    items.forEach(u => {
+      const rm = smallBtn('Remove');
+      rm.addEventListener('click', async () => {
+        const out = await run(rm, msg, () => send('PUT', guildPath(guild.id, '/tickets/blacklist'), { user: u.id, on: false }), 'Removed.');
+        if (out) { items = items.filter(x => x.id !== u.id); draw(); }
+      });
+      list.appendChild(el('div', { class: 'case-row' }, [
+        el('div', { class: 'case-head' }, [el('span', { class: 'case-type', text: u.name }), el('code', { text: u.id }), el('span', { class: 'case-when', text: u.at ? fmtDay(u.at) : '' })]),
+        u.reason ? el('p', { text: u.reason }) : null,
+        el('p', { class: 'case-dur', text: u.by ? 'Added by ' + u.by : '' }),
+        el('div', { class: 'dash-row', style: 'margin-top:6px' }, [rm])
+      ].filter(Boolean)));
+    });
+  }
+  const uid = textInput('', { placeholder: 'User ID', inputmode: 'numeric' });
+  const reason = textInput('', { placeholder: 'Reason (optional)', maxlength: '300' });
+  const add = el('button', { class: 'btn btn-outline', type: 'button', text: 'Blacklist' });
+  add.addEventListener('click', async () => {
+    if (!uid.value.trim()) return msg.set('Enter a user ID.', 'bad');
+    const out = await run(add, msg, () => send('PUT', guildPath(guild.id, '/tickets/blacklist'), { user: uid.value.trim(), reason: reason.value, on: true }), 'Added.');
+    if (out) { items = [out.user].concat(items.filter(x => x.id !== out.user.id)); uid.value = ''; reason.value = ''; draw(); }
+  });
+  panel.appendChild(el('div', { class: 'dash-row', style: 'margin-bottom:12px' }, [uid, reason, add]));
+  panel.appendChild(msg);
+  panel.appendChild(list);
+  main.appendChild(panel);
+  draw();
 }
 
 function buildLogging(main, guild, data) {
