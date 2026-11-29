@@ -338,7 +338,7 @@ I will remind you: in 2 hours</div></div>
   <h2>Before you start</h2>
   <ul>
     <li>Add Nexus and move its role above the roles it manages. <a class="inline" href="#/getting-started">Getting started</a> shows how.</li>
-    <li>You need to be the owner, an administrator, or have the Manage Server permission. Ticket setup needs Administrator.</li>
+    <li>You need to be the owner, an administrator, or have the Manage Server permission. Ticket setup on the dashboard needs Manage Server.</li>
     <li>Decide which channels staff should see. Log channels can contain the text of deleted messages, so keep them private.</li>
   </ul>
 
@@ -390,16 +390,8 @@ I will remind you: in 2 hours</div></div>
   <p>You can list more than one role in the same command. <a class="inline" href="#/roles">Roles and autoroles</a> also covers roles that come back when someone rejoins, and roles that expire.</p>
 
   <h2>5. Set up tickets</h2>
-  <p>Tickets give members a private channel with your support team. You need a support role, the category you made earlier, and the log channel.</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-ticket setup @Support Tickets #ticket-logs</div></div>
-  </div>
-  <p>If the category's name has spaces, put it in quotes or use its ID. Then go to the channel where members should ask for help, such as #support, and post the panel:</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-ticket panel</div></div>
-  </div>
-  <p>Members press the button on that message to open a ticket. See <a class="inline" href="#/tickets">Tickets</a> for how it works day to day.</p>
-
+  <p>Tickets give members a private place to talk to your support team. They're set up on the <a class="inline" href="dashboard.html">dashboard</a>: open <strong>Tickets</strong>, pick the log channel and your support role in Settings, add a category like Support that uses the Tickets category you made earlier, then make a panel in the channel where members ask for help, such as #support.</p>
+  <p>Members pick an option on that panel to open a ticket. See <a class="inline" href="#/tickets">Tickets</a> for questions, transcripts, permissions and the rest.</p>
   <h2>6. Optional: starboard</h2>
   <p>The starboard reposts messages that get a chosen reaction, so the best moments don't get buried.</p>
   <div class="chat">
@@ -998,89 +990,105 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
 <article class="doc-page" data-doc="tickets" data-title="Tickets">
   <div class="doc-crumb">Server tools</div>
   <h1>Tickets</h1>
-  <p class="lead">Tickets give members a private place to talk to your staff. A member presses a button, Nexus creates a channel only they and your support team can see, and the channel is removed when the conversation is over.</p>
+  <p class="lead">Tickets give members a private place to talk to your staff. A member picks an option on a panel, answers a few questions if you've set any, and Nexus opens a private channel or thread just for them and your support team. Everything is set up on the <a class="inline" href="dashboard.html">dashboard</a>, so there are no setup commands to remember.</p>
 
   <h2>How a ticket works</h2>
   <div class="steps">
-    <div class="step"><div><h4>You post a panel</h4><p>The panel is a message with a green <strong>Create Ticket</strong> button. You post it once, in a channel members can read, like #support.</p></div></div>
-    <div class="step"><div><h4>A member presses the button</h4><p>Nexus creates a channel called <code>ticket-username</code> in your ticket category. Only that member, your support role and Nexus can see it. Everyone else, including other members, can't.</p></div></div>
-    <div class="step"><div><h4>Support is pinged</h4><p>Nexus welcomes the member in the new channel, pings the support role, and adds two buttons: <strong>Claim</strong> and <strong>Close</strong>.</p></div></div>
-    <div class="step"><div><h4>You talk it through</h4><p>Staff can bring in other people if needed, like a second moderator or another member involved in the issue.</p></div></div>
-    <div class="step"><div><h4>Someone closes it</h4><p>Nexus posts a short record in your log channel, waits five seconds, and deletes the channel.</p></div></div>
+    <div class="step"><div><h4>You post a panel</h4><p>A panel is a message with a button for each kind of ticket, or a dropdown menu. You make it on the dashboard and Nexus posts it for you.</p></div></div>
+    <div class="step"><div><h4>A member picks an option</h4><p>If the category has questions, a short form pops up first. Then Nexus opens the ticket and sends them a private link to it.</p></div></div>
+    <div class="step"><div><h4>The team gets pinged</h4><p>Nexus posts a welcome message with the member's answers, pings the roles you picked, and adds <strong>Close</strong> and <strong>Claim</strong> buttons.</p></div></div>
+    <div class="step"><div><h4>Someone takes it</h4><p>A staff member claims it, so the member knows who's helping. They can add people, change the priority or hand it to someone else.</p></div></div>
+    <div class="step"><div><h4>It gets closed</h4><p>Nexus saves an encrypted transcript, logs it, and DMs the member a copy. Then it either keeps the ticket closed or deletes it, depending on your settings.</p></div></div>
   </div>
 
   <h2>Setting it up</h2>
-  <p>You need the Administrator permission, a role for your support team, a category for ticket channels, and a log channel. If you haven't made them yet, <a class="inline" href="#/guide-new-server">Set up a new server</a> walks through it.</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-ticket setup @Support Tickets #ticket-logs</div></div>
-    <div class="line bot"><span class="who">Nexus</span><div>✅ Ticket System Configured
-Support Role: @Support
-Ticket Category: Tickets
-Log Channel: #ticket-logs</div></div>
-  </div>
-  <p>The three details come in this order: the support role, the category, then the log channel. If the category's name has spaces, put it in quotes (<code>"Support Tickets"</code>) or use its ID. Running setup again later replaces the old settings.</p>
-  <p>Then go to the channel where members should ask for help and post the panel:</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-ticket panel</div></div>
-    <div class="line bot"><span class="who">Nexus</span><div>🎫 Support Tickets
-Click the button below to create a support ticket.
-Our team will assist you as soon as possible.
-[ 🎫 Create Ticket ]</div></div>
-  </div>
-  <p>The panel keeps working after Nexus restarts, so you never need to post it again. You can post it in more than one channel, and every copy opens tickets the same way.</p>
+  <p>Open the dashboard, pick your server and go to <strong>Tickets</strong>. You need the Manage Server or Administrator permission.</p>
+  <ol>
+    <li><strong>Settings.</strong> Pick a log channel and your default support roles. Everything else has sensible defaults.</li>
+    <li><strong>Categories.</strong> Add one for each kind of ticket, like Support, Reports or Billing.</li>
+    <li><strong>Panels.</strong> Make a panel, pick the channel it goes in and which categories it shows, and press <strong>Send panel</strong>.</li>
+  </ol>
+  <p>Panels keep working after Nexus restarts. If you change a category or a panel later, Nexus updates the panel message that's already in Discord.</p>
 
-  <h3>Make the category private</h3>
-  <p>Nexus hides each ticket channel from <code>@everyone</code> by itself, but it's worth setting the category to staff-only as well, so the channels stay hidden even if someone changes a ticket's settings. Give Nexus permission to see and manage the category.</p>
-
-  <h2>What members see</h2>
+  <h2>Categories</h2>
+  <p>Each category is its own kind of ticket. For every category you can set:</p>
   <ul>
-    <li>After pressing the button they get a private reply with a link to their new channel, so nobody else sees it.</li>
-    <li>Each member can have <strong>one open ticket at a time</strong>. If they press the button again, Nexus points them to the one they already have.</li>
-    <li>If a ticket channel is deleted by hand, the member's next press cleans up the old record and opens a fresh ticket.</li>
+    <li><strong>Channel or thread.</strong> Private channels go in a Discord category and can have their own permissions. Private threads live inside one text channel, so they don't use up category space (Discord allows 50 channels per category).</li>
+    <li><strong>Support roles.</strong> Who can see and handle these tickets. Leave it empty to use the default roles from Settings. You can pick up to 10.</li>
+    <li><strong>Roles to ping</strong> when a ticket opens.</li>
+    <li><strong>Questions.</strong> Up to 5, short or long answer, required or optional. The answers show in the welcome message and in the transcript.</li>
+    <li><strong>Welcome message.</strong> The title, text and color. You can use <code>{user}</code>, <code>{username}</code>, <code>{number}</code>, <code>{category}</code> and <code>{server}</code>.</li>
+    <li><strong>Ticket name</strong>, like <code>ticket-{number}</code> or <code>report-{user}</code>.</li>
+    <li><strong>The panel button</strong>: its text and color, and whether the ticket shows Claim and Close buttons.</li>
+    <li>A limit on open tickets per member for just this category.</li>
   </ul>
 
-  <h2>What staff can do</h2>
-  <p>Staff means anyone with the <strong>Manage Channels</strong> permission, plus anyone with the support role you chose in setup.</p>
+  <h2>Inside a ticket</h2>
+  <p>These all work inside the ticket itself. Who can use each one is up to you in <strong>Permissions</strong>.</p>
   <div class="table-wrap">
   <table class="ref">
-    <thead><tr><th>Action</th><th>How</th><th>Who</th></tr></thead>
+    <thead><tr><th>Action</th><th>How</th></tr></thead>
     <tbody>
-      <tr><td>Claim a ticket</td><td>Press <strong>Claim</strong> in the ticket</td><td>Staff</td></tr>
-      <tr><td>Add someone</td><td><code>-ticket add [user]</code> inside the ticket</td><td>Staff</td></tr>
-      <tr><td>Remove someone</td><td><code>-ticket remove [user]</code> inside the ticket</td><td>Staff</td></tr>
-      <tr><td>Close the ticket</td><td>Press <strong>Close</strong>, or <code>-ticket close</code></td><td>Anyone in the ticket</td></tr>
+      <tr><td>Claim or unclaim</td><td>Press <strong>Claim</strong>, or <code>-ticket claim</code> and <code>-ticket unclaim</code></td></tr>
+      <tr><td>Hand it to someone else</td><td><code>-ticket transfer [member]</code> (also <code>-ticket assign</code>)</td></tr>
+      <tr><td>Add or remove someone</td><td><code>-ticket add [member]</code>, <code>-ticket remove [member]</code></td></tr>
+      <tr><td>Change the priority</td><td><code>-ticket priority [low, normal, high or urgent]</code></td></tr>
+      <tr><td>Rename it</td><td><code>-ticket rename [name]</code></td></tr>
+      <tr><td>Close it</td><td>Press <strong>Close</strong>, or <code>-ticket close [reason]</code></td></tr>
+      <tr><td>Reopen or delete a closed ticket</td><td>Press <strong>Reopen</strong> or <strong>Delete</strong>, or <code>-ticket reopen</code> and <code>-ticket delete</code></td></tr>
     </tbody>
   </table>
   </div>
 
   <h3>Claiming</h3>
-  <p>Claiming posts "this ticket has been claimed by" with your name, so the rest of the team knows you've got it. It's a marker for your team, not a lock: it doesn't stop other staff from replying.</p>
+  <p>Claiming tells the member and the rest of the team who has the ticket. Normally it's just a marker. Turn on <strong>only the claimer can reply</strong> in Settings if you want claimed tickets locked to one person. Other staff can still read along. Only the claimer, or someone with Manage Server, can take over a claimed ticket.</p>
 
-  <h3>Adding and removing people</h3>
-  <p>Adding someone lets them see the channel, send messages and read its history. Removing takes that access away again. Both only work inside a ticket channel, and both tell you if you run them somewhere else.</p>
+  <h3>Priority</h3>
+  <p>There are four levels: low, normal, high and urgent. High and urgent tickets get 🟠 or 🔴 at the start of their name, so they stand out in the channel list. You can turn that off in Settings. Discord only lets a channel's name change twice every 10 minutes, so the name sometimes catches up a little later.</p>
 
-  <h3>Closing</h3>
-  <p>Closing is open to <strong>anyone who can type in the ticket</strong>, including the member who opened it. That's on purpose, so a member can close a ticket once their problem is solved. Nexus says it's closing, writes this to your log channel, and deletes the channel five seconds later:</p>
+  <h2>Closing and transcripts</h2>
+  <p>When a ticket closes, Nexus saves the whole conversation, including most images, as a transcript. It posts the transcript link in your log channel (or a separate transcript channel) and DMs it to the member who opened the ticket.</p>
+  <p>Transcripts are encrypted. The key is only in the link itself, so nobody can read one without the full link, not even on the site that hosts it. Treat the link like the conversation itself and only share it with people who should see it.</p>
+  <p>After closing, Nexus does one of two things, which you pick in Settings:</p>
   <ul>
-    <li>the channel name</li>
-    <li>who opened the ticket</li>
-    <li>who closed it</li>
+    <li><strong>Close and keep</strong> (the default). The member loses access, and staff get <strong>Reopen</strong> and <strong>Delete</strong> buttons.</li>
+    <li><strong>Close and delete.</strong> The ticket is deleted five seconds after closing.</li>
   </ul>
-  <div class="callout warn"><strong>Nexus doesn't save a transcript.</strong> Once the channel is deleted, the conversation is gone. If you need to keep it, copy what matters, or use a note on the member with <code>-note add</code>, before closing.</div>
+  <p>You can also close or delete tickets from the dashboard. Closed ticket records and their transcripts are removed after 90 days.</p>
+
+  <h2>Limits, cooldowns and auto-close</h2>
+  <ul>
+    <li><strong>Open tickets per member</strong>: 1 by default, up to 10. Categories can have their own lower limit.</li>
+    <li><strong>Cooldown</strong>: how many minutes a member has to wait before opening another ticket.</li>
+    <li><strong>Auto-close</strong>: closes tickets after a number of hours with no messages. Set a warning time and Nexus pings the member first, like "this ticket's been quiet for a while". Any new message resets the timer.</li>
+    <li><strong>Blacklist</strong>: stop certain people or roles from opening tickets. Add people on the dashboard or with <code>-ticket blacklist [user] [reason]</code>, and run it again to undo it.</li>
+  </ul>
+
+  <h2>Permissions</h2>
+  <p>The <strong>Permissions</strong> page on the dashboard is a grid with three groups: the member who opened the ticket, people added to it, and the support team. For each group you choose:</p>
+  <ul>
+    <li>what they can do in the ticket: send messages, attach files, embed links, add reactions, use external emojis and, for staff, delete messages;</li>
+    <li>which ticket actions they can use: close, claim, add, remove, rename, change priority, transfer, reopen and delete.</li>
+  </ul>
+  <p>By default the member can chat and close their own ticket, and the support team can do everything. Members with Manage Server or Administrator can always do everything. Thread tickets follow the parent channel's message permissions, so only the ticket actions apply to them.</p>
+
+  <h2>Staff stats</h2>
+  <p>The dashboard's Tickets overview shows how many tickets were opened, the average time to a first reply, the average time a ticket stays open, and a table for each staff member: tickets claimed, tickets closed, messages sent and their average first reply. Staff can see the same in Discord with <code>-ticket stats</code> or <code>-ticket stats [member]</code>. Stats cover the last 90 days.</p>
 
   <h2>Permissions Nexus needs</h2>
   <ul>
-    <li>Manage Channels, to create and delete ticket channels.</li>
-    <li>Manage Roles, to set who can see each channel.</li>
-    <li>View and Send Messages in the panel channel and the log channel.</li>
+    <li><strong>Channel tickets:</strong> Manage Channels and Manage Roles in the ticket category, plus View Channel, Send Messages, Read Message History and Embed Links. Nexus also needs any permission you give members in the Permissions grid, like Attach Files.</li>
+    <li><strong>Thread tickets:</strong> Create Private Threads, Send Messages in Threads and Manage Threads in the channel the threads go in. Members need to be able to see that channel.</li>
+    <li>View Channel, Send Messages and Embed Links in the panel channel and the log channel.</li>
   </ul>
+  <p>If something's missing, the member gets a message saying exactly which permission Nexus needs, so they can tell you.</p>
 
   <h2>Habits that work well</h2>
   <ul>
-    <li>Keep the panel channel read-only for members, so it stays a clean place with just the button.</li>
-    <li>Give the support role to people who answer tickets, and Manage Channels only to people you'd trust with channels generally.</li>
-    <li>Add a short line to the panel channel's description about what belongs in a ticket, like ban appeals, reports and questions.</li>
-    <li>Use the log channel to see how often tickets open and who handles them.</li>
+    <li>Keep the panel channel read-only for members, so it's just the panel.</li>
+    <li>Make the ticket category staff-only as well. Nexus hides each ticket by itself, but this keeps them hidden even if someone edits a ticket by hand.</li>
+    <li>Use questions to get the details up front, like a link to the message for reports or an order number for billing.</li>
+    <li>Turn on auto-close with a warning so old tickets don't pile up.</li>
   </ul>
 
   <h2>If something goes wrong</h2>
@@ -1088,18 +1096,16 @@ Our team will assist you as soon as possible.
   <table class="ref">
     <thead><tr><th>Nexus says</th><th>What to do</th></tr></thead>
     <tbody>
-      <tr><td>The ticket system has not been set up yet</td><td>Run <code>-ticket setup</code> first, then post the panel.</td></tr>
-      <tr><td>Please run -ticket setup first</td><td>Same fix. The panel needs the settings to exist.</td></tr>
-      <tr><td>I do not have permission to create channels</td><td>Give Nexus Manage Channels, and check it can manage the ticket category.</td></tr>
-      <tr><td>You already have an open ticket</td><td>The member should use the channel Nexus links. If it's gone, pressing the button again opens a new one.</td></tr>
-      <tr><td>This command can only be used inside a ticket channel</td><td>Run <code>-ticket add</code>, <code>remove</code> or <code>close</code> inside the ticket itself.</td></tr>
-      <tr><td>You do not have permission to manage this ticket</td><td>The person needs Manage Channels or the support role.</td></tr>
+      <tr><td>I'm missing … to make tickets here</td><td>Give Nexus the permissions it names, in the ticket category or thread channel.</td></tr>
+      <tr><td>The ticket category is full right now</td><td>Discord allows 50 channels in a category. Delete old closed tickets, pick another category, or switch the category to threads.</td></tr>
+      <tr><td>The channel for these tickets is gone</td><td>The thread channel was deleted. Pick a new one for that category on the dashboard.</td></tr>
+      <tr><td>You already have a ticket open</td><td>The member should use the ticket Nexus links. You can raise the limit in Settings.</td></tr>
+      <tr><td>You can't do that in this ticket</td><td>That action is turned off for them in Permissions.</td></tr>
+      <tr><td>This isn't a ticket</td><td>Run ticket commands inside the ticket itself.</td></tr>
     </tbody>
   </table>
   </div>
-
-  <h2>What tickets don't do</h2>
-  <p>Tickets are deliberately simple. There are no ticket topics or forms, no transcripts, and only one support role per server. If you need more than that, keep a dedicated ticket bot alongside Nexus.</p>
+  <p>If a ticket channel is deleted by hand, Nexus notices, marks it as deleted and logs it. There's no transcript in that case, so close tickets with the button when you can.</p>
 </article>
 
 <article class="doc-page" data-doc="roles" data-title="Roles and autoroles">
@@ -1264,11 +1270,11 @@ Roles that can always use it: @Helpers</div></div>
   <h2>Writing the command name</h2>
   <ul>
     <li>Leave off the prefix. Write <code>ban</code>, not <code>-ban</code>.</li>
-    <li>Use the <strong>full name</strong> for commands with parts. Access is set per part, so write <code>role add</code> or <code>ticket close</code>, and set each part you want to open up.</li>
+    <li>Use the <strong>full name</strong> for commands with parts. Access is set per part, so write <code>role add</code> or <code>timed role add</code>, and set each part you want to open up.</li>
     <li>A permission can be written many ways. <code>Moderate Members</code>, <code>moderate_members</code> and <code>moderate-members</code> all work, and <code>Manage Server</code> works for Manage Guild.</li>
   </ul>
   <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-permission ticket close @Helpers</div></div>
+    <div class="line you"><span class="who">You</span><div>-permission purge @Helpers</div></div>
     <div class="line you"><span class="who">You</span><div>-permission role add @Events</div></div>
   </div>
 
@@ -1279,7 +1285,7 @@ Roles that can always use it: @Helpers</div></div>
     <li>Nexus still needs its own permissions to do the job, and its role must still be above the person it's acting on.</li>
     <li>Cases and logs are still written, with the real moderator's name on them.</li>
   </ul>
-  <p>A few commands decide who can use them in their own way instead of through a Discord permission, like <code>-ticket add</code> and <code>-ticket remove</code>, which check for the support role. Command access can't change those.</p>
+  <p>A few commands decide who can use them in their own way instead of through a Discord permission, like the <code>-ticket</code> commands, which follow the ticket Permissions page on the dashboard. Command access can't change those.</p>
 
   <h2>What can't be changed</h2>
   <p>For safety, the access for these commands is fixed: <code>-permission</code> itself, <code>-wipe</code>, <code>-commands</code>, <code>-help</code> and <code>-ping</code>. Nexus's owner-only commands are fixed too. If you try, Nexus says "that command's access can't be changed".</p>
@@ -1874,7 +1880,7 @@ Translated with Google Translate</div></div>
 
   <h2>Tickets, roles and giveaways</h2>
   <ul>
-    <li><strong>The ticket button does nothing.</strong> Make sure setup was done with <code>-ticket setup</code> and that Nexus has Manage Channels and Manage Roles. See <a class="inline" href="#/tickets">Tickets</a>.</li>
+    <li><strong>The ticket button does nothing.</strong> Make sure the category is turned on in the dashboard and that Nexus has the permissions it needs. The member is told which ones are missing. See <a class="inline" href="#/tickets">Tickets</a>.</li>
     <li><strong>A role can't be given.</strong> The role is above Nexus's role, above yours, or managed by an integration. See <a class="inline" href="#/roles">Roles and autoroles</a>.</li>
     <li><strong>A timed role lasted a bit longer.</strong> Expiry is checked once a minute.</li>
     <li><strong>The giveaway has no 🎉, or people who can't enter keep their reaction.</strong> Nexus needs Add Reactions and Manage Messages in that channel. The dashboard checks this before posting.</li>
