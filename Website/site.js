@@ -113,6 +113,7 @@ const ICONS = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>',
   bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4.5M12 4.5h.01"/><path d="M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>'
 };
 
@@ -156,8 +157,51 @@ const NAV = [
 const LINKS = [
   ['listings', 'Listing Sites', 'Find, vote for and review Nexus', 'star'],
   ['support', 'Support server', 'Ask questions, report bugs', 'chat'],
+  ['contact', 'Contact Us', 'Our email addresses', 'mail'],
   ['invite', 'Add Nexus', 'Invite it to your server', 'plus']
 ];
+
+const CONTACTS = [
+  { name: 'Support', email: 'support@nexusbothq.com', mark: '?', color: '#4fc3e0', desc: 'Help with Nexus, questions, data and privacy requests, and reporting problems.' },
+  { name: 'Billing', email: 'billing@nexusbothq.com', mark: '$', color: '#3ba55d', desc: 'Premium payments, refunds, cancelling and anything else about a purchase.' }
+];
+
+let contactModal = null;
+function openContact() {
+  closeAllMenus();
+  if (contactModal) { contactModal(); return; }
+  const close = el('button', { class: 'modal-x', type: 'button', 'aria-label': 'Close', text: '×' });
+  const box = el('div', { class: 'modal-box', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'contact-title' }, [
+    close,
+    el('p', { class: 'eyebrow', text: 'Contact us' }),
+    el('h2', { id: 'contact-title', text: 'Get in touch' }),
+    el('p', { class: 'modal-lead', text: 'Email the right address and we\'ll get back to you as soon as we can. For quick help, the support server is usually fastest.' }),
+    el('div', { class: 'listing-grid' }, CONTACTS.map((c, i) => el('a', { class: 'listing', href: 'mailto:' + c.email, style: '--lc:' + c.color + ';--i:' + i }, [
+      el('span', { class: 'listing-mark', 'aria-hidden': 'true', text: c.mark }),
+      el('span', { class: 'listing-text' }, [el('b', {}, [c.name, el('span', { class: 'listing-arrow', 'aria-hidden': 'true', text: ' · ' + c.email })]), el('small', { text: c.desc })])
+    ])))
+  ]);
+  const overlay = el('div', { class: 'modal', hidden: '' }, [box]);
+  let last = null;
+  function hide() {
+    overlay.classList.remove('show');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => { overlay.hidden = true; }, REDUCED ? 0 : 220);
+    if (last && last.focus) last.focus();
+  }
+  function onKey(e) { if (e.key === 'Escape') hide(); }
+  close.addEventListener('click', hide);
+  overlay.addEventListener('click', e => { if (e.target === overlay) hide(); });
+  document.body.appendChild(overlay);
+  contactModal = () => {
+    last = document.activeElement;
+    overlay.hidden = false;
+    requestAnimationFrame(() => overlay.classList.add('show'));
+    document.addEventListener('keydown', onKey);
+    close.focus();
+  };
+  contactModal();
+}
 
 const LISTING_SITES = [
   { name: 'Top.gg', url: 'https://top.gg/bot/1516923666787602725', mark: 'T', color: '#ff3366',
@@ -284,6 +328,7 @@ function buildChrome() {
     const cta = el('a', { class: 'nav-cta' + (page === 'dashboard' ? ' active' : ''), href: siteHref('dashboard.html') }, [svgIcon('dash'), el('span', { class: 'lbl', text: 'Dashboard' })]);
     const linkMenu = dropdown('', LINKS.map(([key, label, desc, icon]) => key === 'listings'
       ? { href: '#listing-sites', label, desc, icon, onClick: openListings }
+      : key === 'contact' ? { href: '#contact', label, desc, icon, onClick: openContact }
       : { href: NEXUS[key], label, desc, icon, external: true }
     ), { icon: 'link', caret: false, cls: 'dd-links', ariaLabel: 'Quick links' });
     linkMenu.querySelector('.dd-btn').classList.add('icon-btn');
@@ -1240,8 +1285,7 @@ const TEAM_GROUPS = [
   { key: 'staff', label: 'Staff', icon: '🛡️' },
   { key: 'helpers', label: 'Helpers', icon: '🤝' },
   { key: 'ambassadors', label: 'Ambassadors', icon: '📣' },
-  { key: 'testers', label: 'Testers', icon: '🧪' },
-  { key: 'council', label: 'Suggestion Council', icon: '💡' }
+  { key: 'testers', label: 'Testers', icon: '🧪' }
 ];
 
 function teamGroups(data) {
