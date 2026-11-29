@@ -190,32 +190,67 @@
   {
     "id": "tickets",
     "name": "Tickets",
-    "intro": "A private ticket system your members open with one click.",
+    "intro": "Private tickets with categories, questions, claiming, priorities and encrypted transcripts. Set them up on the dashboard. Who can use each command is set on the dashboard's ticket Permissions page.",
     "commands": [
       {
-        "usage": "-ticket setup [role] [category] [log_channel]",
-        "perms": "Administrator",
-        "desc": "Sets up the ticket system"
+        "usage": "-ticket close [reason]",
+        "perms": "Ticket permissions",
+        "desc": "Closes the ticket you are in, with an optional reason"
       },
       {
-        "usage": "-ticket panel",
-        "perms": "Administrator",
-        "desc": "Posts the ticket creation panel with a button"
+        "usage": "-ticket claim",
+        "perms": "Support team",
+        "desc": "Claims the ticket so the opener knows who is helping"
       },
       {
-        "usage": "-ticket add [user]",
-        "perms": "Manage Channels / Support Role",
-        "desc": "Adds a user to the current ticket"
+        "usage": "-ticket unclaim",
+        "perms": "Support team",
+        "desc": "Lets go of a ticket you claimed"
       },
       {
-        "usage": "-ticket remove [user]",
-        "perms": "Manage Channels / Support Role",
-        "desc": "Removes a user from the current ticket"
+        "usage": "-ticket transfer [member]",
+        "perms": "Support team",
+        "desc": "Hands the ticket to someone else on the support team"
       },
       {
-        "usage": "-ticket close",
-        "perms": "None (anyone in ticket)",
-        "desc": "Closes the current ticket"
+        "usage": "-ticket add [member]",
+        "perms": "Ticket permissions",
+        "desc": "Adds someone to the ticket"
+      },
+      {
+        "usage": "-ticket remove [member]",
+        "perms": "Ticket permissions",
+        "desc": "Removes someone you added from the ticket"
+      },
+      {
+        "usage": "-ticket rename [name]",
+        "perms": "Ticket permissions",
+        "desc": "Renames the ticket"
+      },
+      {
+        "usage": "-ticket priority [low|normal|high|urgent]",
+        "perms": "Ticket permissions",
+        "desc": "Sets how urgent the ticket is"
+      },
+      {
+        "usage": "-ticket reopen",
+        "perms": "Support team",
+        "desc": "Reopens a closed ticket"
+      },
+      {
+        "usage": "-ticket delete",
+        "perms": "Support team",
+        "desc": "Deletes a closed ticket"
+      },
+      {
+        "usage": "-ticket blacklist [user] [reason]",
+        "perms": "Manage Server",
+        "desc": "Stops someone opening tickets, or lets them again"
+      },
+      {
+        "usage": "-ticket stats [member]",
+        "perms": "Support team",
+        "desc": "Shows ticket stats for the team or one member"
       }
     ]
   },
