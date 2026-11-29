@@ -97,7 +97,23 @@ const ICONS = {
   caret: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
   left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
-  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3.5a5 5 0 0 0-5.6 6.6L3.6 15.9a2.1 2.1 0 0 0 3 3l5.8-5.8a5 5 0 0 0 6.6-5.6l-3 3-2.6-.4-.4-2.6z"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+  board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/><path d="M5.5 8h1.5M11.2 8h1.6M17 8h1.5M11.2 11.5h1.6"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 4-2 6 2 0 4.7-.5 6-2"/><path d="M9 18l-3-3c1-4.5 4.5-10 12-12-.7 7.5-6.5 11-9 15z"/><circle cx="14.5" cy="9.5" r="1.6"/></svg>',
+  buoy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.6 5.6l3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/></svg>',
+  terminal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>',
+  bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4.5M12 4.5h.01"/><path d="M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>'
 };
 
 function svgIcon(name, cls) {
@@ -107,33 +123,33 @@ function svgIcon(name, cls) {
 }
 
 const NAV = [
-  { id: 'info', label: 'Information', icon: 'about', items: [
-    ['about', 'about.html', 'About Nexus', 'What it is, why it exists, and the FAQ.'],
-    ['status', 'status.html', 'Status', 'Is Nexus up right now, and how every day went.'],
-    ['changelog', 'changelog.html', 'Changelog', 'What changed, and when.'],
-    ['tools', 'tools.html', 'Tools', 'What Nexus is built with, and why.'],
-    ['features', 'features.html', 'Features', 'Everything Nexus does, with examples.']
+  { id: 'resources', label: 'Resources', short: 'Resources', icon: 'about', items: [
+    ['about', 'about.html', 'About Nexus', 'What it is, and the FAQ', 'about'],
+    ['status', 'status.html', 'Status', 'Live uptime and incidents', 'info'],
+    ['changelog', 'changelog.html', 'Changelog', 'Every update and fix', 'list'],
+    ['tools', 'tools.html', 'Tools', 'What Nexus is built with', 'wrench'],
+    ['features', 'features.html', 'Features', 'Everything Nexus can do', 'sparkle'],
+    ['staff', 'staff.html', 'Staff Team', 'The people behind Nexus', 'community'],
+    ['projects', 'projects.html', 'Projects', 'What\'s launched and coming', 'board'],
+    ['blog', 'Blog/blog.html', 'Blog', 'News and longer write-ups', 'pen']
   ] },
-  { id: 'docs', label: 'Docs', icon: 'docs', items: [
-    ['docs', 'docs.html', 'Documentation', 'Guides for every feature, step by step.'],
-    ['', 'docs.html#/getting-started', 'Getting started', 'Your first five minutes with Nexus.'],
-    ['', 'docs.html#/troubleshooting', 'Troubleshooting', 'Fixes for the usual problems.'],
-    ['', 'docs.html#/commands', 'Command list', 'Every command, searchable.'],
-    ['', 'docs.html#/privacy', 'Privacy', 'What Nexus keeps, and what it never does.']
+  { id: 'docs', label: 'Docs', short: 'Docs', icon: 'docs', items: [
+    ['docs', 'docs.html', 'Documentation', 'Guides for every feature', 'docs'],
+    ['', 'docs.html#/getting-started', 'Getting Started', 'Your first five minutes', 'rocket'],
+    ['', 'docs.html#/troubleshooting', 'Troubleshooting', 'Fixes for common problems', 'buoy'],
+    ['', 'docs.html#/commands', 'Command List', 'Every command, searchable', 'terminal']
   ] },
-  { id: 'community', label: 'Community', icon: 'community', items: [
-    ['staff', 'staff.html', 'Staff team', 'The people behind the bot.'],
-    ['support', 'support.html', 'Support', 'Quick fixes, and where to get help.'],
-    ['projects', 'projects.html', 'Projects', 'What has launched and what is coming.'],
-    ['blog', 'Blog/blog.html', 'Blog', 'Announcements and longer write-ups.'],
-    ['leaderboard', 'leaderboard.html', 'Leaderboard', 'Coming soon.']
+  { id: 'policies', label: 'Policies', short: 'Policies', icon: 'shield', items: [
+    ['terms', 'terms.html', 'Terms of Service', 'The rules for using Nexus', 'file'],
+    ['privacy', 'privacy.html', 'Privacy Policy', 'What we collect and why', 'lock'],
+    ['refunds', 'refunds.html', 'Refund Policy', 'Refunds and cancelling', 'receipt'],
+    ['acceptable-use', 'acceptable-use.html', 'Acceptable Use', 'What you can\'t use Nexus for', 'check']
   ] },
-  { id: 'premium', label: 'Premium', icon: 'star', items: [
-    ['premium', 'premium.html', 'Premium Plans', 'Coming soon.'],
-    ['custombots', 'custombots.html', 'Custom Bots', 'Coming soon.'],
-    ['donations', 'donations.html', 'Donations', 'Coming soon.'],
-    ['purchases', 'purchases.html', 'My Purchases', 'Coming soon.'],
-    ['policies', 'policies.html', 'Policies', 'Terms, refunds and cancelling.']
+  { id: 'premium', label: 'Premium', short: 'Premium', icon: 'star', items: [
+    ['premium', 'premium.html', 'Premium Plans', 'Coming soon', 'star'],
+    ['custombots', 'custombots.html', 'Custom Bots', 'Coming soon', 'bot'],
+    ['donations', 'donations.html', 'Donations', 'Coming soon', 'heart'],
+    ['purchases', 'purchases.html', 'Purchase Manager', 'Coming soon', 'bag']
   ] }
 ];
 
@@ -221,7 +237,7 @@ function dropdown(label, items, opts) {
   if (label) btn.appendChild(el('span', { class: 'dd-label', text: label }));
   if (opts.ariaLabel) btn.setAttribute('aria-label', opts.ariaLabel);
   if (opts.caret !== false) btn.appendChild(svgIcon('caret', 'caret'));
-  const menu = el('div', { class: 'dd-menu', role: 'menu' });
+  const menu = el('div', { class: 'dd-menu' + (opts.grid ? ' dd-grid' : ''), role: 'menu' });
   items.forEach((it, i) => {
     const a = el('a', { href: siteHref(it.href), role: 'menuitem', class: it.active ? 'active' : '', style: '--i:' + i });
     if (it.icon) a.appendChild(svgIcon(it.icon, 'dd-ico'));
@@ -260,9 +276,9 @@ function buildChrome() {
     ]);
     const list = el('div', { class: 'nav-links' });
     NAV.forEach(group => {
-      list.appendChild(dropdown(group.label, group.items.map(([id, href, label, desc]) => ({
-        href, label, desc, active: id && id === page
-      })), { active: group.id === activeGroup }));
+      list.appendChild(dropdown(group.label, group.items.map(([id, href, label, desc, icon]) => ({
+        href, label, desc, icon, active: id && id === page
+      })), { active: group.id === activeGroup, grid: true, cls: 'dd-wide' }));
     });
 
     const cta = el('a', { class: 'nav-cta' + (page === 'dashboard' ? ' active' : ''), href: siteHref('dashboard.html') }, [svgIcon('dash'), el('span', { class: 'lbl', text: 'Dashboard' })]);
@@ -281,14 +297,16 @@ function buildChrome() {
     const sheet = el('div', { class: 'dock-sheet', role: 'menu' });
     dock.appendChild(el('a', { href: siteHref('index.html'), class: page === 'home' ? 'active' : '' }, [svgIcon('home'), el('span', { text: 'Home' })]));
     NAV.forEach(group => {
-      const b = el('button', { type: 'button', class: group.id === activeGroup ? 'active' : '', 'aria-expanded': 'false' }, [svgIcon(group.icon), el('span', { text: group.id === 'info' ? 'Info' : group.label })]);
+      const b = el('button', { type: 'button', class: group.id === activeGroup ? 'active' : '', 'aria-expanded': 'false' }, [svgIcon(group.icon), el('span', { text: group.short || group.label })]);
       b.addEventListener('click', e => {
         e.stopPropagation();
         const open = sheet.dataset.group === group.id && sheet.classList.contains('open');
         dock.querySelectorAll('button').forEach(x => x.setAttribute('aria-expanded', 'false'));
         if (open) { sheet.classList.remove('open'); return; }
         sheet.replaceChildren(el('h6', { text: group.label }));
-        group.items.forEach(([id, href, label, desc], i) => sheet.appendChild(el('a', { href: siteHref(href), class: id && id === page ? 'active' : '', style: '--i:' + i }, [el('b', { text: label }), el('small', { text: desc })])));
+        const gridBox = el('div', { class: 'dock-grid' });
+        group.items.forEach(([id, href, label, desc, icon], i) => gridBox.appendChild(el('a', { href: siteHref(href), class: id && id === page ? 'active' : '', style: '--i:' + i }, [svgIcon(icon || group.icon, 'dd-ico'), el('span', {}, [el('b', { text: label }), el('small', { text: desc })])])));
+        sheet.appendChild(gridBox);
         sheet.dataset.group = group.id;
         sheet.classList.add('open');
         b.setAttribute('aria-expanded', 'true');
@@ -342,10 +360,10 @@ function buildChrome() {
           el('div', { class: 'footer-brand' }, [el('img', { src: ROOT + 'Assets/Logo/logo.png', alt: '' }), 'Nexus']),
           el('p', { class: 'footer-note', text: 'Built on logic, built for everyone.' })
         ]),
-        col('Information', [['about.html', 'About Nexus'], ['status.html', 'Status'], ['changelog.html', 'Changelog'], ['tools.html', 'Tools'], ['features.html', 'Features']]),
-        col('Docs', [['docs.html', 'Documentation'], ['docs.html#/getting-started', 'Getting started'], ['docs.html#/troubleshooting', 'Troubleshooting'], ['docs.html#/commands', 'Command list'], ['docs.html#/privacy', 'Privacy']]),
-        col('Community', [['staff.html', 'Staff team'], ['support.html', 'Support'], ['projects.html', 'Projects'], ['Blog/blog.html', 'Blog'], ['leaderboard.html', 'Leaderboard']]),
-        col('Premium', [['premium.html', 'Premium Plans'], ['custombots.html', 'Custom Bots'], ['donations.html', 'Donations'], ['purchases.html', 'My Purchases'], ['policies.html', 'Policies']])
+        col('Resources', NAV[0].items.map(i => [i[1], i[2]])),
+        col('Docs', NAV[1].items.map(i => [i[1], i[2]])),
+        col('Policies', NAV[2].items.map(i => [i[1], i[2]])),
+        col('Premium', NAV[3].items.map(i => [i[1], i[2]]))
       ]),
       el('div', { class: 'footer-bottom' }, [
         el('span', { text: 'Nexus is an independent project and is not affiliated with Discord Inc.' }),
@@ -922,23 +940,60 @@ function initDocs() {
   };
 
   const titleOf = slug => (links.find(a => a.dataset.doc === slug) || {}).textContent.trim();
+  const groupOfDoc = slug => { const a = links.find(x => x.dataset.doc === slug); const g = a && a.closest('.docs-group'); return g ? g.dataset.group : ''; };
+  const shell = root.closest('.docs-shell');
+  const rail = el('aside', { class: 'docs-rail', 'aria-label': 'On this page' });
+  if (shell) shell.appendChild(rail);
 
   pages.forEach(page => {
     const slug = page.dataset.doc;
     page.querySelectorAll('h2, h3').forEach(h => { if (!h.id) h.id = slug + '-' + slugify(h.textContent); });
-    const h2s = Array.from(page.querySelectorAll('h2'));
-    if (h2s.length >= 3) {
-      const toc = el('div', { class: 'doc-toc' });
-      h2s.forEach(h => toc.appendChild(el('a', { href: '#/' + slug + '/' + h.id.slice(slug.length + 1), text: h.textContent })));
-      const after = page.querySelector('.lead') || page.querySelector('h1');
-      if (after) after.insertAdjacentElement('afterend', toc);
-    }
+    const crumb = page.querySelector('.doc-crumb');
+    if (crumb) crumb.replaceChildren(el('a', { href: '#/overview', text: 'Docs' }), el('span', { class: 'sep', text: '/' }), el('span', { text: groupOfDoc(slug) || crumb.textContent }), el('span', { class: 'sep', text: '/' }), el('b', { text: titleOf(slug) || page.dataset.title }));
     const i = order.indexOf(slug);
     const pager = el('div', { class: 'pager' });
-    if (i > 0) pager.appendChild(el('a', { class: 'prev', href: '#/' + order[i - 1] }, [el('small', { text: 'Previous' }), el('b', { text: titleOf(order[i - 1]) })]));
-    if (i >= 0 && i < order.length - 1) pager.appendChild(el('a', { class: 'next', href: '#/' + order[i + 1] }, [el('small', { text: 'Next' }), el('b', { text: titleOf(order[i + 1]) })]));
+    if (i > 0) pager.appendChild(el('a', { class: 'prev', href: '#/' + order[i - 1] }, [el('small', { text: '← Previous' }), el('b', { text: titleOf(order[i - 1]) })]));
+    if (i >= 0 && i < order.length - 1) pager.appendChild(el('a', { class: 'next', href: '#/' + order[i + 1] }, [el('small', { text: 'Next →' }), el('b', { text: titleOf(order[i + 1]) })]));
+    page.appendChild(el('div', { class: 'doc-help' }, [
+      el('div', {}, [el('b', { text: 'Still need help?' }), el('span', { text: 'Ask in the support server and we\'ll get you sorted.' })]),
+      el('a', { class: 'btn btn-outline', href: NEXUS.support, target: '_blank', rel: 'noopener', text: 'Support server' })
+    ]));
     if (pager.children.length) page.appendChild(pager);
   });
+
+  side.querySelectorAll('.docs-group-head').forEach(h => h.addEventListener('click', () => {
+    const g = h.closest('.docs-group');
+    const closed = g.classList.toggle('closed');
+    h.setAttribute('aria-expanded', closed ? 'false' : 'true');
+  }));
+
+  let spy = null;
+  function fillRail(slug) {
+    rail.replaceChildren();
+    if (spy) { spy.disconnect(); spy = null; }
+    const hs = Array.from(byId[slug].querySelectorAll('h2'));
+    if (hs.length < 2) { rail.classList.add('empty'); return; }
+    rail.classList.remove('empty');
+    rail.appendChild(el('h6', { text: 'On this page' }));
+    const map = new Map();
+    hs.forEach(h => {
+      const a = el('a', { href: '#/' + slug + '/' + h.id.slice(slug.length + 1), text: h.textContent });
+      map.set(h, a);
+      rail.appendChild(a);
+    });
+    if ('IntersectionObserver' in window) {
+      spy = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            rail.querySelectorAll('a').forEach(x => x.classList.remove('on'));
+            const a = map.get(en.target);
+            if (a) a.classList.add('on');
+          }
+        });
+      }, { rootMargin: '-90px 0px -70% 0px' });
+      hs.forEach(h => spy.observe(h));
+    }
+  }
 
   side.classList.add('collapsible');
   const menuBtn = document.getElementById('doc-menu');
@@ -962,15 +1017,19 @@ function initDocs() {
         a.classList.toggle('hidden', !ok);
         if (ok) shown++;
       });
-      side.querySelectorAll('h5').forEach(h => {
-        let n = h.nextElementSibling, any = false;
-        while (n && n.tagName !== 'H5') {
-          if (n.matches('a[data-doc]') && !n.classList.contains('hidden')) any = true;
-          n = n.nextElementSibling;
-        }
-        h.classList.toggle('hidden', terms.length > 0 && !any);
+      side.querySelectorAll('.docs-group').forEach(g => {
+        const any = Array.from(g.querySelectorAll('a[data-doc]')).some(a => !a.classList.contains('hidden'));
+        g.classList.toggle('hidden', terms.length > 0 && !any);
+        g.classList.toggle('searching', terms.length > 0);
       });
       if (noMatch) noMatch.hidden = !terms.length || shown > 0;
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = document.activeElement;
+      if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+      e.preventDefault();
+      search.focus();
     });
   }
 
@@ -1002,10 +1061,13 @@ function initDocs() {
     pages.forEach(p => p.classList.toggle('active', p.dataset.doc === slug));
     links.forEach(a => a.classList.toggle('active', a.dataset.doc === slug));
     const activeLink = links.find(a => a.dataset.doc === slug);
+    const activeGroup = activeLink && activeLink.closest('.docs-group');
+    if (activeGroup && activeGroup.classList.contains('closed')) { activeGroup.classList.remove('closed'); activeGroup.querySelector('.docs-group-head').setAttribute('aria-expanded', 'true'); }
+    fillRail(slug);
     if (activeLink && side.scrollHeight > side.clientHeight) {
       side.scrollTo({ top: Math.max(0, activeLink.offsetTop - side.clientHeight / 2), behavior: REDUCED ? 'auto' : 'smooth' });
     }
-    document.title = byId[slug].dataset.title + ' - Nexus Docs';
+    document.title = (slug === 'overview' ? 'Nexus Docs' : byId[slug].dataset.title + ' - Nexus Docs');
     side.classList.remove('open');
     if (menuBtn) {
       menuBtn.setAttribute('aria-expanded', 'false');
@@ -1016,14 +1078,14 @@ function initDocs() {
       const target = document.getElementById(slug + '-' + anchor);
       if (target) { target.scrollIntoView(); return; }
     }
-    const docs = document.querySelector('.docs');
-    if (docs && window.scrollY > docs.offsetTop - 110) window.scrollTo(0, docs.offsetTop - 110);
+    window.scrollTo(0, 0);
   }
 
   function route() {
     const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     const parts = raw.split('/');
     const first = parts[0];
+    if (first === 'privacy') { location.replace(siteHref('privacy.html')); return; }
     show(LEGACY[first] || first || 'overview', parts.slice(1).join('/'));
   }
   window.addEventListener('hashchange', route);
