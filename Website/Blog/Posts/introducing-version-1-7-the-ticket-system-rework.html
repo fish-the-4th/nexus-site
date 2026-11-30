@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://nexus-bot.wispbyte.org; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introducing Version 1.7: The Ticket System Rework - Nexus Blog</title>
+<meta name="description" content="Every server has one or more who needs help; that calls for the Ticket System.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Introducing Version 1.7: The Ticket System Rework">
+<meta property="og:description" content="Every server has one or more who needs help; that calls for the Ticket System.">
+<link rel="icon" type="image/png" href="../../../Assets/Logo/logo.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../blogstyle.css">
+</head>
+<body data-page="blog" data-up="../../">
+
+<div id="site-nav"></div>
+
+<main class="wrap blog-page">
+  <div id="post-root">
+    <h1>Introducing Version 1.7: The Ticket System Rework</h1>
+    <p>Every server has one or more who needs help; that calls for the Ticket System.</p>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script type="application/json" id="post-data">{
+ "v": 1,
+ "slug": "introducing-version-1-7-the-ticket-system-rework",
+ "title": "Introducing Version 1.7: The Ticket System Rework",
+ "excerpt": "Every server has one or more who needs help; that calls for the Ticket System.",
+ "category": "Updates",
+ "date": "2026-11-29",
+ "banner": "Blog/blog_banner_4.png",
+ "authors": [
+  {
+   "name": "Red_OP",
+   "avatar": "Avatars/red.op.avatar.webp",
+   "role": "Jr. Support Team"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "text",
+   "html": "\u003cp>This rework of the Ticket System was made to make things easier and better for you and your entire server. The developer of the bot Fish the 4th has changed and added many features, that are to be listed below.\u003c/p>"
+  },
+  {
+   "type": "divider",
+   "kind": "glow"
+  },
+  {
+   "type": "text",
+   "html": "\u003ch2>Changes and New Additions\u003c/h2>"
+  },
+  {
+   "type": "text",
+   "html": "1. Now to be set up on the dashboard of Nexus\u003cdiv>2. The \"ticket setup\" and \"ticket panel\" commands are removed. Existing tickets and panels carry over automatically.\u003c/div>\u003cdiv>3. Tickets can now be private threads instead of channels.\u003c/div>\u003cdiv>4. Panels can use buttons or a dropdown menu, with custom embed styling and a live preview.\u003c/div>\u003cdiv>5. Claim, transfer and assign tickets, with Low, Normal, High and Urgent priority levels.\u003c/div>\u003cdiv>6. Closed tickets can be kept with Reopen and Delete buttons, or deleted straight away.\u003c/div>\u003cdiv>7. Encrypted transcripts, only readable with the link. Sent to your log channel and the ticket opener, deleted after 90 days.\u003cbr>8. Ticket limits, cooldowns, auto-close with a warning, and a ticket blacklist.\u003c/div>\u003cdiv>9. Permission manager to choose exactly what openers, added members and staff can do.\u003c/div>\u003cdiv>10. Staff stats: tickets claimed and closed, messages and average reply time.\u003c/div>\u003cdiv>11. New commands: claim, unclaim, transfer, priority, rename, reopen, delete, blacklist and stats.\u003c/div>\u003cdiv>12. Bug fixes: tickets no longer break when a channel fails to delete, and hand-deleted tickets no longer block new ones.\u003c/div>"
+  },
+  {
+   "type": "numbers",
+   "items": [
+    {
+     "v": "12",
+     "l": "Changes/New Features"
+    },
+    {
+     "v": "90 days",
+     "l": "Encryption Time"
+    },
+    {
+     "v": "1",
+     "l": "Bug Fixe"
+    }
+   ]
+  },
+  {
+   "type": "divider",
+   "kind": "glow"
+  },
+  {
+   "type": "text",
+   "html": "\u003ch2>Commands\u003c/h2>"
+  },
+  {
+   "type": "text",
+   "html": "\u003cp>Purposes and information over each command.\u003c/p>"
+  },
+  {
+   "type": "table",
+   "align": [
+    "center"
+   ],
+   "rows": [
+    [
+     "Command",
+     "Action",
+     "Helpful Purpose"
+    ],
+    [
+     "\u003cspan style=\"font-size:16px\">claim\u003c/span>",
+     "That Support user claimed(now manages) that ticket.",
+     "Allows staff to know who manages what ticket."
+    ],
+    [
+     "\u003cspan style=\"font-size:16px\">unclaim\u003c/span>",
+     "The Support user who claimed the ticket original, can unclaim(have someone else claim or put in on hold) that ticket.",
+     "Allows staff to leave responsibility for that ticket to someone else or put that ticket on hold."
+    ],
+    [
+     "transfer",
+     "Switches the has claimed the ticket without unclaiming.",
+     "Makes transferring easier then having to use multiple commands."
+    ],
+    [
+     "priority",
+     "Sets the level of importance on each ticket.",
+     "Allows Support/Staff to know which ticket to prioritize or spend their focus on."
+    ],
+    [
+     "rename",
+     "Renames the ticket.",
+     "Allow staff to know who owns each ticket or maybe even different information, but mainly renaming tickets."
+    ],
+    [
+     "reopen",
+     "Reopens the ticket.",
+     "Allows staff to reopen closed tickets."
+    ],
+    [
+     "delete",
+     "deletes any closed ticket.",
+     "Allows staff to wipe tickets."
+    ],
+    [
+     "stats",
+     "shows the ticket stats for the team or one member.",
+     "Allow staff to see if the ticket has been used well or checking for other information"
+    ]
+   ],
+   "head": true
+  },
+  {
+   "type": "divider",
+   "kind": "glow"
+  },
+  {
+   "type": "text",
+   "html": "\u003ch2>Set-up\u003c/h2>"
+  },
+  {
+   "type": "text",
+   "html": "\u003cp>1. Head to Dashboard &amp; log in with discord\u003c/p>\u003cp>2. Select any server you manage\u003c/p>\u003cp>3. The menu on the left side, click \"Tickets\"\u003c/p>\u003cp>4. Setup a ticket panel with things like permissions, ticket buttons, blacklist roles, and MUCH more.\u003c/p>"
+  },
+  {
+   "type": "callout",
+   "tone": "info",
+   "html": "\u003cp>Make sure you set-up your tickets in the Nexus Dashboard, command support for setup is removed.\u003c/p>"
+  },
+  {
+   "type": "divider",
+   "kind": "glow"
+  },
+  {
+   "type": "button",
+   "label": "Update Log",
+   "href": "https://nexusbothq.com/Website/changelog.html",
+   "kind": "primary"
+  }
+ ]
+}</script>
+<script src="../../site.js"></script>
+<script src="../blogsite.js"></script>
+</body>
+</html>
