@@ -15,6 +15,20 @@
       ]
     },
     {
+      "slug": "introducing-version-1-7-the-ticket-system-rework",
+      "title": "Introducing Version 1.7: The Ticket System Rework",
+      "excerpt": "Every server has one or more who needs help; that calls for the Ticket System.",
+      "category": "Updates",
+      "date": "2026-11-29",
+      "banner": "Blog/blog_banner_4.png",
+      "authors": [
+        {
+          "name": "Red_OP",
+          "avatar": "Avatars/red.op.avatar.webp"
+        }
+      ]
+    },
+    {
       "slug": "what-nexus-does-with-your-data-that-others-don-t",
       "title": "What Nexus does with your data that others don`t",
       "excerpt": "Nexus asks for less, keeps less and deletes more than the larger Discord bots.",
