@@ -7,6 +7,7 @@ const NEXUS = {
   invite:  'https://discord.com/oauth2/authorize?client_id=1516923666787602725&permissions=8&integration_type=0&scope=bot',
   support: 'https://discord.gg/grVrz6TrsY',
   topgg:   'https://top.gg/bot/1516923666787602725',
+  kofi:    'https://ko-fi.com/fishthe4th',
   api:     'https://nexus-bot.wispbyte.org'
 };
 
@@ -149,8 +150,8 @@ const NAV = [
   { id: 'premium', label: 'Premium', short: 'Premium', icon: 'star', items: [
     ['premium', 'premium.html', 'Premium Plans', 'Coming soon', 'star'],
     ['custombots', 'custombots.html', 'Custom Bots', 'Coming soon', 'bot'],
-    ['donations', 'donations.html', 'Donations', 'Coming soon', 'heart'],
-    ['purchases', 'purchases.html', 'Purchase Manager', 'Coming soon', 'bag']
+    ['donations', 'donations.html', 'Donations', 'Help keep Nexus free', 'heart'],
+    ['purchases', 'purchases.html', 'Purchase Manager', 'Your purchases and privacy', 'bag']
   ] }
 ];
 
@@ -498,6 +499,43 @@ async function initMarquee() {
   chips.forEach(c => track.appendChild(c));
   Array.from(track.children).forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); track.appendChild(k); });
   belt.hidden = false;
+}
+
+function money(cents, currency) {
+  const value = (Number(cents) || 0) / 100;
+  const cur = /^[A-Z]{3}$/.test(currency || '') ? currency : 'USD';
+  try { return value.toLocaleString(undefined, { style: 'currency', currency: cur, minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  catch (e) { return '$' + value.toFixed(2); }
+}
+
+function supporterChip(s) {
+  const name = String(s.name || 'Supporter');
+  const icon = typeof s.avatar === 'string' && s.avatar.indexOf('https://cdn.discordapp.com/') === 0 ? s.avatar : null;
+  const mark = icon
+    ? el('img', { class: 'gi round', src: icon, alt: '', width: '34', height: '34', loading: 'lazy', referrerpolicy: 'no-referrer' })
+    : el('span', { class: 'gi round', text: name.charAt(0).toUpperCase() });
+  return el('span', { class: 'chip-card' }, [mark, el('span', {}, [el('b', { text: name }), el('small', { text: money(s.amount, s.currency) + ' donated' })])]);
+}
+
+async function initSupporters() {
+  const wrap = document.getElementById('supporters');
+  const belt = document.getElementById('sup-belt');
+  const track = document.getElementById('sup-track');
+  const num = document.getElementById('sup-num');
+  if (!wrap || !track || !num) return;
+  let data;
+  try { data = await loadAPI('/public/supporters'); } catch (e) { return; }
+  const count = Math.max(0, Number(data && data.count) || 0);
+  const list = (Array.isArray(data && data.belt) ? data.belt : []).filter(s => s && typeof s === 'object');
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  if (list.length >= (Number(data.belt_minimum) || 12)) {
+    list.forEach(s => track.appendChild(supporterChip(s)));
+    Array.from(track.children).forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); track.appendChild(k); });
+    belt.hidden = false;
+  }
+  document.getElementById('sup-label').textContent = count === 1 ? 'supporter' : 'supporters';
+  wrap.hidden = false;
+  animateNumber(num, count);
 }
 
 function initFeatures() {
@@ -1729,6 +1767,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFilter();
   initProjects();
   initMarquee();
+  initSupporters();
   initFeatures();
   reveal(document);
 });
