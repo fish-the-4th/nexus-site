@@ -6,7 +6,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Donations - Nexus</title>
-<meta name="description" content="Support Nexus with a donation. Coming soon.">
+<meta name="description" content="Support Nexus with a donation on Ko-fi and get the Donator role and private channels in the support server.">
+<meta property="og:title" content="Donate to Nexus">
+<meta property="og:description" content="Help keep Nexus free for everyone.">
 <link rel="icon" type="image/png" href="../Assets/Logo/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,19 +17,98 @@
 <div id="site-nav"></div>
 
 <header class="page-hero">
-  <div class="wrap narrow">
-    <p class="eyebrow">Premium &middot; Donations</p>
-    <h1>Donations</h1>
-    <p>Help keep Nexus running.</p>
+  <div class="wrap">
+    <p class="eyebrow">Premium · Donations</p>
+    <h1>Keep Nexus <span class="gradient-text">free</span> for everyone.</h1>
+    <p>Nexus is built and run by a small team. Every donation of $5 or more helps pay for hosting and new features, and gets you a thank-you in our support server.</p>
+    <div class="actions don-actions">
+      <a class="btn btn-primary btn-lg" data-link="kofi" href="#" target="_blank" rel="noopener">Donate on Ko-fi</a>
+      <a class="btn btn-outline btn-lg" href="purchases.html">Your purchases</a>
+    </div>
   </div>
 </header>
 
-<main class="wrap narrow">
-  <div class="soon">
-    <b>Coming soon</b>
-    <h2>Donations are on their way</h2>
-    <p>Ways to support Nexus will be posted here when they are ready.</p>
+<div class="supporters" id="supporters" hidden>
+  <div class="belt" id="sup-belt" hidden>
+    <p class="belt-label">Thank you to our supporters</p>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="sup-track"></div>
+    </div>
   </div>
+  <p class="sup-count"><b id="sup-num">0</b> <span id="sup-label">supporters</span></p>
+  <p class="belt-note">Want to be on the belt? Opt in from the privacy manager on your <a class="inline" href="purchases.html">Purchases page</a>.</p>
+</div>
+
+<main class="wrap">
+
+  <section class="section" id="money">
+    <div class="section-head">
+      <h2>Where your money goes</h2>
+      <p>Money donated to Nexus goes back into development and making the bot better.</p>
+    </div>
+    <div class="values">
+      <div class="card"><span class="icon" aria-hidden="true">🖥️</span><h4>Hosting</h4><p>Keeps Nexus online 24/7, with enough room to stay fast as more servers add it.</p></div>
+      <div class="card"><span class="icon" aria-hidden="true">🛠️</span><h4>New features</h4><p>Time and tools to build what you ask for, from new games to new moderation tools.</p></div>
+      <div class="card"><span class="icon" aria-hidden="true">🌐</span><h4>Domain and tools</h4><p>The nexusbothq.com domain, our email addresses and the services that run this website.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="perks">
+    <div class="section-head">
+      <h2>What you get</h2>
+      <p>Donate $5 or more in total and these are yours. They never expire.</p>
+    </div>
+    <div class="perk-grid">
+      <div class="card"><span class="icon" aria-hidden="true">💜</span><h4>Donator role</h4><p>A Donator role in the Nexus support server, shown next to your name.</p></div>
+      <div class="card"><span class="icon" aria-hidden="true">💬</span><h4>Donator-only channels</h4><p>Access to a private text channel and voice channel just for donators.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <h2>How you get your role</h2>
+      <p>It's automatic. You don't have to message anyone.</p>
+    </div>
+    <div class="journey">
+      <div class="card"><h4>Connect Discord on Ko-fi</h4><p>When you donate, connect your Discord account on Ko-fi so Nexus knows who you are.</p></div>
+      <div class="card"><h4>Donate $5 or more</h4><p>One donation or a few smaller ones both count. It's the total that matters.</p></div>
+      <div class="card"><h4>Get your role</h4><p>Nexus gives you the Donator role in the <a class="inline" data-link="support" href="#" target="_blank" rel="noopener">support server</a>. Not in it yet? You'll get it when you join.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="premium">
+    <div class="soon">
+      <b>Coming soon</b>
+      <h2>Premium is coming soon</h2>
+      <p>Want more features for your own server? Premium plans are on their way. Keep an eye on the <a class="inline" href="premium.html">Premium page</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="section-head center">
+      <h2>Frequently asked questions</h2>
+      <p>Still stuck? Email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
+    </div>
+    <div class="don-faq">
+      <details class="faq">
+        <summary>Are donations refundable?</summary>
+        <div class="a"><p>No. Donations are gifts to help Nexus, so they can't be refunded. See our <a class="inline" href="refunds.html#donations">Refund Policy</a> for more.</p></div>
+      </details>
+      <details class="faq">
+        <summary>How do I join or leave the supporters belt?</summary>
+        <div class="a"><p>Log in on your <a class="inline" href="purchases.html">Purchases page</a>. It has a history of your purchases and a privacy manager where you can opt in or out of the belt at any time. You're never on it unless you opt in.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Do perks expire?</summary>
+        <div class="a"><p>No. Once you've donated $5 or more in total, your perks are yours to keep.</p></div>
+      </details>
+      <details class="faq">
+        <summary>My donation isn't showing up. What do I do?</summary>
+        <div class="a"><p>Make sure you connected your Discord account on Ko-fi before donating. If you didn't, email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a> with your Ko-fi receipt and we'll link it for you.</p></div>
+      </details>
+    </div>
+  </section>
+
 </main>
 
 <div id="site-footer"></div>
