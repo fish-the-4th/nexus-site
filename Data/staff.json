@@ -69,6 +69,20 @@
     }
   ],
   "ambassadors": [],
-  "testers": [],
+  "testers": [
+    {
+      "id": "trial-testers",
+      "title": "Trial Testers",
+      "members": [
+        {
+          "displayName": "Red_OP",
+          "username": "realredop",
+          "avatar": "red.op.avatar.webp",
+          "rank": "Trial Tester",
+          "color": "#546e7a"
+        }
+      ]
+    }
+  ],
   "council": []
 }
