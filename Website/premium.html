@@ -6,7 +6,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Premium Plans - Nexus</title>
-<meta name="description" content="Premium plans for Nexus. Coming soon.">
+<meta name="description" content="Nexus is free for everything it does today. Plus and Pro plans, billed per server, are coming soon.">
+<meta property="og:title" content="Nexus Premium Plans">
+<meta property="og:description" content="Plans for every server. Premium is coming soon.">
 <link rel="icon" type="image/png" href="../Assets/Logo/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,24 +16,165 @@
 
 <div id="site-nav"></div>
 
-<header class="page-hero">
-  <div class="wrap narrow">
+<header class="page-hero center">
+  <div class="wrap">
     <p class="eyebrow">Premium · Plans</p>
-    <h1>Premium Plans</h1>
-    <p>Optional extras for servers that want more from Nexus.</p>
+    <h1 class="plan-title">Plans for <span class="gradient-text">every server</span>.</h1>
+    <p>Nexus is free for everything it does today. Premium is on its way, and it's billed per server.</p>
+    <div class="period-row">
+      <div class="period" role="group" aria-label="Billing period">
+        <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" data-period="yearly" aria-pressed="true" class="on">Yearly</button>
+      </div>
+      <span class="period-save">Save 20%</span>
+    </div>
   </div>
 </header>
 
-<main class="wrap narrow">
-  <div class="soon">
-    <b>Coming soon</b>
-    <h2>Premium Plans is on its way</h2>
-    <p>Nothing to buy yet. Plans and prices will be posted here when they are ready. Premium is per server, and every core feature of Nexus stays free.</p>
-    <div class="actions" style="justify-content:center;margin-top:20px"><a class="btn btn-outline" href="terms.html">Terms of Service</a><a class="btn btn-outline" href="refunds.html">Refund Policy</a></div>
-  </div>
+<main class="wrap">
+
+  <section class="plans" id="plans" aria-label="Plans">
+    <article class="plan">
+      <div class="plan-top">
+        <span class="plan-ico" aria-hidden="true">💜</span>
+        <div><h2>Free</h2><p>Everything Nexus does.</p></div>
+      </div>
+      <div class="plan-price"><b>$0</b><span>/mo</span></div>
+      <p class="plan-billed">Free forever</p>
+      <a class="btn btn-outline plan-btn" data-link="invite" href="#" target="_blank" rel="noopener">Add to Discord</a>
+      <ul class="plan-list">
+        <li>Moderation with cases, notes and appeals</li>
+        <li>Automod, link blocking and honeypot</li>
+        <li>Server logging</li>
+        <li>Tickets with transcripts</li>
+        <li>Giveaways with entry rules</li>
+        <li>Auto-roles, including timed roles</li>
+        <li>Server stats and charts</li>
+        <li>12 games</li>
+        <li>Reminders, starboard and translate</li>
+        <li>Command permissions</li>
+        <li>Web dashboard</li>
+        <li>Unlimited servers</li>
+      </ul>
+    </article>
+
+    <article class="plan">
+      <div class="plan-top">
+        <span class="plan-ico" aria-hidden="true">⭐</span>
+        <div><h2>Plus <span class="plan-tag">Coming soon</span></h2><p>Higher limits.</p></div>
+      </div>
+      <div class="plan-price"><b data-monthly="$4.99" data-yearly="$3.99">$3.99</b><span>/mo</span></div>
+      <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$47.88 billed yearly, per server">$47.88 billed yearly, per server</p>
+      <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
+      <p class="plan-later">Features coming soon.</p>
+    </article>
+
+    <article class="plan best">
+      <div class="plan-top">
+        <span class="plan-ico" aria-hidden="true">👑</span>
+        <div><h2>Pro <span class="plan-tag">Coming soon</span></h2><p>The most room.</p></div>
+      </div>
+      <div class="plan-price"><b data-monthly="$9.99" data-yearly="$7.99">$7.99</b><span>/mo</span></div>
+      <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$95.88 billed yearly, per server">$95.88 billed yearly, per server</p>
+      <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
+      <p class="plan-later">Features coming soon.</p>
+    </article>
+  </section>
+
+  <p class="plan-custom">Want your own branded bot? <a class="inline" href="custombots.html">See Custom Bot →</a></p>
+
+  <section class="section" id="limits">
+    <div class="section-head center">
+      <h2>Limits</h2>
+      <p>These are the limits on the free plan today. Premium limits are coming soon.</p>
+    </div>
+    <div class="limit-scroll">
+      <table class="ref limits">
+        <thead><tr><th>Limit</th><th>Free</th><th>Plus</th><th>Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Running giveaways at once</td><td>5</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Winners per giveaway</td><td>20</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Longest giveaway</td><td>30 days</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Ticket panels</td><td>10</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Ticket categories</td><td>25</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Questions per ticket form</td><td>5</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Messages saved per transcript</td><td>3,000</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Automod blocked links</td><td>200</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Honeypot roles</td><td>25</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Stats history</td><td>90 days</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+          <tr><td>Reminders per person</td><td>25</td><td class="lim-soon">Soon</td><td class="lim-soon">Soon</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head center">
+      <h2>How it works</h2>
+      <p>Once Premium launches, upgrading a server takes about a minute.</p>
+    </div>
+    <div class="journey four">
+      <div class="card"><h4>Log in</h4><p>Sign in with Discord on this page.</p></div>
+      <div class="card"><h4>Pick a server</h4><p>Choose a server where you're an admin.</p></div>
+      <div class="card"><h4>Pay on Stripe</h4><p>Check out securely with a card, Apple Pay or Google Pay.</p></div>
+      <div class="card"><h4>Live in seconds</h4><p>Premium turns on for that server right away.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="section-head center">
+      <h2>Frequently asked questions</h2>
+      <p>Still stuck? Email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
+    </div>
+    <div class="don-faq plan-faq">
+      <details class="faq">
+        <summary>Will anything I use now become paid?</summary>
+        <div class="a"><p>No. Everything Nexus does today stays free. Premium only adds extra room and new features on top.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Is Premium per server?</summary>
+        <div class="a"><p>Yes. Each plan covers one server. If you want Premium in two servers, you'd get two plans.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I cancel anytime?</summary>
+        <div class="a"><p>Yes. You can cancel from your <a class="inline" href="purchases.html">Purchases page</a>. Your server keeps Premium until the end of the period you've paid for.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I get a refund?</summary>
+        <div class="a"><p>You can get a full refund within 7 days of your first payment. See our <a class="inline" href="refunds.html">Refund Policy</a> for renewals and everything else.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I switch plans later?</summary>
+        <div class="a"><p>Yes. Upgrades start right away and you only pay the difference. Downgrades take effect at your next renewal.</p></div>
+      </details>
+      <details class="faq">
+        <summary>What happens if my plan ends?</summary>
+        <div class="a"><p>Your server goes back to the free plan. Your settings are kept, and anything over the free limits is paused, not deleted.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does Custom Bot include Premium?</summary>
+        <div class="a"><p>No. Custom Bot only changes how the bot looks, like its name and avatar. It's a separate plan. <a class="inline" href="custombots.html">Learn about Custom Bot</a>.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="premium-soon" style="padding-top:0">
+    <div class="soon">
+      <b>Coming soon</b>
+      <h2>Premium is coming soon</h2>
+      <p>Plus and Pro are almost ready. Until then, everything on the free plan is yours to use.</p>
+      <div class="actions" style="justify-content:center;margin-top:22px">
+        <a class="btn btn-primary" data-link="invite" href="#" target="_blank" rel="noopener">Add to Discord</a>
+        <a class="btn btn-outline" data-link="support" href="#" target="_blank" rel="noopener">Support server</a>
+      </div>
+      <p class="plan-legal"><a class="inline" href="terms.html">Terms</a> · <a class="inline" href="privacy.html">Privacy</a> · <a class="inline" href="refunds.html">Refunds</a></p>
+    </div>
+  </section>
+
 </main>
 
 <div id="site-footer"></div>
 <script src="site.js"></script>
+<script src="premium.js"></script>
 </body>
 </html>
