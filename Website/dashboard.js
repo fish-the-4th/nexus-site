@@ -195,7 +195,9 @@ const DASH_ICONS = {
   bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l2.5 2.5M14 8l2 2"/></svg>',
   bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M12 4.5h.01M9 13h.01M15 13h.01M9.5 16h5"/></svg>',
-  ticket2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>'
+  ticket2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
+  poll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M7.5 8.5h6M7.5 12h9M7.5 15.5h4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'
 };
 
 function dIcon(name, cls) {
@@ -267,23 +269,107 @@ function serverSwitch(user, guild) {
   return wrap;
 }
 
-function userMenu(user) {
-  const pic = safeIcon(user.avatar);
-  const out = el('button', { class: 'app-out', type: 'button' }, [dIcon('logout'), el('span', { text: 'Log out' })]);
+function logoutButton() {
+  const out = el('button', { class: 'app-out', type: 'button', 'aria-label': 'Log out', title: 'Log out' }, [dIcon('logout'), el('span', { text: 'Log out' })]);
   out.addEventListener('click', async () => {
     try { await dashFetch('/auth/logout', { method: 'POST' }); } catch (e) {}
     setToken(null);
     GUILDS = null;
     showLogin('You are logged out.');
   });
+  return out;
+}
+
+function userMenu(user) {
+  const pic = safeIcon(user.avatar);
   const kids = [];
   if (pic) kids.push(el('img', { src: pic, alt: '' }));
-  kids.push(el('span', { class: 'app-user-name', text: user.name }), out);
+  kids.push(el('span', { class: 'app-user-name', text: user.name }), logoutButton());
   return el('div', { class: 'app-user' }, kids);
 }
 
+function sideUser(user) {
+  const pic = safeIcon(user.avatar);
+  return el('div', { class: 'side-user' }, [
+    pic ? el('img', { class: 'side-user-pic', src: pic, alt: '' }) : el('span', { class: 'side-user-pic' }, [dIcon('user')]),
+    el('span', { class: 'side-user-text' }, [el('b', { text: user.name }), el('small', { text: 'Logged in with Discord' })]),
+    logoutButton()
+  ]);
+}
+
+let SEARCH_BOX = null;
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = document.activeElement;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (SEARCH_BOX && SEARCH_BOX.isConnected && SEARCH_BOX.offsetParent !== null) { e.preventDefault(); SEARCH_BOX.focus(); }
+});
+
+function searchIndex(personal) {
+  const out = [];
+  const pages = personal ? ME_PAGES : ADMIN_PAGES;
+  Object.keys(pages).forEach(k => {
+    const p = pages[k];
+    out.push({ label: p.title, where: personal ? 'Your dashboard' : (p.group || 'Server'), page: k, icon: p.icon, words: (p.title + ' ' + (p.lead || '') + ' ' + (p.keys || '')).toLowerCase() });
+    (p.items || []).forEach(it => out.push({ label: it.label, where: p.title, page: k, focus: it.id, icon: p.icon, words: (it.label + ' ' + p.title).toLowerCase() }));
+  });
+  return out;
+}
+
+function featureSearch(go, personal) {
+  const index = searchIndex(personal);
+  const input = el('input', { class: 'app-search-input', type: 'text', placeholder: 'Search', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search the dashboard', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'app-search-list', 'aria-autocomplete': 'list' });
+  const list = el('div', { class: 'app-search-list', id: 'app-search-list', role: 'listbox', hidden: '' });
+  const wrap = el('div', { class: 'app-search' }, [dIcon('search', 'app-search-ico'), input, el('kbd', { text: '/' }), list]);
+  let shown = [];
+  let pick = 0;
+  function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+  function choose(item) { close(); input.value = ''; input.blur(); go(item.page, item.focus); }
+  function mark() {
+    Array.from(list.querySelectorAll('.app-search-item')).forEach((b, i) => b.classList.toggle('on', i === pick));
+    input.setAttribute('aria-activedescendant', shown.length ? 'app-search-' + pick : '');
+  }
+  function draw() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { close(); return; }
+    const terms = q.split(/\s+/);
+    shown = index.filter(x => terms.every(t => x.words.indexOf(t) >= 0)).slice(0, 8);
+    pick = 0;
+    list.replaceChildren();
+    if (!shown.length) list.appendChild(el('p', { class: 'srv-empty', text: 'Nothing matches that.' }));
+    shown.forEach((x, i) => {
+      const b = el('button', { class: 'app-search-item', type: 'button', role: 'option', id: 'app-search-' + i }, [
+        dIcon(x.icon), el('span', { class: 'app-search-text' }, [el('b', { text: x.label }), el('small', { text: x.where })])
+      ]);
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => choose(x));
+      list.appendChild(b);
+    });
+    mark();
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  input.addEventListener('input', draw);
+  input.addEventListener('focus', draw);
+  input.addEventListener('blur', () => setTimeout(close, 120));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { input.value = ''; close(); input.blur(); return; }
+    if (!shown.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); pick = (pick + 1) % shown.length; mark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); pick = (pick - 1 + shown.length) % shown.length; mark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(shown[pick]); }
+  });
+  SEARCH_BOX = input;
+  return wrap;
+}
+
+function jumpTo(id) {
+  const target = id ? document.getElementById(id) : null;
+  if (target) target.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+}
+
 const ME_PAGES = {
-  overview: { title: 'Overview', icon: 'grid', filter: true, lead: 'A quick look at everything in your dashboard. Open any card for the full details.' },
+  overview: { title: 'Overview', icon: 'dash', filter: true, lead:'A quick look at everything in your dashboard. Open any card for the full details.' },
   stats: { title: 'Stats', icon: 'chart', filter: true, lead: 'Your messages and voice time over the last 30 days.' },
   games: { title: 'Games', icon: 'game', filter: false, lead: 'Every game you have played with Nexus: wins, streaks and best scores.' },
   moderation: { title: 'Moderation', icon: 'shield', filter: true, lead: 'Your own warnings, timeouts, kicks and bans. Only you can see this page.' },
@@ -299,11 +385,14 @@ function appFrame(user, ctx, active) {
   setHero(false);
   const guild = ctx && ctx.server ? ctx.server : null;
   const personal = !!(ctx && ctx.personal);
+  const hasSide = !!(guild || personal);
+  const pages = personal ? ME_PAGES : ADMIN_PAGES;
   const root = dashClear();
-  const app = el('div', { class: 'app' + (guild || personal ? '' : ' no-side') });
-  const page = el('div', { class: 'app-page' });
+  const app = el('div', { class: 'app' + (hasSide ? '' : ' no-side') });
+  const page = el('div', { class: 'app-page' + (active ? ' page-' + active : '') });
   const scroller = el('main', { class: 'app-main' }, [page]);
   const frame = { page: page, sub: null };
+  const go = (key, focus) => (personal ? showMe(user, key) : showAdmin(user, guild, key, focus));
 
   const menuBtn = el('button', { class: 'app-icon app-menu', type: 'button', 'aria-label': 'Open the menu', 'aria-expanded': 'false' }, [dIcon('menu')]);
   const brand = el('a', { class: 'app-brand', href: 'index.html', 'aria-label': 'Nexus home' }, [
@@ -312,23 +401,34 @@ function appFrame(user, ctx, active) {
   const topKids = [menuBtn, brand];
   if (personal) topKids.push(el('span', { class: 'app-place' }, [dIcon('user'), el('span', { text: 'My dashboard' })]));
   else topKids.push(serverSwitch(user, guild));
+  if (hasSide && active && pages[active]) {
+    topKids.push(el('span', { class: 'app-crumb' }, [dIcon('right', 'app-crumb-sep'), el('span', { text: pages[active].title })]));
+  }
   topKids.push(el('span', { class: 'app-grow' }));
+  const closeNav = () => { app.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+  if (hasSide) {
+    topKids.push(featureSearch((key, focus) => {
+      closeNav();
+      if (key === active) jumpTo(focus || 'top-of-page');
+      else go(key, focus);
+    }, personal));
+  }
   const jump = el('button', { class: 'app-jump', type: 'button' }, personal
     ? [dIcon('server'), el('span', { text: 'Server dashboards' })]
     : [dIcon('user'), el('span', { text: 'My dashboard' })]);
   jump.addEventListener('click', () => (personal ? showGuilds(user) : showMe(user, 'overview')));
-  topKids.push(jump, userMenu(user));
+  topKids.push(jump);
+  if (!hasSide) topKids.push(userMenu(user));
   app.appendChild(el('header', { class: 'app-top' }, topKids));
 
   const body = el('div', { class: 'app-body' });
-  const closeNav = () => { app.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); };
   menuBtn.addEventListener('click', () => {
     const open = !app.classList.contains('nav-open');
     app.classList.toggle('nav-open', open);
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
-  if (guild || personal) {
+  if (hasSide) {
     const side = el('nav', { class: 'app-side', 'aria-label': 'Dashboard sections' });
     const node = item => {
       const on = item.key === active;
@@ -337,15 +437,19 @@ function appFrame(user, ctx, active) {
       const b = el('button', attrs, [dIcon(item.icon), el('span', { text: item.label })]);
       const sub = el('div', { class: 'side-sub' });
       if (on) frame.sub = sub;
-      else b.addEventListener('click', () => (personal ? showMe(user, item.key) : showAdmin(user, guild, item.key)));
+      else b.addEventListener('click', () => go(item.key));
       return el('div', { class: 'side-node' }, [b, sub]);
     };
-    const pages = personal ? ME_PAGES : ADMIN_PAGES;
     const bottom = personal ? ME_BOTTOM : BOTTOM_PAGES;
-    side.appendChild(el('p', { class: 'side-label', text: personal ? 'You' : 'Server' }));
-    Object.keys(pages).filter(k => bottom.indexOf(k) < 0).forEach(k => side.appendChild(node({ key: k, label: pages[k].title, icon: pages[k].icon })));
+    let group = null;
+    Object.keys(pages).filter(k => bottom.indexOf(k) < 0).forEach(k => {
+      const g = personal ? 'You' : (pages[k].group || 'Server');
+      if (g !== group) { group = g; side.appendChild(el('p', { class: 'side-label', text: g })); }
+      side.appendChild(node({ key: k, label: pages[k].title, icon: pages[k].icon }));
+    });
     side.appendChild(el('div', { class: 'side-grow' }));
     side.appendChild(el('div', { class: 'side-bottom' }, bottom.map(k => node({ key: k, label: pages[k].title, icon: pages[k].icon }))));
+    side.appendChild(sideUser(user));
     body.appendChild(side);
   }
   const scrim = el('div', { class: 'app-scrim' });
@@ -354,10 +458,12 @@ function appFrame(user, ctx, active) {
   app.appendChild(body);
   root.appendChild(app);
 
-  frame.head = (title, sub, lead) => {
-    const h = el('div', { class: 'page-head' });
-    if (sub) h.appendChild(el('p', { class: 'eyebrow' }, [el('b', { text: personal ? 'Personal' : 'Server admin' }), ' · ' + sub]));
-    h.appendChild(el('h1', { text: title }));
+  frame.head = (title, lead) => {
+    const h = el('div', { class: 'page-head', id: 'top-of-page' });
+    if (personal) h.appendChild(el('p', { class: 'eyebrow', text: 'Your dashboard' }));
+    const h1 = el('h1', { text: title });
+    if (guild) h1.append(' ', el('em', { text: guild.name }));
+    h.appendChild(h1);
     if (lead) h.appendChild(el('p', { class: 'hint', text: lead }));
     page.appendChild(h);
     return h;
@@ -423,7 +529,7 @@ function textInput(value, attrs) {
 async function showGuilds(user) {
   const frame = appFrame(user, null, null);
   const page = frame.page;
-  const head = frame.head('Choose a server', null, 'Pick a server you manage, or open your own dashboard to see your stats and history across every server.');
+  const head = frame.head('Choose a server', 'Pick a server you manage, or open your own dashboard to see your stats and history across every server.');
   const pic = safeIcon(user.avatar);
   const cta = el('button', { class: 'me-cta', type: 'button' }, [
     pic ? el('img', { class: 'me-cta-pic', src: pic, alt: '' }) : el('span', { class: 'me-cta-pic' }, [dIcon('user')]),
@@ -461,7 +567,7 @@ async function showGuilds(user) {
 }
 
 function showChooser(user, guild) {
-  return showAdmin(user, guild, 'general');
+  return showAdmin(user, guild, 'overview');
 }
 
 function statTile(value, label) {
@@ -548,7 +654,7 @@ async function showMe(user, page) {
   const frame = appFrame(user, { personal: true }, page);
   const main = frame.page;
   const def = ME_PAGES[page];
-  const head = frame.head(def.title, 'Your dashboard', def.lead);
+  const head = frame.head(def.title, def.lead);
   if (def.local) return ME_BUILDERS[page](main, user);
   let servers;
   try {
@@ -836,24 +942,29 @@ function buildMePrivacy(main) {
 }
 
 const ADMIN_PAGES = {
-  general: { title: 'General', icon: 'gear', items: [
+  overview: { title: 'Overview', icon: 'dash', group: 'General', keys: 'home setup stats members', items: [] },
+  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefix, the error log and who can use each command.', keys: 'prefix errors commands access permissions', items: [
     { id: 'a-prefix', label: 'Prefix' },
     { id: 'a-errors', label: 'Error log' },
     { id: 'a-access', label: 'Command access' }
   ] },
-  moderation: { title: 'Moderation', icon: 'shield', items: [
+  moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'What members are told when they are punished, roles that are immune, and every case and staff note.', keys: 'cases notes warn ban kick mute immune', items: [
     { id: 'a-modsettings', label: 'Settings' },
     { id: 'a-immunity', label: 'Immune roles' },
     { id: 'a-cases', label: 'Case search' },
     { id: 'a-notes', label: 'Notes' }
   ] },
-  automod: { title: 'AutoMod', icon: 'bot', items: [
+  automod: { title: 'AutoMod', icon: 'bot', group: 'Moderation', lead: 'Stops spam, scam links, raids and emoji spam, blocks sites you pick, and traps hacked accounts with the honeypot.', keys: 'spam scam raid links honeypot whitelist filter', items: [
     { id: 'a-am-filters', label: 'Filters' },
     { id: 'a-honeypot', label: 'Honeypot' },
     { id: 'a-am-whitelist', label: 'Whitelist' },
     { id: 'a-am-links', label: 'Blocked links' }
   ] },
-  tickets: { title: 'Tickets', icon: 'ticket', items: [
+  logging: { title: 'Logging', icon: 'log', group: 'Moderation', lead: 'Pick a channel for each kind of server event Nexus should log.', keys: 'logs audit channels ignore', items: [
+    { id: 'a-log-channels', label: 'Log channels' },
+    { id: 'a-log-ignore', label: 'Ignored members' }
+  ] },
+  tickets: { title: 'Tickets', icon: 'ticket', group: 'Community', lead: 'Support tickets with panels, forms, staff roles and saved transcripts.', keys: 'support panels categories transcripts', items: [
     { id: 'a-tk-overview', label: 'Overview' },
     { id: 'a-tk-open', label: 'Open tickets' },
     { id: 'a-tk-categories', label: 'Categories' },
@@ -863,29 +974,32 @@ const ADMIN_PAGES = {
     { id: 'a-tk-blacklist', label: 'Blacklist' },
     { id: 'a-tk-history', label: 'Closed tickets' }
   ] },
-  logging: { title: 'Logging', icon: 'log', items: [
-    { id: 'a-log-channels', label: 'Log channels' },
-    { id: 'a-log-ignore', label: 'Ignored members' }
+  giveaways: { title: 'Giveaways', icon: 'gift', group: 'Community', lead: 'Run giveaways with entry rules, pauses and rerolls.', keys: 'prize winners reroll', items: [
+    { id: 'a-gw-new', label: 'New giveaway' },
+    { id: 'a-gw-list', label: 'All giveaways' }
   ] },
-  roles: { title: 'Autoroles', icon: 'tag', items: [
+  polls: { title: 'Polls', icon: 'poll', group: 'Community', lead: 'Polls with up to 20 options, anonymous voting, hidden results, vote weights and a chart when they end.', keys: 'vote voting survey question chart anonymous', items: [
+    { id: 'a-poll-new', label: 'New poll' },
+    { id: 'a-poll-list', label: 'All polls' }
+  ] },
+  roles: { title: 'Autoroles', icon: 'tag', group: 'Community', lead: 'Roles new members get when they join, roles that come back when they rejoin, and roles that expire.', keys: 'join roles timed persistent', items: [
     { id: 'a-join-roles', label: 'Join roles' },
     { id: 'a-persist', label: 'Persistent roles' },
     { id: 'a-timed', label: 'Timed roles' }
   ] },
-  starboard: { title: 'Starboard', icon: 'starb', items: [
+  starboard: { title: 'Starboard', icon: 'starb', group: 'Community', lead: 'Repost the messages people love most to a starboard channel.', keys: 'stars highlights', items: [
     { id: 'a-starboard', label: 'Starboard' }
   ] },
-  giveaways: { title: 'Giveaways', icon: 'gift', items: [
-    { id: 'a-gw-new', label: 'New giveaway' },
-    { id: 'a-gw-list', label: 'All giveaways' }
-  ] },
-  subscriptions: { title: 'Subscriptions', icon: 'card', local: true, items: [] },
-  privacy: { title: 'Privacy', icon: 'lock', items: [
+  subscriptions: { title: 'Subscriptions', icon: 'card', local: true, lead: 'Premium for this server.', keys: 'premium billing plan', items: [] },
+  privacy: { title: 'Privacy', icon: 'lock', lead: 'Keep this server off the website, or ask for its data to be deleted.', keys: 'data wipe delete listing', items: [
     { id: 'a-listing', label: 'Website listing' },
     { id: 'a-wipe', label: 'Data wipe' }
   ] }
 };
+const SETUP_AREAS = ['automod', 'logging', 'tickets', 'giveaways', 'polls', 'roles', 'starboard'];
 const ADMIN_BUILDERS = {
+  overview: (m, g, d) => buildOverview(m, g, d),
+  polls: (m, g, d) => buildPolls(m, g, d),
   general: (m, g, d) => buildGeneral(m, g, d),
   moderation: (m, g, d) => buildModeration(m, g, d),
   automod: (m, g, d) => buildAutomod(m, g, d),
@@ -898,13 +1012,16 @@ const ADMIN_BUILDERS = {
   privacy: (m, g, d) => buildPrivacy(m, g, d)
 };
 
-async function showAdmin(user, guild, page) {
-  if (!ADMIN_PAGES[page]) page = 'general';
+async function showAdmin(user, guild, page, focus) {
+  if (!ADMIN_PAGES[page]) page = 'overview';
+  const def = ADMIN_PAGES[page];
   const frame = appFrame(user, { server: guild }, page);
   const main = frame.page;
-  const head = frame.head(ADMIN_PAGES[page].title, guild.name);
+  const head = frame.head(page === 'overview' ? 'Hello, ' + user.name : def.title, page === 'overview' ? null : def.lead);
   main.reload = () => showAdmin(user, guild, page);
-  if (ADMIN_PAGES[page].local) return ADMIN_BUILDERS[page](main, guild, null);
+  main.go = (key, at) => showAdmin(user, guild, key, at);
+  main.user = user;
+  if (def.local) return ADMIN_BUILDERS[page](main, guild, null);
   const wait = loading(main, 'Loading settings...');
   let data;
   try {
@@ -913,9 +1030,9 @@ async function showAdmin(user, guild, page) {
     return failInto(main, e, [head]);
   }
   wait.remove();
-  main.reload = () => showAdmin(user, guild, page);
   ADMIN_BUILDERS[page](main, guild, data);
-  frame.sections(ADMIN_PAGES[page].items);
+  frame.sections(def.items);
+  if (focus) requestAnimationFrame(() => jumpTo(focus));
 }
 
 function buildGeneral(main, guild, data) {
@@ -2426,6 +2543,532 @@ function giveawayCard(main, guild, g, i) {
   return el('div', { class: 'gw-card', style: '--i:' + i }, kids);
 }
 
+const PAGE_TINTS = { general: 'grey', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', subscriptions: 'blurple', privacy: 'grey' };
+const POLL_COLORS = ['#5865F2', '#57F287', '#FEE75C', '#EB459E', '#ED4245', '#4FC3E0', '#F0B232', '#9B59B6', '#1ABC9C', '#E67E22', '#95A5A6', '#3498DB', '#2ECC71', '#E91E63', '#F1C40F', '#00BCD4', '#8BC34A', '#FF7043', '#7E57C2', '#BDBDBD'];
+
+function ringMeter(pct) {
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+  const box = el('span', { class: 'ring', 'aria-hidden': 'true' });
+  box.innerHTML = '<svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="26"/><circle class="ring-fg" cx="32" cy="32" r="26" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>';
+  box.appendChild(el('b', {}, [String(pct), el('small', { text: '%' })]));
+  return box;
+}
+
+function deltaTag(now, before) {
+  if (!now && !before) return null;
+  if (!before) return el('span', { class: 'delta new', text: 'new' });
+  const pct = Math.round((now - before) / before * 100);
+  if (!pct) return el('span', { class: 'delta', text: 'same' });
+  return el('span', { class: 'delta ' + (pct > 0 ? 'up' : 'down'), text: (pct > 0 ? '↑ ' : '↓ ') + Math.abs(pct) + '%' });
+}
+
+function ovTile(label, value, color, foot) {
+  const num = el('b', { class: 'ov-tile-num', text: String(value) });
+  if (typeof value === 'number' && isFinite(value) && typeof animateNumber === 'function') {
+    num.textContent = '0';
+    requestAnimationFrame(() => animateNumber(num, value));
+  }
+  const kids = [el('span', { class: 'ov-tile-label' }, [el('i', { class: 'dot', style: 'background:' + color }), label]), num];
+  if (foot) kids.push(el('span', { class: 'ov-tile-foot' }, foot));
+  return el('div', { class: 'ov-tile' }, kids);
+}
+
+function buildOverview(main, guild, d) {
+  const done = SETUP_AREAS.filter(k => d.areas[k]);
+  const todo = SETUP_AREAS.filter(k => !d.areas[k]);
+  const pct = Math.round(done.length / SETUP_AREAS.length * 100);
+  const chips = el('div', { class: 'setup-chips' }, todo.map(k => {
+    const b = el('button', { class: 'setup-chip', type: 'button' }, [el('span', { text: ADMIN_PAGES[k].title }), dIcon('right')]);
+    b.addEventListener('click', () => main.go(k));
+    return b;
+  }));
+  main.appendChild(el('section', { class: 'dash-panel setup-card' }, [
+    ringMeter(pct),
+    el('div', { class: 'setup-text' }, [
+      el('h3', { text: done.length + ' of ' + SETUP_AREAS.length + ' areas set up' }),
+      el('p', { class: 'hint', text: todo.length ? 'Still to set up' : 'Everything is set up. Nice work.' }),
+      todo.length ? chips : el('span')
+    ])
+  ]));
+
+  const c = d.counts;
+  const extra = {
+    moderation: plural(c.cases, 'case') + ' on record',
+    tickets: c.ticket_categories ? plural(c.tickets_open, 'open ticket') : null,
+    giveaways: c.giveaways_active ? c.giveaways_active + ' active' : null,
+    polls: c.polls_active ? c.polls_active + ' running' : null,
+    logging: c.log_channels ? plural(c.log_channels, 'log type') + ' on' : null
+  };
+  const grid = el('div', { class: 'feat-grid' });
+  Object.keys(ADMIN_PAGES).filter(k => k !== 'overview').forEach((k, i) => {
+    const p = ADMIN_PAGES[k];
+    const area = SETUP_AREAS.indexOf(k) >= 0;
+    const top = [dIcon(p.icon, 'feat-ico'), el('b', { text: p.title })];
+    if (area) top.push(el('span', { class: 'gtag ' + (d.areas[k] ? 'ok' : 'off'), text: d.areas[k] ? 'On' : 'Not set up' }));
+    const kids = [el('span', { class: 'feat-top' }, top), el('span', { class: 'feat-desc', text: p.lead || '' })];
+    if (extra[k]) kids.push(el('span', { class: 'feat-extra', text: extra[k] }));
+    const card = el('button', { class: 'feat-card tint-' + (PAGE_TINTS[k] || 'grey'), type: 'button', style: '--i:' + i }, kids);
+    card.addEventListener('click', () => main.go(k));
+    grid.appendChild(card);
+  });
+  main.appendChild(grid);
+
+  const s = d.server;
+  main.appendChild(el('h2', { class: 'list-head ov-head', text: 'Your server' }));
+  main.appendChild(el('div', { class: 'ov-tiles six' }, [
+    ovTile('Members', s.members, '#8fd3ea'), ovTile('Channels', s.channels, '#8fe0aa'), ovTile('Roles', s.roles, '#c9a7f5'),
+    ovTile('Emojis', s.emojis, '#f5c76a'), ovTile('Boosts', s.boosts, '#f0a8e0'), ovTile('Boost level', s.boost_level, '#f3a3a4')
+  ]));
+  main.appendChild(el('p', { class: 'hint small ov-sub', text: [plural(s.text_channels, 'text channel'), plural(s.voice_channels, 'voice channel'), plural(s.categories, 'category', 'categories'), 'created ' + fmtDay(s.created)].join(' · ') }));
+
+  const a = d.activity;
+  const vs = (now, before) => { const t = deltaTag(now, before); return t ? [t, el('span', { text: 'vs the week before' })] : null; };
+  main.appendChild(el('h2', { class: 'list-head ov-head', text: 'Last 7 days' }));
+  main.appendChild(el('div', { class: 'ov-tiles four' }, [
+    ovTile('Messages', a.messages_7d, '#b8bdf8', vs(a.messages_7d, a.messages_before)),
+    ovTile('Voice time', fmtMinutes(a.voice_minutes_7d), '#8fd3ea', vs(a.voice_minutes_7d, a.voice_minutes_before)),
+    ovTile('Members who chatted', a.active_members, '#8fe0aa'),
+    ovTile('Active channels', a.active_channels, '#c9a7f5')
+  ]));
+  main.appendChild(el('p', { class: 'hint small ov-sub', text: 'Nexus counts messages and voice time, never what people say. Activity older than 90 days is deleted automatically.' }));
+}
+
+function emojiBit(text, emojis) {
+  if (!text) return null;
+  const custom = /^<a?:(\w+):(\d+)>$/.exec(text);
+  const named = /^:(\w+):$/.exec(text);
+  if (custom || named) {
+    const found = (emojis || []).find(e => (custom ? e.text === text : e.name === named[1]));
+    const url = found ? safeIcon(found.url) : null;
+    const name = ':' + (custom ? custom[1] : named[1]) + ':';
+    return url ? el('img', { class: 'emo', src: url, alt: name, title: name }) : el('span', { text: name });
+  }
+  return el('span', { text: text });
+}
+
+function optionNodes(o, i, emojis) {
+  const bit = emojiBit((o.emoji || '').trim(), emojis);
+  const label = (o.text || '').trim() || 'Option ' + (i + 1);
+  return bit ? [bit, ' ' + label] : [label];
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname; } catch (e) { return 'a link'; }
+}
+
+function pollOptionsEditor(L, initial, onChange) {
+  const rows = (initial || []).map(o => ({ id: o.id || null, text: o.text || '', emoji: o.emoji || '' }));
+  while (rows.length < L.min_options) rows.push({ id: null, text: '', emoji: '' });
+  const list = el('div', { class: 'poll-opts' });
+  const add = smallBtn('+ Add option');
+  function draw(focusLast) {
+    list.replaceChildren();
+    let last = null;
+    rows.forEach((r, i) => {
+      const emoji = textInput(r.emoji, { class: 'search poll-emoji', maxlength: '64', placeholder: '🙂', list: 'poll-emoji-list', 'aria-label': 'Emoji for option ' + (i + 1) });
+      const text = textInput(r.text, { maxlength: String(L.max_option), placeholder: 'Option ' + (i + 1), 'aria-label': 'Option ' + (i + 1) });
+      emoji.addEventListener('input', () => { r.emoji = emoji.value; onChange(); });
+      text.addEventListener('input', () => { r.text = text.value; onChange(); });
+      text.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && i === rows.length - 1 && rows.length < L.max_options && text.value.trim()) { e.preventDefault(); add.click(); }
+      });
+      const del = el('button', { class: 'poll-x', type: 'button', 'aria-label': 'Remove option ' + (i + 1), title: 'Remove', text: '×' });
+      del.disabled = rows.length <= L.min_options;
+      del.addEventListener('click', () => { rows.splice(i, 1); draw(); onChange(); });
+      list.appendChild(el('div', { class: 'poll-opt' + (focusLast && i === rows.length - 1 ? ' fresh' : '') }, [el('span', { class: 'poll-opt-num', text: String(i + 1) }), emoji, text, del]));
+      last = text;
+    });
+    if (focusLast && last) last.focus();
+    add.disabled = rows.length >= L.max_options;
+    add.textContent = rows.length >= L.max_options ? 'Up to ' + L.max_options + ' options' : '+ Add option';
+  }
+  add.addEventListener('click', () => {
+    if (rows.length >= L.max_options) return;
+    rows.push({ id: null, text: '', emoji: '' });
+    draw(true);
+    onChange();
+  });
+  draw();
+  const box = el('div', { class: 'poll-opts-box' }, [list, add]);
+  box.get = () => rows.map(r => {
+    const o = { text: r.text.trim(), emoji: r.emoji.trim() };
+    if (r.id) o.id = r.id;
+    return o;
+  });
+  return box;
+}
+
+function weightEditor(roles, L, onChange) {
+  const rows = [];
+  const list = el('div', { class: 'poll-weights' });
+  const add = smallBtn('+ Add a role');
+  function draw() {
+    list.replaceChildren();
+    if (!rows.length) list.appendChild(el('span', { class: 'chip-none', text: 'Everyone counts as 1 vote.' }));
+    rows.forEach((r, i) => {
+      const sel = select(roles, 'Pick a role...');
+      sel.value = r.role || '';
+      sel.addEventListener('change', () => { r.role = sel.value; onChange(); });
+      const num = numInput(r.weight, L.min_weight, L.max_weight, 'Votes this role counts as');
+      num.addEventListener('input', () => { r.weight = wholeOf(num, L.min_weight); onChange(); });
+      const del = el('button', { class: 'poll-x', type: 'button', 'aria-label': 'Remove this role', title: 'Remove', text: '×' });
+      del.addEventListener('click', () => { rows.splice(i, 1); draw(); onChange(); });
+      list.appendChild(el('div', { class: 'poll-weight' }, [sel, el('span', { class: 'poll-weight-word', text: 'counts as' }), num, el('span', { class: 'poll-weight-word', text: 'votes' }), del]));
+    });
+    add.disabled = rows.length >= L.max_weights;
+  }
+  add.addEventListener('click', () => { if (rows.length < L.max_weights) { rows.push({ role: '', weight: L.min_weight }); draw(); onChange(); } });
+  draw();
+  const box = el('div', { class: 'poll-weights-box' }, [list, add]);
+  box.get = () => rows.filter(r => r.role).map(r => ({ role: r.role, weight: r.weight }));
+  box.names = () => rows.filter(r => r.role).map(r => {
+    const role = roles.find(x => x.id === r.role);
+    return { name: role ? role.name : 'a role', weight: r.weight };
+  });
+  return box;
+}
+
+function flagRow(t, text) {
+  return el('div', { class: 'poll-flag' }, [t, el('small', { text: text })]);
+}
+
+function endPicker(L, start) {
+  const mode = segmented(start ? [['keep', 'Keep it'], ['length', 'New length'], ['at', 'New end time']] : [['length', 'After a length'], ['at', 'At a set time']], start ? 'keep' : 'length', 'When it ends');
+  const dur = textInput('1d', { maxlength: '30', placeholder: '30m, 2h, 3d, 2w', 'aria-label': 'Length' });
+  const at = el('input', { class: 'search', type: 'datetime-local', 'aria-label': 'End time' });
+  at.min = localInput(new Date(Date.now() + 2 * 60000));
+  at.max = localInput(new Date(Date.now() + L.max_days * 86400000));
+  at.value = localInput(new Date(start ? start * 1000 : Date.now() + 86400000));
+  const durField = field(start ? 'New length, counted from now' : 'Length (up to ' + L.max_days + ' days)', dur);
+  const atField = field('Ends at (your time zone)', at);
+  function sync() { durField.hidden = mode.value !== 'length'; atField.hidden = mode.value !== 'at'; }
+  sync();
+  const box = el('div', { class: 'dash-grid' }, [el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: start ? 'End time' : 'When it ends' }), mode]), durField, atField]);
+  box.onedit = null;
+  mode.onpick = () => { sync(); if (box.onedit) box.onedit(); };
+  [dur, at].forEach(i => i.addEventListener('input', () => { if (box.onedit) box.onedit(); }));
+  box.text = () => {
+    if (mode.value === 'keep') return fmtWhen(start);
+    if (mode.value === 'at') { const t = new Date(at.value); return isNaN(t) ? 'Pick a time' : t.toLocaleString(); }
+    return 'in ' + (dur.value.trim() || '?');
+  };
+  box.apply = body => {
+    if (mode.value === 'length') { body.duration = dur.value; return null; }
+    if (mode.value === 'at') {
+      const t = Math.floor(new Date(at.value).getTime() / 1000);
+      if (!isFinite(t)) return 'Pick an end time.';
+      body.end_at = t;
+    }
+    return null;
+  };
+  return box;
+}
+
+function pollBars(p, emojis) {
+  const wrap = el('div', { class: 'poll-results' });
+  p.options.forEach((o, i) => {
+    const win = p.winners.indexOf(o.id) >= 0;
+    const share = Math.max(0, Math.min(100, Number(o.share) || 0));
+    const num = share + '% · ' + plural(o.votes, 'vote') + (o.people !== o.votes ? ' from ' + plural(o.people, 'person', 'people') : '');
+    wrap.appendChild(el('div', { class: 'poll-row' + (win ? ' win' : '') }, [
+      el('div', { class: 'poll-row-top' }, [
+        el('span', { class: 'poll-row-name' }, (win ? ['🏆 '] : []).concat(optionNodes(o, i, emojis))),
+        el('span', { class: 'poll-row-num', text: num })
+      ]),
+      el('div', { class: 'poll-track' }, [el('i', { style: 'width:' + share + '%;background:' + POLL_COLORS[i % POLL_COLORS.length] })])
+    ]));
+  });
+  return wrap;
+}
+
+function voterList(v, emojis) {
+  const box = el('div', { class: 'poll-voters' });
+  v.options.forEach((o, i) => {
+    const kids = [el('b', {}, optionNodes(o, i, emojis).concat([' (' + o.count + ')']))];
+    if (o.names.length) kids.push(el('div', { class: 'chips' }, o.names.map(n => el('span', { class: 'gtag', text: n }))));
+    else kids.push(el('p', { class: 'hint small', text: 'Nobody picked this.' }));
+    if (o.count > o.names.length) kids.push(el('p', { class: 'hint small', text: 'And ' + (o.count - o.names.length) + ' more.' }));
+    box.appendChild(el('div', { class: 'poll-voter-group' }, kids));
+  });
+  return box;
+}
+
+function pollEmbedPreview(c, emojis) {
+  const lines = [el('b', { text: c.question || 'Your question' })];
+  if (c.description) lines.push(el('p', { class: 'tk-pre', text: c.description }));
+  lines.push(el('p', { class: 'pv-meta' }, [el('strong', { text: 'Ends ' }), c.ends]));
+  lines.push(el('p', { class: 'pv-meta', text: 'Nobody has voted yet.' + (c.hidden ? ' Results show when the poll ends.' : '') }));
+  c.options.forEach((o, i) => {
+    const kids = [el('strong', {}, optionNodes(o, i, emojis))];
+    if (!c.hidden) kids.push(el('span', { class: 'pv-bar', text: '░░░░░░░░░░░░ 0% · 0 votes' }));
+    lines.push(el('div', { class: 'pv-field' }, kids));
+  });
+  if (c.reqs.length) { lines.push(el('p', { class: 'pv-sub', text: 'Who can vote' })); lines.push(el('ul', {}, c.reqs.map(r => el('li', { text: r })))); }
+  if (c.weights.length) { lines.push(el('p', { class: 'pv-sub', text: 'Vote weight' })); lines.push(el('ul', {}, c.weights.map(w => el('li', { text: '@' + w.name + ' counts as ' + plural(w.weight, 'vote') })))); }
+  if (safeLink(c.image)) lines.push(el('div', { class: 'pv-imgph', text: 'Image from ' + hostOf(c.image) }));
+  const foot = ['Poll by you'];
+  if (c.anonymous) foot.push('Anonymous');
+  foot.push(c.locked ? 'Votes are final' : 'You can change your vote');
+  lines.push(el('p', { class: 'pv-foot', text: foot.join(' · ') }));
+  const btns = c.options.map((o, i) => el('span', { class: 'pv-btn grey' }, optionNodes(o, i, emojis)));
+  btns.push(el('span', { class: 'pv-btn', text: '🗳️ My vote' }));
+  if (!c.anonymous) btns.push(el('span', { class: 'pv-btn grey', text: '👥 Voters' }));
+  return [el('div', { class: 'pv-embed', style: 'border-left-color:' + safeColor(c.color) }, lines), el('div', { class: 'pv-btns' }, btns)];
+}
+
+function buildPolls(main, guild, data) {
+  const L = data.limits;
+  const full = data.active >= L.max_active;
+  const pingRoles = data.roles.filter(r => !r.managed);
+  const roles = data.roles;
+  main.appendChild(el('datalist', { id: 'poll-emoji-list' }, data.emojis.map(e => el('option', { value: ':' + e.name + ':' }))));
+
+  main.appendChild(el('div', { class: 'meter-card' }, [
+    el('div', { class: 'meter-top' }, [
+      el('span', {}, [el('b', { text: String(data.active) }), ' of ' + L.max_active + ' running']),
+      el('span', { class: 'hint', text: 'Ended polls do not count. They are kept for ' + L.keep_days + ' days.' })
+    ]),
+    el('div', { class: 'meter' }, [el('i', { style: 'width:' + Math.min(100, Math.round(data.active / L.max_active * 100)) + '%' })])
+  ]));
+
+  const question = textInput('', { maxlength: String(L.max_question), placeholder: 'For example: What should we play on game night?', 'aria-label': 'Question' });
+  const desc = el('textarea', { class: 'search', rows: '3', maxlength: String(L.max_description), placeholder: 'Optional. Add details, rules or links.', 'aria-label': 'Description' });
+  const descCount = el('span', { class: 'count-hint', text: '0 / ' + L.max_description });
+  const options = pollOptionsEditor(L, [], refresh);
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  const ping = select(pingRoles, 'Do not ping anyone');
+  const color = el('input', { class: 'tk-color', type: 'color', 'aria-label': 'Embed color' });
+  color.value = '#5865f2';
+  const image = textInput('', { maxlength: String(L.max_image), placeholder: 'https://...', inputmode: 'url', 'aria-label': 'Image link' });
+  const ends = endPicker(L, null);
+  const chart = segmented([['bar', 'Bar chart'], ['pie', 'Pie chart'], ['none', 'No chart']], 'bar', 'Chart when it ends');
+  const anon = toggle('Anonymous voting', false);
+  const hidden = toggle('Hide results until it ends', false);
+  const locked = toggle('Votes are final', false);
+  const req = rolePicker(roles, L.max_roles, 'Add a required role...', refresh);
+  const block = rolePicker(roles, L.max_roles, 'Add a blocked role...', refresh);
+  const acc = numInput(0, 0, L.max_account_days, 'Minimum account age in days');
+  const srv = numInput(0, 0, L.max_server_days, 'Minimum days in the server');
+  const weights = weightEditor(roles, L, refresh);
+  const go = el('button', { class: 'btn btn-primary', type: 'button', text: '📊 Post poll' });
+  const msg = status();
+  if (full) { go.disabled = true; msg.set('This server already has ' + L.max_active + ' polls running. End one to post another.', 'bad'); }
+
+  const preview = el('div', { class: 'preview-box', 'aria-live': 'polite' });
+  function refresh() {
+    descCount.textContent = desc.value.length + ' / ' + L.max_description;
+    const pingRole = pingRoles.find(r => r.id === ping.value);
+    const c = {
+      question: question.value.trim(), description: desc.value.trim(), options: options.get(), ends: ends.text(),
+      hidden: hidden.input.checked, anonymous: anon.input.checked, locked: locked.input.checked, color: color.value, image: image.value.trim(),
+      reqs: requirementText({ req_roles: req.names(), block_roles: block.names(), min_account_days: wholeOf(acc, 0), min_server_days: wholeOf(srv, 0) }),
+      weights: weights.names()
+    };
+    preview.replaceChildren.apply(preview, [el('p', { class: 'preview-label', text: 'Preview' }), pingRole ? el('p', { class: 'pv-ping', text: '@' + pingRole.name }) : el('span')].concat(pollEmbedPreview(c, data.emojis)));
+  }
+  [question, desc, image, acc, srv, color].forEach(i => i.addEventListener('input', refresh));
+  [ping].forEach(i => i.addEventListener('change', refresh));
+  [anon, hidden, locked].forEach(t => t.input.addEventListener('change', refresh));
+  ends.onedit = refresh;
+  refresh();
+
+  go.addEventListener('click', async () => {
+    const opts = options.get();
+    if (!question.value.trim()) return msg.set('Write a question first.', 'bad');
+    if (opts.some(o => !o.text)) return msg.set('Fill in every option, or remove the empty ones.', 'bad');
+    if (!chan.value) return msg.set('Pick a channel first.', 'bad');
+    if (req.get().some(id => block.get().indexOf(id) >= 0)) return msg.set('A role can not be both required and blocked.', 'bad');
+    const w = weights.get();
+    if (new Set(w.map(x => x.role)).size !== w.length) return msg.set('A role is in the weighted list twice.', 'bad');
+    const body = {
+      question: question.value, description: desc.value, options: opts, channel: chan.value, ping_role: ping.value || null,
+      color: color.value, image: image.value, chart: chart.value, anonymous: anon.input.checked, hidden: hidden.input.checked,
+      locked: locked.input.checked, req_roles: req.get(), block_roles: block.get(),
+      min_account_days: wholeOf(acc, 0), min_server_days: wholeOf(srv, 0), weights: w
+    };
+    const bad = ends.apply(body);
+    if (bad) return msg.set(bad, 'bad');
+    const out = await run(go, msg, () => send('POST', guildPath(guild.id, '/polls'), body), 'Poll posted.');
+    if (out) setTimeout(() => main.go('polls', 'a-poll-list'), 900);
+  });
+
+  const who = el('details', { class: 'fold' }, [
+    el('summary', {}, [el('span', { text: 'Who can vote' }), el('small', { text: 'Optional. Members who do not qualify get a short private note telling them why.' })]),
+    el('div', { class: 'fold-body' }, [
+      el('div', { class: 'dash-grid' }, [field('Required roles (they need all of them)', req), field('Blocked roles (any of them stops voting)', block)]),
+      el('div', { class: 'dash-grid' }, [field('Account age, at least (days)', acc), field('Time in this server, at least (days)', srv)]),
+      el('p', { class: 'hint small', text: '0 means no limit. These are checked every time someone votes.' })
+    ])
+  ]);
+  const weigh = el('details', { class: 'fold' }, [
+    el('summary', {}, [el('span', { text: 'Weighted votes' }), el('small', { text: 'Optional. Let some roles count as more than one vote, like boosters or staff.' })]),
+    el('div', { class: 'fold-body' }, [
+      weights,
+      el('p', { class: 'hint small', text: 'If someone has more than one of these roles, the biggest number counts. Charts and percentages use the weighted totals.' })
+    ])
+  ]);
+
+  main.appendChild(section('a-poll-new', 'New poll', 'Polls are made here, then Nexus posts them. Members vote with the buttons under the poll, and can check or take back their vote with My vote.', [
+    el('div', { class: 'split poll-split' }, [
+      el('div', { class: 'form-col' }, [
+        field('Question', question),
+        el('div', { class: 'dash-field' }, [el('label', { class: 'field-label', text: 'Description' }), desc, descCount]),
+        el('div', { class: 'dash-field' }, [
+          el('span', { class: 'field-label', text: 'Options (' + L.min_options + ' to ' + L.max_options + ')' }), options,
+          el('p', { class: 'hint small', text: 'Emojis are optional. Use a normal emoji, or one of this server\'s emojis like :name:.' })
+        ]),
+        el('div', { class: 'dash-grid' }, [field('Channel', chan), field('Ping a role when it posts', ping)]),
+        ends,
+        el('div', { class: 'dash-grid' }, [
+          el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Chart when it ends' }), chart]),
+          field('Color', color), field('Image link (optional)', image)
+        ]),
+        el('div', { class: 'poll-flags' }, [
+          flagRow(anon, 'Nobody can see who voted for what, not even admins.'),
+          flagRow(hidden, 'Hides the numbers until the end, so people do not just pick whatever is winning.'),
+          flagRow(locked, 'Once someone votes, they can not change or take back their vote.')
+        ]),
+        who, weigh,
+        el('div', { class: 'form-actions' }, [go]), msg
+      ]),
+      preview
+    ])
+  ]));
+
+  const listPanel = section('a-poll-list', 'All polls', 'Running polls update as people vote. Results stay hidden here too when a poll hides them until the end.');
+  const counts = { running: data.polls.filter(p => p.status === 'running').length };
+  counts.ended = data.polls.length - counts.running;
+  const filter = segmented([['running', 'Running (' + counts.running + ')'], ['ended', 'Ended (' + counts.ended + ')'], ['all', 'All']], counts.running ? 'running' : 'all', 'Filter polls');
+  const reload = smallBtn('↻ Refresh');
+  reload.addEventListener('click', () => main.go('polls', 'a-poll-list'));
+  const list = el('div', { class: 'gw-list poll-list' });
+  function drawList() {
+    list.replaceChildren();
+    const f = filter.value;
+    const shown = data.polls.filter(p => f === 'all' || p.status === f);
+    if (!shown.length) list.appendChild(el('div', { class: 'empty-card', text: f === 'all' ? 'No polls yet. Make one above.' : 'Nothing here.' }));
+    shown.forEach((p, i) => list.appendChild(pollCard(main, guild, data, p, i)));
+  }
+  filter.onpick = drawList;
+  drawList();
+  listPanel.append(el('div', { class: 'poll-list-bar' }, [filter, reload]), list);
+  main.appendChild(listPanel);
+}
+
+function pollCard(main, guild, data, p, i) {
+  const running = p.status === 'running';
+  const when = running ? 'Ends ' + fmtIn(p.ends) + ' · ' + fmtWhen(p.ends) : 'Ended ' + fmtWhen(p.ended || p.ends);
+  const msg = status();
+  const actions = el('div', { class: 'gw-actions' });
+  const extra = el('div', { class: 'poll-extra' });
+  let open = '';
+  function show(kind, node) {
+    if (open === kind) { extra.replaceChildren(); open = ''; return false; }
+    open = kind;
+    extra.replaceChildren(node);
+    return true;
+  }
+  if (p.link) actions.appendChild(discordLink(p.link));
+  if (running) {
+    const edit = smallBtn('Edit');
+    edit.addEventListener('click', () => show('edit', pollEditor(main, guild, data, p, () => { extra.replaceChildren(); open = ''; })));
+    actions.appendChild(edit);
+    const end = smallBtn('End now', 'danger');
+    end.addEventListener('click', async () => {
+      if (!confirm('End "' + p.question + '" now and post the results?')) return;
+      const out = await run(end, msg, () => send('POST', guildPath(guild.id, '/polls/' + p.id + '/end')), 'Ended. The results were posted in Discord.');
+      if (out) setTimeout(() => main.go('polls', 'a-poll-list'), 800);
+    });
+    actions.appendChild(end);
+  }
+  if (!p.anonymous && p.show_results && p.people) {
+    const who = smallBtn('Voters');
+    who.addEventListener('click', async () => {
+      if (!show('who', el('p', { class: 'hint', text: 'Loading voters...' }))) return;
+      try {
+        const v = await dashFetch(guildPath(guild.id, '/polls/' + p.id + '/voters'));
+        if (open === 'who') extra.replaceChildren(voterList(v, data.emojis));
+      } catch (e) {
+        if (e.loggedOut) return showLogin(e.message, true);
+        extra.replaceChildren(el('div', { class: 'callout warn', text: e.message }));
+      }
+    });
+    actions.appendChild(who);
+  }
+  const del = smallBtn('Delete', 'danger');
+  actions.appendChild(del);
+
+  const flags = [];
+  if (p.anonymous) flags.push('Anonymous');
+  if (p.hidden) flags.push('Results hidden until the end');
+  if (p.locked) flags.push('Votes are final');
+  if (p.chart !== 'none') flags.push(p.chart === 'pie' ? 'Pie chart' : 'Bar chart');
+  const facts = ['#' + p.channel, 'By ' + p.host, plural(p.people, 'voter')];
+  if (p.ping_role) facts.push('Pinged @' + p.ping_role.name);
+  const rules = requirementText(p).concat(p.weights.map(w => '@' + w.name + ' counts as ' + plural(w.weight, 'vote')));
+  const kids = [
+    el('div', { class: 'gw-head' }, [
+      el('span', { class: 'gw-ico', 'aria-hidden': 'true', text: '📊' }),
+      el('div', { class: 'gw-title' }, [el('b', { text: p.question }), el('small', { text: when })]),
+      el('span', { class: 'pill ' + (running ? 'run' : 'end'), text: running ? 'Running' : 'Ended' })
+    ]),
+    el('p', { class: 'gw-facts', text: facts.join(' · ') })
+  ];
+  if (flags.length || rules.length) kids.push(el('div', { class: 'chips' }, flags.map(f => el('span', { class: 'gtag', text: f })).concat(rules.map(r => el('span', { class: 'gtag ok', text: r })))));
+  if (p.show_results) kids.push(pollBars(p, data.emojis));
+  else kids.push(el('div', { class: 'poll-hidden', text: 'Results are hidden until the poll ends. ' + (p.people ? plural(p.people, 'person has', 'people have') + ' voted so far.' : 'Nobody has voted yet.') }));
+  kids.push(actions, msg, extra);
+  const card = el('div', { class: 'gw-card poll-card', style: '--i:' + i }, kids);
+  del.addEventListener('click', async () => {
+    if (!confirm('Delete "' + p.question + '"? This removes the poll from Discord along with all of its votes. It can not be undone.')) return;
+    const out = await run(del, msg, () => send('DELETE', guildPath(guild.id, '/polls/' + p.id)), 'Deleted.');
+    if (out) { card.classList.add('row-out'); setTimeout(() => card.remove(), 350); }
+  });
+  return card;
+}
+
+function pollEditor(main, guild, data, p, onClose) {
+  const L = data.limits;
+  const question = textInput(p.question, { maxlength: String(L.max_question), 'aria-label': 'Question' });
+  const desc = el('textarea', { class: 'search', rows: '3', maxlength: String(L.max_description), 'aria-label': 'Description' });
+  desc.value = p.description || '';
+  const image = textInput(p.image || '', { maxlength: String(L.max_image), placeholder: 'https://...', inputmode: 'url', 'aria-label': 'Image link' });
+  const color = el('input', { class: 'tk-color', type: 'color', 'aria-label': 'Embed color' });
+  color.value = safeColor(p.color);
+  const options = pollOptionsEditor(L, p.options, () => {});
+  const chart = segmented([['bar', 'Bar chart'], ['pie', 'Pie chart'], ['none', 'No chart']], p.chart, 'Chart when it ends');
+  const ends = endPicker(L, p.ends);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save changes' });
+  const cancel = smallBtn('Cancel');
+  const msg = status();
+  cancel.addEventListener('click', onClose);
+  save.addEventListener('click', async () => {
+    const opts = options.get();
+    if (!question.value.trim()) return msg.set('The question can not be empty.', 'bad');
+    if (opts.some(o => !o.text)) return msg.set('Fill in every option, or remove the empty ones.', 'bad');
+    const body = { question: question.value, description: desc.value, image: image.value, color: color.value, chart: chart.value, options: opts };
+    const bad = ends.apply(body);
+    if (bad) return msg.set(bad, 'bad');
+    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/polls/' + p.id), body), 'Saved. The poll in Discord was updated.');
+    if (out) setTimeout(() => main.go('polls', 'a-poll-list'), 800);
+  });
+  return el('div', { class: 'poll-edit' }, [
+    el('h4', { class: 'sub-head', text: 'Edit this poll' }),
+    el('p', { class: 'hint small', text: 'Anonymous voting, hidden results, final votes, who can vote and vote weights stay as they were posted. Options that already have votes can be renamed but not removed.' }),
+    field('Question', question),
+    field('Description', desc),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Options' }), options]),
+    ends,
+    el('div', { class: 'dash-grid' }, [
+      el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Chart when it ends' }), chart]),
+      field('Color', color), field('Image link (optional)', image)
+    ]),
+    el('div', { class: 'form-actions' }, [save, cancel]), msg
+  ]);
+}
+
 function buildSubscriptions(main, guild) {
   main.appendChild(el('section', { class: 'dash-panel soon-card' }, [
     el('span', { class: 'soon-badge', text: 'Coming soon' }),
@@ -2471,7 +3114,7 @@ function buildPrivacy(main, guild, data) {
   } else if (data.requests.length) {
     panel.appendChild(el('div', { class: 'callout' }, ['This server already has a request, and only one is allowed. If you need help with it, ask in the ', discordLink(data.support, 'support server'), '.']));
   } else {
-    const lose = el('ul', { class: 'danger-list' }, ['Moderation cases and member history', 'Staff notes', 'Message, voice, join and leave stats', 'AutoMod, logging, ticket and autorole settings', 'Command permission changes', 'Giveaways, reminders, starboard and your custom prefix'].map(t => el('li', { text: t })));
+    const lose = el('ul', { class: 'danger-list' }, ['Moderation cases and member history', 'Staff notes', 'Message, voice, join and leave stats', 'AutoMod, logging, ticket and autorole settings', 'Command permission changes', 'Giveaways, polls, reminders, starboard and your custom prefix'].map(t => el('li', { text: t })));
     const confirmBox = textInput('', { placeholder: guild.name, 'aria-label': 'Type the server name to confirm', spellcheck: 'false' });
     const go = el('button', { class: 'btn btn-danger', type: 'button', text: 'Request a data wipe' });
     go.disabled = true;
