@@ -76,5 +76,11 @@
     "type": "new",
     "date": "2026-11-29",
     "text": "This update is a **complete rebuild of the ticket system**, now set up entirely on the dashboard.\n- The \"ticket setup\" and \"ticket panel\" commands are removed. Existing tickets and panels carry over automatically.\n- Ticket categories, each with its own support roles, pings, up to 5 questions and a custom welcome message.\n- Tickets can now be private threads instead of channels.\n- Panels can use buttons or a dropdown menu, with custom embed styling and a live preview.\n- Claim, transfer and assign tickets, with Low, Normal, High and Urgent priority levels.\n- Closed tickets can be kept with Reopen and Delete buttons, or deleted straight away.\n- **Encrypted transcripts**, only readable with the link. Sent to your log channel and the ticket opener, deleted after 90 days.\n- Ticket limits, cooldowns, auto-close with a warning, and a ticket blacklist.\n- Permission manager to choose exactly what openers, added members and staff can do.\n- Staff stats: tickets claimed and closed, messages and average reply time.\n- New commands: claim, unclaim, transfer, priority, rename, reopen, delete, blacklist and stats.\n- Bug fixes: tickets no longer break when a channel fails to delete, and hand-deleted tickets no longer block new ones."
+  },
+  {
+    "title": "Version 1.7.1",
+    "type": "new",
+    "date": "2026-12-01",
+    "text": "- Improved security measures involving the database; database should not longer lock under extremely light pressure."
   }
 ]
