@@ -150,7 +150,7 @@
     {
       "name": "Polls",
       "description": "Anonymous votes, changed time limits. poll logs, voting rules, polls triggering actions. An expanded version on the in-built Discord polls feature.",
-      "status": "consideration",
+      "status": "development",
       "tags": [
         "Misc"
       ]
