@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "slug": "introducing-version-1-8-the-polls-update",
+      "title": "Introducing Version 1.8: The Polls Update",
+      "excerpt": "Have you ever wanted to get feedback: That is where the rework of the Poll System comes in play.",
+      "category": "Updates",
+      "date": "2026-12-03",
+      "banner": "Blog/blog_banner_5.png",
+      "authors": [
+        {
+          "name": "Red_OP",
+          "avatar": "Avatars/red.op.avatar.webp"
+        }
+      ]
+    },
+    {
       "slug": "what-happened-during-the-november-28th-outage",
       "title": "What happened during the November 28th outage?",
       "excerpt": "The Nexus internet outage and what happened?",
