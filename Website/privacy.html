@@ -5,227 +5,174 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://nexus-bot.wispbyte.org; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privacy Policy - Nexus</title>
-<meta name="description" content="The Nexus Privacy Policy: what information Nexus collects, how it is used and shared, how long it is kept, and your rights.">
+<title>Premium Plans - Nexus</title>
+<meta name="description" content="Nexus is free for everything it does today. Plus and Pro plans, billed per server, are coming soon.">
+<meta property="og:title" content="Nexus Premium Plans">
+<meta property="og:description" content="Plans for every server. Premium is coming soon.">
 <link rel="icon" type="image/png" href="../Assets/Logo/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="privacy">
+<body data-page="premium">
 
 <div id="site-nav"></div>
 
-<main class="wrap narrow legal">
-  <header class="legal-head">
-    <p class="eyebrow">Policies</p>
-    <h1>Privacy Policy</h1>
-    <div class="legal-meta">
-      <span><b>Effective:</b> November 28, 2026.</span>
-      <span><b>Last updated:</b> November 30, 2026.</span>
+<header class="page-hero center">
+  <div class="wrap">
+    <p class="eyebrow">Premium · Plans</p>
+    <h1 class="plan-title">Plans for <span class="gradient-text">every server</span>.</h1>
+    <p>Nexus is free for everything it does today. Premium is on its way, and it's billed per server.</p>
+    <div class="period-row">
+      <div class="period" role="group" aria-label="Billing period">
+        <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" data-period="yearly" aria-pressed="true" class="on">Yearly</button>
+      </div>
+      <span class="period-save">Save 20%</span>
     </div>
-    <div class="legal-rel">
-      <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/terms.html</a></span>
-      <span><b>Refund Policy:</b> <a href="refunds.html">nexusbothq.com/Website/refunds.html</a></span>
-      <span><b>Acceptable Use Policy:</b> <a href="acceptable-use.html">nexusbothq.com/Website/acceptable-use.html</a></span>
-    </div>
-  </header>
-
-  <nav class="legal-toc" aria-label="Contents">
-    <h6>Contents</h6>
-    <ol>
-      <li><a href="#introduction">Introduction</a></li>
-      <li><a href="#summary">Summary</a></li>
-      <li><a href="#collect">Information we collect</a></li>
-      <li><a href="#not-collect">Information we do not collect</a></li>
-      <li><a href="#use">How we use information</a></li>
-      <li><a href="#share">How information is shared</a></li>
-      <li><a href="#access">Who can access information</a></li>
-      <li><a href="#retention">Retention and deletion</a></li>
-      <li><a href="#security">Security</a></li>
-      <li><a href="#rights">Your rights and choices</a></li>
-      <li><a href="#transfers">International transfers</a></li>
-      <li><a href="#children">Children</a></li>
-      <li><a href="#changes">Changes to this policy</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ol>
-  </nav>
-
-  <div class="legal-body">
-
-    <h2 id="introduction">1. Introduction</h2>
-    <p>This Privacy Policy explains how Nexus ("Nexus", "we", "us" or "our") collects, uses, shares and protects information when you use the Nexus Discord bot (the "Bot"), the website at nexusbothq.com including the dashboard (the "Website"), and Nexus Premium (together, the "Service").</p>
-    <p>By adding the Bot to a server, using its commands, or using the Website, you acknowledge that you have read this Privacy Policy. If you do not agree with it, please do not use the Service. This policy should be read together with our <a href="terms.html">Terms of Service</a>.</p>
-    <p>In this policy, "server administrators" means the owner of a Discord server and any member with the Administrator permission in that server, or other permissions that let them configure Nexus.</p>
-
-    <h2 id="summary">2. Summary</h2>
-    <ul>
-      <li>Nexus works with Discord IDs. It stores server settings, moderation records and the data needed for the features a server uses.</li>
-      <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts, which are encrypted and deleted after 90 days.</li>
-      <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
-      <li>We do not sell personal information, and we do not use it for advertising.</li>
-      <li>Payments for paid plans are processed by <strong>Stripe</strong>. We never see or store your full card details.</li>
-      <li>Server owners can request a full wipe of their server's data, and anyone can ask what we hold about them.</li>
-    </ul>
-
-    <h2 id="collect">3. Information we collect</h2>
-
-    <h3 id="collect-bot">3.1. Information collected through the Bot</h3>
-    <p>When the Bot is in a Discord server, it receives information from Discord as described in Discord's own policies. Of that information, Nexus stores only the following, and only when the related feature is used in that server.</p>
-    <div class="table-wrap">
-    <table class="ref">
-      <thead><tr><th>Category</th><th>Information stored</th><th>Retention</th></tr></thead>
-      <tbody>
-        <tr><td>Server settings</td><td>Prefix, join roles, ticket settings, categories, panels and permissions, logging channels and ignore list, AutoMod settings, whitelist and blocked links, honeypot settings, starboard settings, command access rules and moderation settings.</td><td>Until a server wipe</td></tr>
-        <tr><td>Moderation cases</td><td>Case number, moderator and member (ID and name at the time), action, reason, duration and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
-        <tr><td>Active punishments</td><td>Member, server, end time and linked case for mutes and timed bans.</td><td>Until it ends or is cancelled</td></tr>
-        <tr><td>Staff notes</td><td>Subject, author (ID and name), note text and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
-        <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days</td></tr>
-        <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days</td></tr>
-        <tr><td>Joins and leaves</td><td>User ID, event type, invite used and time.</td><td>90 days</td></tr>
-        <tr><td>Invites</td><td>Invite codes, their creators and use counts.</td><td>Until a server wipe</td></tr>
-        <tr><td>Roles</td><td>Persistent roles (server, user, role) and timed roles with their expiry.</td><td>Until removed or expired</td></tr>
-        <tr><td>Tickets</td><td>Ticket number, channel, category, the member who opened it, anyone added to it, who claimed and closed it, priority, answers to the ticket questions, close reason, and opening, closing and first reply times.</td><td>90 days after the ticket closes</td></tr>
-        <tr><td>Ticket transcripts</td><td>When a ticket closes, an encrypted copy of its messages, including names, avatars and small images. The key to read it is kept with the ticket record and put in the transcript link. See section 6.</td><td>90 days after the ticket closes</td></tr>
-        <tr><td>Ticket staff stats</td><td>How many messages each support member has sent in tickets.</td><td>Until a server wipe</td></tr>
-        <tr><td>Ticket blacklist</td><td>User ID, reason, who added it and the time, for members barred from opening tickets in a server.</td><td>Until removed</td></tr>
-        <tr><td>Reminders</td><td>User ID, channel, server, reminder text and times.</td><td>Until sent or deleted</td></tr>
-        <tr><td>Giveaways</td><td>Giveaway details, entry requirements, host and winner IDs. Entries are read from Discord and not stored.</td><td>Until a server wipe</td></tr>
-        <tr><td>Starboard</td><td>IDs of messages already posted.</td><td>Until a server wipe</td></tr>
-        <tr><td>Games</td><td>Per-user game results, streaks and best scores. Not tied to a server.</td><td>Until deletion is requested</td></tr>
-        <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
-        <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
-        <tr><td>Blacklist</td><td>User ID, reason and time, for users barred from the Service.</td><td>Until removed</td></tr>
-        <tr><td>Data wipe requests</td><td>Server ID and name, owner, requester, status and times.</td><td>Until the request is deleted</td></tr>
-        <tr><td>Uptime history</td><td>One record per minute the Bot was online. Contains no personal information.</td><td>120 days</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>Some features post copies of content <em>into the server itself</em>, for example message logs and the starboard. Those copies are Discord messages controlled by the server, and the server's own rules and Discord's terms apply to them.</p>
-
-    <h3 id="collect-web">3.2. Information collected through the Website and dashboard</h3>
-    <ul>
-      <li><strong>Discord login.</strong> When you log in with Discord, we request only the <code>identify</code> scope, which gives us your user ID, username and avatar. We do not request your email address or your list of servers. The Discord access token is discarded immediately after login.</li>
-      <li><strong>Session.</strong> Your user ID, username and avatar are held in the Bot's memory for up to 8 hours while you are logged in. They are not written to the database. Your browser stores a random session key in session storage, which is not a cookie.</li>
-      <li><strong>IP addresses.</strong> Your IP address is used for a short time, held in memory only, to apply rate limits and prevent abuse. It is not stored.</li>
-      <li><strong>Analytics.</strong> The Website does not use analytics, advertising or tracking scripts, and does not set cookies.</li>
-    </ul>
-
-    <h3 id="collect-premium">3.3. Information related to Nexus Premium</h3>
-    <p>If you buy a Premium or Custom Bot subscription, Stripe collects your payment details, email address, billing country and postal code, and any other information needed to process the payment and calculate tax. We do not ask for a phone number or full home address. Stripe provides us with the following, which we store:</p>
-    <ul>
-      <li>the Discord server the purchase is for, and the user ID of the purchaser;</li>
-      <li>Stripe customer and subscription identifiers, the plan, the subscription status and the current billing period;</li>
-      <li>the purchaser's email address and billing country, where needed for receipts, tax records, support or a refund or billing request;</li>
-      <li>for Custom Bot, the bot token, name and avatar you provide, with the token stored encrypted and used only to run your custom bot.</li>
-    </ul>
-    <p>We keep payment records for as long as tax and accounting law requires, and delete the rest within 90 days after a subscription ends.</p>
-    <h3 id="collect-donations">3.4. Information related to donations</h3>
-    <p>Donations are processed by Ko-fi. When you donate, Ko-fi sends us a notice of the donation. From it we store only:</p>
-    <ul>
-      <li>the Ko-fi transaction ID, the amount, the currency, the date and whether it was a one-off or monthly donation;</li>
-      <li>your Discord user ID, if you connected Discord on Ko-fi, so we can give you the Donator role and show the donation on your Purchases page;</li>
-      <li>if you didn't connect Discord, a one-way code made from your email address, so repeat donations are only counted once. We can't turn this code back into your email.</li>
-    </ul>
-    <p>We do not store your name, email address or donation message. If you opt in to the supporters belt on your Purchases page, we also store your Discord display name and avatar so they can be shown with your total on the Donations page. You can opt out at any time, and they are removed straight away. Donation records are kept so your total and perks stay correct. To have them deleted, email <a href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
-    <p>We never receive or store full card numbers or other payment instrument details.</p>
-
-    <h3 id="collect-contact">3.5. Communications</h3>
-    <p>If you contact us by email or through our support server, we keep the contents of that conversation and your contact details for as long as needed to respond and to keep a record of the request.</p>
-
-    <h2 id="not-collect">4. Information we do not collect</h2>
-    <ul>
-      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them.</li>
-      <li>Direct messages sent to the Bot.</li>
-      <li>Voice audio, or files and attachments, other than small images inside ticket transcripts.</li>
-      <li>Passwords, government identifiers or payment card details.</li>
-      <li>Precise location, contacts or device identifiers.</li>
-    </ul>
-
-    <h2 id="use">5. How we use information</h2>
-    <p>We use the information described above only to:</p>
-    <ol>
-      <li>provide the features of the Service that a server or user has chosen to use;</li>
-      <li>authenticate users of the dashboard and confirm their permissions in a server;</li>
-      <li>process and manage Nexus Premium subscriptions, including support, refunds and record keeping;</li>
-      <li>keep the Service secure, prevent abuse and enforce our <a href="terms.html">Terms of Service</a> and <a href="acceptable-use.html">Acceptable Use Policy</a>;</li>
-      <li>diagnose errors and improve the reliability of the Service;</li>
-      <li>comply with legal obligations.</li>
-    </ol>
-    <p>Where the law requires a legal basis for processing, we rely on performance of a contract (providing the Service you asked for), our legitimate interests (keeping the Service secure and working), and compliance with legal obligations (for example, tax records for purchases).</p>
-
-    <h2 id="share">6. How information is shared</h2>
-    <p>We do not sell, rent or trade personal information, and we do not share it with advertisers or data brokers. We share information only with the service providers needed to run the Service:</p>
-    <div class="table-wrap">
-    <table class="ref">
-      <thead><tr><th>Provider</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td>Discord</td><td>The platform the Bot runs on. Governed by Discord's privacy policy.</td></tr>
-        <tr><td>Wispbyte</td><td>Hosting for the Bot and its database.</td></tr>
-        <tr><td>Cloudflare</td><td>Domain, network protection and encrypted connections for the dashboard API, and email forwarding for nexusbothq.com.</td></tr>
-        <tr><td>GitHub</td><td>Hosting for the Website, and storage of encrypted ticket transcripts. Transcripts are encrypted before they leave the Bot, and GitHub never receives the key.</td></tr>
-        <tr><td>Google Translate</td><td>Only the text a user submits through the translate command, to return a translation.</td></tr>
-        <tr><td>Ko-fi</td><td>Processing of voluntary donations. Governed by <a href="https://more.ko-fi.com/privacy" target="_blank" rel="noopener">Ko-fi's privacy policy</a>.</td></tr>
-        <tr><td>Stripe</td><td>Payment processing, tax calculation and fraud prevention for paid plans. Governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's privacy policy</a>.</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>We may also disclose information if required by law, to respond to valid legal process, or to protect the rights, safety or property of our users, the public or Nexus.</p>
-
-    <h2 id="access">7. Who can access information</h2>
-    <ul>
-      <li><strong>Server staff</strong> can view the records their permissions allow, such as cases, notes, stats and logs, for their own server only.</li>
-      <li><strong>Members</strong> can view their own moderation history and activity through commands or the dashboard.</li>
-      <li><strong>Anyone in a server</strong> can view a user's game statistics, as these are not tied to a server.</li>
-      <li><strong>Ticket transcripts</strong> can be read by anyone who has the transcript link. Nexus posts the link in the server's ticket log channel, sends it to the member who opened the ticket, and shows it to server administrators on the dashboard.</li>
-      <li><strong>The Nexus developer</strong> has access to the database in order to operate, maintain and support the Service.</li>
-    </ul>
-
-    <h2 id="retention">8. Retention and deletion</h2>
-    <p>We keep information only as long as needed for the purposes in this policy. Specific retention periods are listed in section 3.1. In summary:</p>
-    <ul>
-      <li>activity, voice and join records are deleted automatically after 90 days;</li>
-      <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
-      <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the original link;</li>
-      <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data;</li>
-      <li>Premium purchase records are kept while the subscription is active and afterwards for as long as required for tax, accounting and dispute purposes.</li>
-    </ul>
-
-    <h2 id="security">9. Security</h2>
-    <p>We use reasonable technical and organisational measures to protect information, including:</p>
-    <ul>
-      <li>accepting dashboard API traffic only through Cloudflare, over encrypted connections;</li>
-      <li>storing session keys only as one-way hashes, and never storing Discord access tokens;</li>
-      <li>rate limiting, permission checks on every change, and a record of dashboard changes;</li>
-      <li>encrypting ticket transcripts with AES-256-GCM, with a new key for every transcript;</li>
-      <li>keeping secrets such as the Bot token outside the source code.</li>
-    </ul>
-    <p>No method of transmission or storage is completely secure, and we cannot guarantee absolute security. If you believe you have found a security issue, please report it to <a href="mailto:support@nexusbothq.com">support@nexusbothq.com</a>.</p>
-
-    <h2 id="rights">10. Your rights and choices</h2>
-    <p>Depending on where you live, you may have the right to access, correct, delete or restrict the use of your personal information, to object to processing, and to receive a copy of it. We extend these rights to all users regardless of location. You can:</p>
-    <ul>
-      <li><strong>Request a server wipe.</strong> The server owner can request deletion of all data tied to a server. Wipes are reviewed and confirmed before they are carried out, and cannot be undone.</li>
-      <li><strong>Request your own data or its deletion.</strong> Contact us to learn what we hold about you, or to delete data such as your game statistics. Moderation records belong to the server that created them, and requests to remove them may be referred to that server's staff.</li>
-      <li><strong>Turn features off.</strong> Server administrators can disable AutoMod types and logging at any time. Activity statistics stop when the Bot is removed from the server.</li>
-    </ul>
-    <p>We will respond to requests within 30 days. We may need to verify your identity, for example by asking you to make the request from your Discord account. You also have the right to lodge a complaint with your local data protection authority.</p>
-
-    <h2 id="transfers">11. International transfers</h2>
-    <p>Our service providers may process information in countries other than your own, including the European Union and the United States. Where required, those transfers rely on appropriate safeguards provided by the providers concerned.</p>
-
-    <h2 id="children">12. Children</h2>
-    <p>The Service is available only to people old enough to use Discord under Discord's Terms of Service and the laws of their country. We do not knowingly collect information from anyone younger than that. Nexus Premium may only be purchased by a person who is at least 18, or with the permission of a parent or guardian. If you believe a child has provided us with information in breach of this section, contact us and we will delete it.</p>
-
-    <h2 id="changes">13. Changes to this policy</h2>
-    <p>We may update this Privacy Policy from time to time. When we do, we will change the "Last updated" date above, and we will announce material changes in our changelog or support server. Continuing to use the Service after a change takes effect means you accept the updated policy.</p>
-
-    <h2 id="contact">14. Contact</h2>
-    <p>For privacy questions or requests, contact us at <a href="mailto:support@nexusbothq.com">support@nexusbothq.com</a> or in our <a data-link="support" href="#">support server</a>. For questions about a Premium payment, contact <a href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
-
-    <p class="legal-foot">Nexus is an independent project and is not affiliated with, endorsed by or sponsored by Discord Inc.</p>
   </div>
+</header>
+
+<main class="wrap">
+
+  <section class="plans" id="plans" aria-label="Plans">
+    <article class="plan">
+      <div class="plan-top">
+        <span class="plan-ico" aria-hidden="true">💜</span>
+        <div><h2>Free</h2><p>Everything Nexus does.</p></div>
+      </div>
+      <div class="plan-price"><b>$0</b><span>/mo</span></div>
+      <p class="plan-billed">Free forever</p>
+      <a class="btn btn-outline plan-btn" data-link="invite" href="#" target="_blank" rel="noopener">Add to Discord</a>
+      <ul class="plan-list">
+        <li>Moderation with cases, notes and appeals</li>
+        <li>Automod, link blocking and honeypot</li>
+        <li>Server logging</li>
+        <li>Tickets with transcripts</li>
+        <li>Giveaways with entry rules</li>
+        <li>Auto-roles, including timed roles</li>
+        <li>Server stats and charts</li>
+        <li>12 games</li>
+        <li>Reminders, starboard and translate</li>
+        <li>Command permissions</li>
+        <li>Web dashboard</li>
+        <li>Unlimited servers</li>
+      </ul>
+    </article>
+
+    <article class="plan">
+      <div class="plan-top">
+        <span class="plan-ico" aria-hidden="true">⭐</span>
+        <div><h2>Plus <span class="plan-tag">Coming soon</span></h2><p>Higher limits.</p></div>
+      </div>
+      <div class="plan-price"><b data-monthly="$4.99" data-yearly="$3.99">$3.99</b><span>/mo</span></div>
+      <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$47.88 billed yearly, per server">$47.88 billed yearly, per server</p>
+      <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
+      <p class="plan-later">Features coming soon.</p>
+    </article>
+
+    <article class="plan best">
+      <div class="plan-top">
+        <span class="plan-ico" aria-hidden="true">👑</span>
+        <div><h2>Pro <span class="plan-tag">Coming soon</span></h2><p>The most room.</p></div>
+      </div>
+      <div class="plan-price"><b data-monthly="$9.99" data-yearly="$7.99">$7.99</b><span>/mo</span></div>
+      <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$95.88 billed yearly, per server">$95.88 billed yearly, per server</p>
+      <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
+      <p class="plan-later">Features coming soon.</p>
+    </article>
+  </section>
+
+  <p class="plan-custom">Want your own branded bot? <a class="inline" href="custombots.html">See Custom Bot →</a></p>
+
+  <section class="section" id="limits">
+    <div class="section-head center">
+      <h2>Limits</h2>
+      <p>Free limits apply today. Plus and Pro limits start when Premium launches. Anything not listed here is the same on every plan.</p>
+    </div>
+    <div class="limit-scroll">
+      <table class="ref limits">
+        <thead><tr><th>Limit</th><th>Free</th><th>Plus</th><th>Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Prefixes</td><td>3</td><td>5</td><td>10</td></tr>
+          <tr><td>AutoMod blocked links</td><td>75</td><td>200</td><td>500</td></tr>
+          <tr><td>AutoMod whitelist roles</td><td>25</td><td>100</td><td>300</td></tr>
+          <tr><td>Honeypot whitelist roles</td><td>10</td><td>30</td><td>100</td></tr>
+          <tr><td>Ticket categories</td><td>10</td><td>20</td><td>50</td></tr>
+          <tr><td>Ticket panels</td><td>10</td><td>20</td><td>50</td></tr>
+          <tr><td>Ticket blacklist roles</td><td>25</td><td>100</td><td>300</td></tr>
+          <tr><td>Active giveaways</td><td>5</td><td>10</td><td>25</td></tr>
+          <tr><td>Active polls</td><td>5</td><td>10</td><td>25</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head center">
+      <h2>How it works</h2>
+      <p>Once Premium launches, upgrading a server takes about a minute.</p>
+    </div>
+    <div class="journey four">
+      <div class="card"><h4>Log in</h4><p>Sign in with Discord on this page.</p></div>
+      <div class="card"><h4>Pick a server</h4><p>Choose a server where you're an admin.</p></div>
+      <div class="card"><h4>Pay on Stripe</h4><p>Check out securely with a card, Apple Pay or Google Pay.</p></div>
+      <div class="card"><h4>Live in seconds</h4><p>Premium turns on for that server right away.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="section-head center">
+      <h2>Frequently asked questions</h2>
+      <p>Still stuck? Email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
+    </div>
+    <div class="don-faq plan-faq">
+      <details class="faq">
+        <summary>Will anything I use now become paid?</summary>
+        <div class="a"><p>No. Everything Nexus does today stays free. Premium only adds extra room and new features on top.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Is Premium per server?</summary>
+        <div class="a"><p>Yes. Each plan covers one server. If you want Premium in two servers, you'd get two plans.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I cancel anytime?</summary>
+        <div class="a"><p>Yes. You can cancel from your <a class="inline" href="purchases.html">Purchases page</a>. Your server keeps Premium until the end of the period you've paid for.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I get a refund?</summary>
+        <div class="a"><p>You can get a full refund within 7 days of your first payment. See our <a class="inline" href="refunds.html">Refund Policy</a> for renewals and everything else.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I switch plans later?</summary>
+        <div class="a"><p>Yes. Upgrades start right away and you only pay the difference. Downgrades take effect at your next renewal.</p></div>
+      </details>
+      <details class="faq">
+        <summary>What happens if my plan ends?</summary>
+        <div class="a"><p>Your server goes back to the free plan. Your settings are kept, and anything over the free limits is paused, not deleted.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does Custom Bot include Premium?</summary>
+        <div class="a"><p>No. Custom Bot only changes how the bot looks, like its name and avatar. It's a separate plan. <a class="inline" href="custombots.html">Learn about Custom Bot</a>.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="premium-soon" style="padding-top:0">
+    <div class="soon">
+      <b>Coming soon</b>
+      <h2>Premium is coming soon</h2>
+      <p>Plus and Pro are almost ready. Until then, everything on the free plan is yours to use.</p>
+      <div class="actions" style="justify-content:center;margin-top:22px">
+        <a class="btn btn-primary" data-link="invite" href="#" target="_blank" rel="noopener">Add to Discord</a>
+        <a class="btn btn-outline" data-link="support" href="#" target="_blank" rel="noopener">Support server</a>
+      </div>
+      <p class="plan-legal"><a class="inline" href="terms.html">Terms</a> · <a class="inline" href="privacy.html">Privacy</a> · <a class="inline" href="refunds.html">Refunds</a></p>
+    </div>
+  </section>
+
 </main>
 
 <div id="site-footer"></div>
 <script src="site.js"></script>
+<script src="premium.js"></script>
 </body>
 </html>
