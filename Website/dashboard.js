@@ -197,7 +197,8 @@ const DASH_ICONS = {
   bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M12 4.5h.01M9 13h.01M15 13h.01M9.5 16h5"/></svg>',
   ticket2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
   poll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M7.5 8.5h6M7.5 12h9M7.5 15.5h4"/></svg>',
-  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  recap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>'
 };
 
 function dIcon(name, cls) {
@@ -461,9 +462,7 @@ function appFrame(user, ctx, active) {
   frame.head = (title, lead) => {
     const h = el('div', { class: 'page-head', id: 'top-of-page' });
     if (personal) h.appendChild(el('p', { class: 'eyebrow', text: 'Your dashboard' }));
-    const h1 = el('h1', { text: title });
-    if (guild) h1.append(' ', el('em', { text: guild.name }));
-    h.appendChild(h1);
+    h.appendChild(el('h1', { text: title }));
     if (lead) h.appendChild(el('p', { class: 'hint', text: lead }));
     page.appendChild(h);
     return h;
@@ -943,8 +942,9 @@ function buildMePrivacy(main) {
 
 const ADMIN_PAGES = {
   overview: { title: 'Overview', icon: 'dash', group: 'General', keys: 'home setup stats members', items: [] },
-  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefix, the error log and who can use each command.', keys: 'prefix errors commands access permissions', items: [
-    { id: 'a-prefix', label: 'Prefix' },
+  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefixes, time zones, the error log and who can use each command.', keys: 'prefix prefixes errors commands access permissions time zone timezone convert', items: [
+    { id: 'a-prefix', label: 'Prefixes' },
+    { id: 'a-times', label: 'Time zones' },
     { id: 'a-errors', label: 'Error log' },
     { id: 'a-access', label: 'Command access' }
   ] },
@@ -978,8 +978,9 @@ const ADMIN_PAGES = {
     { id: 'a-gw-new', label: 'New giveaway' },
     { id: 'a-gw-list', label: 'All giveaways' }
   ] },
-  polls: { title: 'Polls', icon: 'poll', group: 'Community', lead: 'Polls with up to 20 options, anonymous voting, hidden results, vote weights and a chart when they end.', keys: 'vote voting survey question chart anonymous', items: [
+  polls: { title: 'Polls', icon: 'poll', group: 'Community', lead: 'Polls with up to 20 options, anonymous voting, hidden results, vote weights, repeats and a chart when they end.', keys: 'vote voting survey question chart anonymous repeat recurring schedule', items: [
     { id: 'a-poll-new', label: 'New poll' },
+    { id: 'a-poll-repeat', label: 'Repeating polls' },
     { id: 'a-poll-list', label: 'All polls' }
   ] },
   roles: { title: 'Autoroles', icon: 'tag', group: 'Community', lead: 'Roles new members get when they join, roles that come back when they rejoin, and roles that expire.', keys: 'join roles timed persistent', items: [
@@ -987,8 +988,13 @@ const ADMIN_PAGES = {
     { id: 'a-persist', label: 'Persistent roles' },
     { id: 'a-timed', label: 'Timed roles' }
   ] },
-  starboard: { title: 'Starboard', icon: 'starb', group: 'Community', lead: 'Repost the messages people love most to a starboard channel.', keys: 'stars highlights', items: [
-    { id: 'a-starboard', label: 'Starboard' }
+  starboard: { title: 'Starboard', icon: 'starb', group: 'Community', lead: 'Repost the messages people love most to a starboard channel, and crown the most starred members each month.', keys: 'stars highlights hall of fame leaderboard', items: [
+    { id: 'a-starboard', label: 'Starboard' },
+    { id: 'a-hof', label: 'Hall of Fame' }
+  ] },
+  wrapped: { title: 'Wrapped', icon: 'recap', group: 'Community', lead: 'A recap card of your server\'s week, month or year, posted for you automatically.', keys: 'recap summary weekly monthly yearly year review stats', items: [
+    { id: 'a-wrapped', label: 'Recaps' },
+    { id: 'a-wrapped-now', label: 'Post now' }
   ] },
   subscriptions: { title: 'Subscriptions', icon: 'card', local: true, lead: 'Premium for this server.', keys: 'premium billing plan', items: [] },
   privacy: { title: 'Privacy', icon: 'lock', lead: 'Keep this server off the website, or ask for its data to be deleted.', keys: 'data wipe delete listing', items: [
@@ -996,7 +1002,7 @@ const ADMIN_PAGES = {
     { id: 'a-wipe', label: 'Data wipe' }
   ] }
 };
-const SETUP_AREAS = ['automod', 'logging', 'tickets', 'giveaways', 'polls', 'roles', 'starboard'];
+const SETUP_AREAS = ['automod', 'logging', 'tickets', 'giveaways', 'polls', 'roles', 'starboard', 'wrapped'];
 const ADMIN_BUILDERS = {
   overview: (m, g, d) => buildOverview(m, g, d),
   polls: (m, g, d) => buildPolls(m, g, d),
@@ -1007,6 +1013,7 @@ const ADMIN_BUILDERS = {
   logging: (m, g, d) => buildLogging(m, g, d),
   roles: (m, g, d) => buildRoles(m, g, d),
   starboard: (m, g, d) => buildStarboard(m, g, d),
+  wrapped: (m, g, d) => buildWrapped(m, g, d),
   giveaways: (m, g, d) => buildGiveaways(m, g, d),
   subscriptions: (m, g, d) => buildSubscriptions(m, g, d),
   privacy: (m, g, d) => buildPrivacy(m, g, d)
@@ -1036,15 +1043,55 @@ async function showAdmin(user, guild, page, focus) {
 }
 
 function buildGeneral(main, guild, data) {
-  const input = textInput(data.prefix, { maxlength: '5', 'aria-label': 'Prefix', spellcheck: 'false' });
-  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save' });
+  let prefixes = Array.isArray(data.prefixes) && data.prefixes.length ? data.prefixes.slice() : [data.prefix || '-'];
+  const prefixLimit = data.prefix_limit || 3;
+  const prefixChips = el('div', { class: 'chips' });
+  const prefixCount = el('p', { class: 'hint small' });
+  const input = textInput('', { maxlength: '5', 'aria-label': 'New prefix', placeholder: 'Like ! or nx-', spellcheck: 'false' });
+  const add = el('button', { class: 'btn btn-primary', type: 'button', text: 'Add prefix' });
   const msg = status();
-  save.addEventListener('click', async () => {
-    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/prefix'), { prefix: input.value }));
-    if (out) { input.value = out.prefix; msg.set('Saved. Nexus now answers to ' + out.prefix + ' in this server.', 'ok'); }
+  function drawPrefixes() {
+    prefixChips.replaceChildren();
+    prefixes.forEach(p => {
+      if (prefixes.length > 1) prefixChips.appendChild(chip(p, () => savePrefixes(prefixes.filter(x => x !== p), 'Removed ' + p + '.')));
+      else prefixChips.appendChild(chip(p));
+    });
+    const full = prefixes.length >= prefixLimit;
+    prefixCount.textContent = prefixes.length + ' of ' + prefixLimit + ' prefixes' + (full ? '. Remove one to add another.' : '');
+    input.disabled = full;
+    add.disabled = full;
+  }
+  async function savePrefixes(next, done) {
+    const out = await run(null, msg, () => send('PUT', guildPath(guild.id, '/prefix'), { prefixes: next }));
+    if (!out) return false;
+    prefixes = Array.isArray(out.prefixes) ? out.prefixes : next;
+    drawPrefixes();
+    msg.set(done + ' Nexus answers to ' + prefixes.join(', ') + ' in this server.', 'ok');
+    return true;
+  }
+  async function addPrefix() {
+    const value = input.value.trim();
+    if (!value) return;
+    if (prefixes.includes(value)) { msg.set(value + ' is already a prefix.', 'bad'); return; }
+    if (await savePrefixes(prefixes.concat([value]), 'Added ' + value + '.')) input.value = '';
+  }
+  add.addEventListener('click', addPrefix);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPrefix(); } });
+  drawPrefixes();
+  main.appendChild(section('a-prefix', 'Prefixes', 'The characters or short words that go before commands. Nexus answers to every prefix on this list. Each one can be up to 5 characters with no spaces. Mentioning Nexus always works too.', [
+    prefixChips, prefixCount, el('div', { class: 'dash-row' }, [input, add]), msg
+  ]));
+
+  const times = toggle('Convert times automatically when someone writes one, like 8pm or 20:30', data.times_auto);
+  const timesMsg = status();
+  times.input.addEventListener('change', async () => {
+    const want = times.input.checked;
+    const out = await run(times.input, timesMsg, () => send('PUT', guildPath(guild.id, '/times'), { auto: want }),
+      want ? 'On. Times from members who set a zone get converted.' : 'Off. Members can still use Apps > Convert times.');
+    if (!out) times.input.checked = !want;
   });
-  main.appendChild(section('a-prefix', 'Prefix', 'The character or short word that goes before commands. Up to 5 characters, no spaces. Mentioning Nexus always works too.', [
-    el('div', { class: 'dash-row' }, [input, save]), msg
+  main.appendChild(section('a-times', 'Time zones', 'Members save their zone with /timezone set. When one of them writes a time, Nexus replies with it in everyone\'s own time, using Discord timestamps. At most once every 30 seconds per channel. Anyone can also right-click a message and pick Apps > Convert times.', [
+    times, timesMsg
   ]));
 
   const errPanel = section('a-errors', 'Error log', 'Things Nexus tried to do in this server but could not, such as giving a role that sits above its own. The newest is at the top. Up to 200 are kept for 30 days.');
@@ -1154,6 +1201,7 @@ function buildModeration(main, guild, data) {
   const dm = toggle('Send members a DM when they are warned, muted, kicked or banned', st.dm_members);
   const showCase = toggle('Include the case number in that DM', st.dm_show_case);
   const needReason = toggle('Require a reason for every warn, mute, kick and ban', st.require_reason);
+  const unusual = toggle('Double-check unusual actions, like banning a long-time member, a booster or someone with staff permissions', st.unusual_check !== false);
   const footer = el('textarea', { class: 'search', rows: '3', maxlength: '500', placeholder: 'For example: You can appeal in our support server.' });
   footer.value = st.dm_footer;
   const reason = textInput(st.default_reason, { maxlength: '200' });
@@ -1161,10 +1209,10 @@ function buildModeration(main, guild, data) {
   const msg = status();
   save.addEventListener('click', () => run(save, msg, () => send('PUT', guildPath(guild.id, '/moderation/settings'), {
     dm_members: dm.input.checked, dm_show_case: showCase.input.checked, require_reason: needReason.input.checked,
-    dm_footer: footer.value, default_reason: reason.value
+    unusual_check: unusual.input.checked, dm_footer: footer.value, default_reason: reason.value
   })));
   main.appendChild(section('a-modsettings', 'Moderation settings', 'How warns, mutes, kicks and bans behave in this server.', [
-    dm, showCase, needReason,
+    dm, showCase, needReason, unusual,
     el('label', { class: 'field-label', text: 'Extra note at the bottom of the DM (optional)' }), footer,
     el('label', { class: 'field-label', text: 'Reason used when a moderator leaves it blank' }), reason,
     el('div', { style: 'margin-top:14px' }, [save]), msg
@@ -1337,6 +1385,7 @@ function buildAutomod(main, guild, data) {
   const wlChips = el('div', { class: 'chips' });
   const wlMsg = status();
   let wl = data.whitelist.slice();
+  const wlRoleLimit = data.whitelist_role_limit || 25;
   async function wlChange(id, kind, on, name) {
     const out = await run(null, wlMsg, () => send('PUT', guildPath(guild.id, '/automod/whitelist'), { id: id, kind: kind, on: on }));
     if (!out) return;
@@ -1351,7 +1400,9 @@ function buildAutomod(main, guild, data) {
     wlChips.replaceChildren();
     wl.forEach(x => wlChips.appendChild(chip((x.kind === 'role' ? '@' : '') + x.name, () => wlChange(x.id, x.kind, false))));
     if (!wl.length) wlChips.appendChild(el('span', { class: 'hint', text: 'Nobody is whitelisted.' }));
-    wlRole.replaceChildren(el('option', { value: '', text: 'Add a role...' }));
+    const roleFull = wl.filter(x => x.kind === 'role').length >= wlRoleLimit;
+    wlRole.replaceChildren(el('option', { value: '', text: roleFull ? 'Up to ' + wlRoleLimit + ' roles' : 'Add a role...' }));
+    wlRole.disabled = roleFull;
     data.roles.filter(r => !wl.some(x => x.id === r.id)).forEach(r => wlRole.appendChild(el('option', { value: r.id, text: r.name })));
   }
   wlRole.addEventListener('change', () => {
@@ -1369,7 +1420,7 @@ function buildAutomod(main, guild, data) {
   const lkChips = el('div', { class: 'chips' });
   const lkMsg = status();
   let links = (data.links || []).slice();
-  const lkLimit = data.links_limit || 200;
+  const lkLimit = data.links_limit || 75;
   function drawLinks() {
     lkChips.replaceChildren();
     links.forEach(site => lkChips.appendChild(chip(site, () => lkChange(site, false))));
@@ -1521,8 +1572,8 @@ function tkRoles(data, ids) {
   return (ids || []).map(id => data.roles.find(r => r.id === id)).filter(Boolean);
 }
 
-function tkPicker(data, ids, placeholder, onChange) {
-  return rolePicker(data.roles.filter(r => !r.managed), data.limits.roles, placeholder, onChange || null, tkRoles(data, ids));
+function tkPicker(data, ids, placeholder, onChange, max) {
+  return rolePicker(data.roles.filter(r => !r.managed), max || data.limits.roles, placeholder, onChange || null, tkRoles(data, ids));
 }
 
 function tkDur(s) {
@@ -1999,7 +2050,7 @@ function buildTkSettings(main, guild, data, S) {
   const hours = numInput(S.autoclose_hours, 0, 720, 'Auto-close after hours');
   const warn = numInput(S.autoclose_warn, 0, 719, 'Warn hours before');
   const support = tkPicker(data, S.support_roles, 'Add a support role...');
-  const blocked = tkPicker(data, S.blacklist_roles, 'Add a role...');
+  const blocked = tkPicker(data, S.blacklist_roles, 'Add a role...', null, data.limits.blacklist_roles || 25);
   const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save settings' });
   const msg = status();
   function hint() {
@@ -2262,6 +2313,35 @@ function buildStarboard(main, guild, data) {
       ])
     ])
   ].filter(Boolean)));
+  buildHallOfFame(main, guild, data);
+}
+
+function buildHallOfFame(main, guild, data) {
+  let hof = data.hof || { enabled: false, channel: '', recent: [], all_time: [] };
+  const on = toggle('Post a Hall of Fame on the 1st of every month', hof.enabled);
+  const chan = select(chanOptions(data.channels), 'Same as the starboard channel');
+  chan.value = hof.channel || '';
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save Hall of Fame' });
+  const msg = status();
+  const boards = el('div', { class: 'hof-boards' });
+  const stars = x => x.stars.toLocaleString() + (x.stars === 1 ? ' star' : ' stars');
+  function draw() {
+    boards.replaceChildren(
+      el('div', { class: 'hof-board' }, [el('b', { text: 'Last 30 days' }), topList(hof.recent || [], stars, 'Nobody has been starred in the last 30 days.')]),
+      el('div', { class: 'hof-board' }, [el('b', { text: 'All time' }), topList(hof.all_time || [], stars, 'Nobody has made the starboard yet.')])
+    );
+  }
+  save.addEventListener('click', async () => {
+    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/starboard/hof'), { enabled: on.input.checked, channel: chan.value }));
+    if (out && out.hof) { hof = out.hof; draw(); }
+  });
+  draw();
+  main.appendChild(section('a-hof', 'Hall of Fame', 'Nexus counts the stars on every message that makes the starboard. On the 1st of each month it posts the top 3 messages and top 5 members of the month before. Members can check the board any time with -starboard top.', [
+    on,
+    el('div', { class: 'dash-grid' }, [field('Hall of Fame channel', chan)]),
+    el('div', { class: 'form-actions' }, [save]), msg,
+    boards
+  ]));
 }
 
 function numInput(value, min, max, label) {
@@ -2543,7 +2623,7 @@ function giveawayCard(main, guild, g, i) {
   return el('div', { class: 'gw-card', style: '--i:' + i }, kids);
 }
 
-const PAGE_TINTS = { general: 'grey', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', subscriptions: 'blurple', privacy: 'grey' };
+const PAGE_TINTS = { general: 'grey', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', wrapped: 'blurple', subscriptions: 'blurple', privacy: 'grey' };
 const POLL_COLORS = ['#5865F2', '#57F287', '#FEE75C', '#EB459E', '#ED4245', '#4FC3E0', '#F0B232', '#9B59B6', '#1ABC9C', '#E67E22', '#95A5A6', '#3498DB', '#2ECC71', '#E91E63', '#F1C40F', '#00BCD4', '#8BC34A', '#FF7043', '#7E57C2', '#BDBDBD'];
 
 function ringMeter(pct) {
@@ -2747,7 +2827,9 @@ function endPicker(L, start) {
   sync();
   const box = el('div', { class: 'dash-grid' }, [el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: start ? 'End time' : 'When it ends' }), mode]), durField, atField]);
   box.onedit = null;
-  mode.onpick = () => { sync(); if (box.onedit) box.onedit(); };
+  box.useLength = () => { if (mode.value === 'at') { mode.set('length', false); sync(); if (box.onedit) box.onedit(); } };
+  box.isAt = () => mode.value === 'at';
+  mode.onpick = () => { sync(); if (box.onpickmode) box.onpickmode(mode.value); if (box.onedit) box.onedit(); };
   [dur, at].forEach(i => i.addEventListener('input', () => { if (box.onedit) box.onedit(); }));
   box.text = () => {
     if (mode.value === 'keep') return fmtWhen(start);
@@ -2843,6 +2925,18 @@ function buildPolls(main, guild, data) {
   color.value = '#5865f2';
   const image = textInput('', { maxlength: String(L.max_image), placeholder: 'https://...', inputmode: 'url', 'aria-label': 'Image link' });
   const ends = endPicker(L, null);
+  const schedules = data.schedules || [];
+  const repeatFull = schedules.length >= (L.max_schedules || 5);
+  const repeat = segmented([['0', 'Once'], ['1', 'Every day'], ['7', 'Every week'], ['14', 'Every 2 weeks'], ['30', 'Every 30 days']], '0', 'Repeat');
+  const repeatHint = el('p', { class: 'hint small', text: repeatFull
+    ? 'This server already has ' + schedules.length + ' repeating polls, the most it can have. Stop one to repeat another.'
+    : 'Nexus posts a fresh copy on a schedule, with new votes each time. Each one has to end before the next one is posted.' });
+  repeat.onpick = v => {
+    if (v !== '0' && repeatFull) { repeat.set('0', false); msg.set('Stop one of your repeating polls first.', 'bad'); return; }
+    if (v !== '0') ends.useLength();
+    refresh();
+  };
+  ends.onpickmode = m => { if (m === 'at' && repeat.value !== '0') { repeat.set('0', false); msg.set('Repeating polls end after a length, so this one will post once.', ''); refresh(); } };
   const chart = segmented([['bar', 'Bar chart'], ['pie', 'Pie chart'], ['none', 'No chart']], 'bar', 'Chart when it ends');
   const anon = toggle('Anonymous voting', false);
   const hidden = toggle('Hide results until it ends', false);
@@ -2890,8 +2984,15 @@ function buildPolls(main, guild, data) {
     };
     const bad = ends.apply(body);
     if (bad) return msg.set(bad, 'bad');
-    const out = await run(go, msg, () => send('POST', guildPath(guild.id, '/polls'), body), 'Poll posted.');
-    if (out) setTimeout(() => main.go('polls', 'a-poll-list'), 900);
+    const every = parseInt(repeat.value, 10) || 0;
+    if (every) {
+      body.repeat = every;
+      const secs = durationSeconds(body.duration);
+      if (secs && secs > every * 86400) return msg.set('A repeating poll has to end before the next one is posted. Make it shorter or repeat less often.', 'bad');
+    }
+    const out = await run(go, msg, () => send('POST', guildPath(guild.id, '/polls'), body), every ? 'Poll posted. It will repeat ' + REPEAT_TEXT[every] + '.' : 'Poll posted.');
+    if (out && out.warning) msg.set('Poll posted, but it will not repeat: ' + out.warning, 'bad');
+    if (out) setTimeout(() => main.go('polls', every ? 'a-poll-repeat' : 'a-poll-list'), out.warning ? 2600 : 900);
   });
 
   const who = el('details', { class: 'fold' }, [
@@ -2921,6 +3022,7 @@ function buildPolls(main, guild, data) {
         ]),
         el('div', { class: 'dash-grid' }, [field('Channel', chan), field('Ping a role when it posts', ping)]),
         ends,
+        el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Repeat' }), repeat, repeatHint]),
         el('div', { class: 'dash-grid' }, [
           el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Chart when it ends' }), chart]),
           field('Color', color), field('Image link (optional)', image)
@@ -2936,6 +3038,13 @@ function buildPolls(main, guild, data) {
       preview
     ])
   ]));
+
+  const repeatPanel = section('a-poll-repeat', 'Repeating polls', 'Polls Nexus posts again on a schedule. Pausing keeps the poll for later. If a repeat fails 3 times in a row, for example because the channel was deleted, it pauses itself.');
+  const repeatList = el('div', { class: 'gw-list' });
+  if (!schedules.length) repeatList.appendChild(el('div', { class: 'empty-card', text: 'No repeating polls. Pick a Repeat option above when you post one.' }));
+  schedules.forEach((s, i) => repeatList.appendChild(scheduleCard(guild, s, i)));
+  repeatPanel.appendChild(repeatList);
+  main.appendChild(repeatPanel);
 
   const listPanel = section('a-poll-list', 'All polls', 'Running polls update as people vote. Results stay hidden here too when a poll hides them until the end.');
   const counts = { running: data.polls.filter(p => p.status === 'running').length };
@@ -2955,6 +3064,54 @@ function buildPolls(main, guild, data) {
   drawList();
   listPanel.append(el('div', { class: 'poll-list-bar' }, [filter, reload]), list);
   main.appendChild(listPanel);
+}
+
+const REPEAT_TEXT = { 1: 'every day', 7: 'every week', 14: 'every 2 weeks', 30: 'every 30 days' };
+const DURATION_UNITS = { s: 1, sec: 1, second: 1, seconds: 1, m: 60, min: 60, mins: 60, minute: 60, minutes: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, d: 86400, day: 86400, days: 86400, w: 604800, wk: 604800, week: 604800, weeks: 604800 };
+
+function durationSeconds(text) {
+  let total = 0;
+  String(text || '').toLowerCase().replace(/(\d+)\s*([a-z]+)/g, (m, n, unit) => { total += (DURATION_UNITS[unit] || 0) * parseInt(n, 10); return m; });
+  return total;
+}
+
+function scheduleCard(guild, s, i) {
+  const msg = status();
+  let paused = s.paused;
+  const pill = el('span', { class: 'pill' });
+  const when = el('small');
+  const pause = smallBtn('');
+  const stop = smallBtn('Stop repeating', 'danger');
+  const error = el('p', { class: 'sched-err' });
+  function draw() {
+    pill.className = 'pill ' + (paused ? 'pause' : 'run');
+    pill.textContent = paused ? 'Paused' : 'Repeating';
+    when.textContent = paused ? 'Paused · repeats ' + s.every : 'Next one ' + fmtIn(s.next_run) + ' · ' + fmtWhen(s.next_run);
+    pause.textContent = paused ? 'Resume' : 'Pause';
+    error.hidden = !s.last_error;
+    error.textContent = s.last_error ? 'The last repeat could not be posted: ' + s.last_error : '';
+  }
+  pause.addEventListener('click', async () => {
+    const out = await run(pause, msg, () => send('PUT', guildPath(guild.id, '/polls/schedules/' + s.id), { paused: !paused }), paused ? 'Resumed.' : 'Paused.');
+    if (out && out.schedule) { s = out.schedule; paused = s.paused; draw(); }
+  });
+  const card = el('div', { class: 'gw-card poll-card', style: '--i:' + i }, [
+    el('div', { class: 'gw-head' }, [
+      el('span', { class: 'gw-ico', 'aria-hidden': 'true', text: '🔁' }),
+      el('div', { class: 'gw-title' }, [el('b', { text: s.question }), when]),
+      pill
+    ]),
+    el('p', { class: 'gw-facts', text: ['#' + s.channel, 'Repeats ' + s.every, 'Posted ' + plural(s.runs, 'time'), 'Set up by ' + s.host].join(' · ') }),
+    error,
+    el('div', { class: 'gw-actions' }, [pause, stop]), msg
+  ]);
+  stop.addEventListener('click', async () => {
+    if (!confirm('Stop repeating "' + s.question + '"? Polls that were already posted stay as they are.')) return;
+    const out = await run(stop, msg, () => send('DELETE', guildPath(guild.id, '/polls/schedules/' + s.id)), 'Stopped.');
+    if (out) { card.classList.add('row-out'); setTimeout(() => card.remove(), 350); }
+  });
+  draw();
+  return card;
 }
 
 function pollCard(main, guild, data, p, i) {
@@ -3067,6 +3224,72 @@ function pollEditor(main, guild, data, p, onClose) {
     ]),
     el('div', { class: 'form-actions' }, [save, cancel]), msg
   ]);
+}
+
+const WRAPPED_KINDS = [
+  ['weekly', 'Weekly recap', 'Posted every Monday for the week before.', 'Last week'],
+  ['monthly', 'Monthly recap', 'Posted on the 1st for the month before.', 'Last month'],
+  ['yearly', 'Yearly recap', 'Posted on January 1st for the whole year.', 'Last year']
+];
+
+function wrappedPreview(guildName) {
+  const tiles = [['Messages', '12.4K', '▲ 18%'], ['Voice time', '86h 12m', '▲ 4%'], ['New members', '37', '▼ 9%'], ['Active members', '214', '▲ 11%']];
+  return el('div', { class: 'preview-box', 'aria-hidden': 'true' }, [
+    el('p', { class: 'preview-label', text: 'What it looks like' }),
+    el('div', { class: 'wrap-card' }, [
+      el('b', { class: 'wrap-name', text: guildName }),
+      el('small', { class: 'wrap-sub', text: 'Wrapped · November 2026' }),
+      el('div', { class: 'wrap-tiles' }, tiles.map((t, i) => el('div', { class: 'wrap-tile', style: '--i:' + i }, [
+        el('span', { text: t[0] }), el('b', { text: t[1] }), el('em', { class: t[2].charAt(0) === '▲' ? 'up' : 'down', text: t[2] })
+      ]))),
+      el('div', { class: 'wrap-rows' }, [
+        el('div', { class: 'wrap-panel' }, [el('b', { text: 'Top chatters' })].concat([88, 64, 41].map((w, i) => el('i', { style: 'width:' + w + '%;--i:' + i })))),
+        el('div', { class: 'wrap-panel' }, [el('b', { text: 'Highlights' }), el('small', { text: 'Busiest day' }), el('small', { text: 'Voice champion' }), el('small', { text: 'Most starred' })])
+      ])
+    ])
+  ]);
+}
+
+function buildWrapped(main, guild, data) {
+  const w = data.wrapped;
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  chan.value = w.channel || '';
+  const toggles = {};
+  const kinds = WRAPPED_KINDS.map(k => {
+    const t = toggle(k[1], w[k[0]]);
+    toggles[k[0]] = t;
+    return el('div', { class: 'wrap-kind' }, [t, el('small', { class: 'hint', text: k[2] + ' Next one: ' + fmtWhen(w.next[k[0]]) + '.' })]);
+  });
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save recaps' });
+  const msg = status();
+  save.addEventListener('click', () => {
+    const body = { channel: chan.value };
+    WRAPPED_KINDS.forEach(k => { body[k[0]] = toggles[k[0]].input.checked; });
+    if (WRAPPED_KINDS.some(k => body[k[0]]) && !chan.value) return msg.set('Pick a channel first.', 'bad');
+    run(save, msg, () => send('PUT', guildPath(guild.id, '/wrapped'), body));
+  });
+  main.appendChild(section('a-wrapped', 'Recaps', 'Nexus makes a picture card with the server\'s messages, voice time, new members, top chatters and highlights, and compares them with the time before. Days and hours are in UTC. Members can make their own any time with -wrapped week or -wrapped month.', [
+    el('div', { class: 'split' }, [
+      el('div', { class: 'form-col' }, [
+        el('div', { class: 'dash-grid' }, [field('Channel', chan)]),
+        el('div', { class: 'wrap-kinds' }, kinds),
+        el('p', { class: 'hint small', text: 'Yearly recaps use a small monthly summary Nexus saves while a recap is turned on, since detailed activity is only kept for 90 days.' }),
+        el('div', { class: 'form-actions' }, [save]), msg
+      ]),
+      wrappedPreview(guild.name)
+    ])
+  ]));
+
+  const pick = segmented(WRAPPED_KINDS.map(k => [k[0], k[3]]), 'weekly', 'Which recap');
+  const post = el('button', { class: 'btn btn-outline', type: 'button', text: '📦 Post now' });
+  const postMsg = status();
+  post.addEventListener('click', async () => {
+    if (!w.channel && !chan.value) return postMsg.set('Pick a channel and save first.', 'bad');
+    await run(post, postMsg, () => send('POST', guildPath(guild.id, '/wrapped/post'), { cadence: pick.value }), 'Posted. Check the Wrapped channel.');
+  });
+  main.appendChild(section('a-wrapped-now', 'Post now', 'Post a recap to the saved channel right away, without waiting. You can do this once every 10 minutes.', [
+    pick, el('div', { class: 'form-actions' }, [post]), postMsg
+  ]));
 }
 
 function buildSubscriptions(main, guild) {
