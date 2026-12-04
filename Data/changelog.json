@@ -88,5 +88,11 @@
     "type": "new",
     "date": "2026-12-02",
     "text": "Polls are made in the dashboard, then Nexus posts them in your server and member vote with buttons.\n- Poll Features:\n  - Up to 20 options with emojis.\n  - Anonymous mode: nobody can see who voted for what.\n  - Hide results, votes stay secret until the poll ends.\n  - Final votes: once someone votes, they can't change their vote.\n  - Require or block roles, or set a minimum account age or time in the server.\n  - Weighable votes, let roles like boosters count as more than one vote\n  - Add a description, an image and a color with a ping role when the poll goes up\n  - Edit after posting, and get a bar or pie chart of the results when it ends\n- Dashboard redesign\n  - Full-width layout: pages now use the whole screen\n  - New Overview page: see how much of Nexus is set up, plus your server's stats and the last 7 days of activity\n  - Grouped sidebar, and press / to search for any setting\n- Privacy\n  - Anonymous votes are deleted when the poll ends, and only the totals are kept.\n  - Ended polls are deleted automatically after 90 days."
+  },
+  {
+    "title": "Version 1.8.1",
+    "type": "new",
+    "date": "2026-12-03",
+    "text": "- Nexus can now listen to more than one prefix per server. Use -prefix add and -prefix remove, or manage them in the dashboard.\n- New per-plan limits for prefixes, blocked links, and more: full chart is on the Premium page.\n- Some free limits are lower now: blocked links (75), honeypot whitelist roles (10), ticket categories (10) and active polls (5).\n- Dashboard page titles no longer show the server name at the top."
   }
 ]
