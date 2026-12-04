@@ -34,20 +34,21 @@
 <main class="wrap">
 
   <section class="plans" id="plans" aria-label="Plans">
-    <article class="plan">
+    <article class="plan plan-free">
       <div class="plan-top">
         <span class="plan-ico" aria-hidden="true">💜</span>
-        <div><h2>Free</h2><p>Everything Nexus does.</p></div>
+        <div><h2>Free</h2><p>Everything Nexus does today.</p></div>
       </div>
       <div class="plan-price"><b>$0</b><span>/mo</span></div>
       <p class="plan-billed">Free forever</p>
       <a class="btn btn-outline plan-btn" data-link="invite" href="#" target="_blank" rel="noopener">Add to Discord</a>
+      <p class="plan-list-head">What you get</p>
       <ul class="plan-list">
         <li>Moderation with cases, notes and appeals</li>
         <li>Automod, link blocking and honeypot</li>
         <li>Server logging</li>
         <li>Tickets with transcripts</li>
-        <li>Giveaways with entry rules</li>
+        <li>Giveaways and polls</li>
         <li>Auto-roles, including timed roles</li>
         <li>Server stats and charts</li>
         <li>12 games</li>
@@ -55,33 +56,76 @@
         <li>Command permissions</li>
         <li>Web dashboard</li>
         <li>Unlimited servers</li>
+        <li class="no">Live text translation</li>
+        <li class="no">AI moderation</li>
+        <li class="no">Server snapshots</li>
+        <li class="no">Dashboard themes</li>
       </ul>
     </article>
 
-    <article class="plan">
+    <article class="plan plan-plus">
+      <span class="plan-ribbon">Best value</span>
       <div class="plan-top">
         <span class="plan-ico" aria-hidden="true">⭐</span>
-        <div><h2>Plus <span class="plan-tag">Coming soon</span></h2><p>Higher limits.</p></div>
+        <div><h2>Plus <span class="plan-tag">Coming soon</span></h2><p>More room, plus AI and safety tools.</p></div>
       </div>
       <div class="plan-price"><b data-monthly="$4.99" data-yearly="$3.99">$3.99</b><span>/mo</span></div>
       <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$47.88 billed yearly, per server">$47.88 billed yearly, per server</p>
       <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
-      <p class="plan-later">Features coming soon.</p>
+      <p class="plan-list-head">Everything in Free, plus</p>
+      <ul class="plan-list">
+        <li>Live text translation</li>
+        <li>AI moderation</li>
+        <li>Server snapshots</li>
+        <li>Smart slowmode</li>
+        <li>Dashboard themes</li>
+        <li>Channel health scores</li>
+        <li>Ticket summaries</li>
+        <li>AI trivia</li>
+        <li>Stage tools</li>
+        <li>Higher <a class="inline" href="#limits">limits</a></li>
+      </ul>
     </article>
 
-    <article class="plan best">
+    <article class="plan plan-pro">
       <div class="plan-top">
         <span class="plan-ico" aria-hidden="true">👑</span>
-        <div><h2>Pro <span class="plan-tag">Coming soon</span></h2><p>The most room.</p></div>
+        <div><h2>Pro <span class="plan-tag">Coming soon</span></h2><p>The most room for big servers.</p></div>
       </div>
       <div class="plan-price"><b data-monthly="$9.99" data-yearly="$7.99">$7.99</b><span>/mo</span></div>
       <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$95.88 billed yearly, per server">$95.88 billed yearly, per server</p>
       <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
-      <p class="plan-later">Features coming soon.</p>
+      <p class="plan-list-head">Everything in Plus, plus</p>
+      <div class="plan-later">
+        <span class="plan-later-ico" aria-hidden="true">✨</span>
+        <b>Features coming soon</b>
+        <p>Pro gets the highest <a class="inline" href="#limits">limits</a> today, and its own features are on the way.</p>
+      </div>
     </article>
   </section>
 
   <p class="plan-custom">Want your own branded bot? <a class="inline" href="custombots.html">See Custom Bot →</a></p>
+
+  <section class="section" id="perks">
+    <div class="section-head center">
+      <h2>Premium perks</h2>
+      <p>Extras in the Nexus support server for anyone with Plus or Pro.</p>
+    </div>
+    <div class="plan-perks">
+      <div class="plan-perk">
+        <span class="plan-perk-ico" aria-hidden="true">🔮</span>
+        <div><h4>Access to leaks</h4><p>See sneak peeks of new features before anyone else.</p></div>
+      </div>
+      <div class="plan-perk">
+        <span class="plan-perk-ico" aria-hidden="true">🔊</span>
+        <div><h4>Private Premium channels</h4><p>Text and voice channels in the support server, just for Premium members.</p></div>
+      </div>
+      <div class="plan-perk">
+        <span class="plan-perk-ico" aria-hidden="true">🏷️</span>
+        <div><h4>Premium role</h4><p>A role in the support server that shows you back Nexus.</p></div>
+      </div>
+    </div>
+  </section>
 
   <section class="section" id="limits">
     <div class="section-head center">
@@ -124,7 +168,10 @@
       <h2>Frequently asked questions</h2>
       <p>Still stuck? Email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
     </div>
-    <div class="don-faq plan-faq">
+    <div class="plan-faq">
+      <input class="search" type="search" data-filter-for="plan-faq-root" placeholder="Search the FAQ" autocomplete="off" aria-label="Search the FAQ">
+      <div id="plan-faq-root">
+      <h3 class="faq-group">The plans</h3>
       <details class="faq">
         <summary>Will anything I use now become paid?</summary>
         <div class="a"><p>No. Everything Nexus does today stays free. Premium only adds extra room and new features on top.</p></div>
@@ -133,6 +180,15 @@
         <summary>Is Premium per server?</summary>
         <div class="a"><p>Yes. Each plan covers one server. If you want Premium in two servers, you'd get two plans.</p></div>
       </details>
+      <details class="faq">
+        <summary>How do I get the Premium perks?</summary>
+        <div class="a"><p>Join the <a class="inline" data-link="support" href="#" target="_blank" rel="noopener">support server</a> with the Discord account that bought the plan. Once Premium launches, that account gets the Premium role and access to the private channels.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does Custom Bot include Premium?</summary>
+        <div class="a"><p>No. Custom Bot only changes how the bot looks, like its name and avatar. It's a separate plan. <a class="inline" href="custombots.html">Learn about Custom Bot</a>.</p></div>
+      </details>
+      <h3 class="faq-group">Billing</h3>
       <details class="faq">
         <summary>Can I cancel anytime?</summary>
         <div class="a"><p>Yes. You can cancel from your <a class="inline" href="purchases.html">Purchases page</a>. Your server keeps Premium until the end of the period you've paid for.</p></div>
@@ -147,12 +203,9 @@
       </details>
       <details class="faq">
         <summary>What happens if my plan ends?</summary>
-        <div class="a"><p>Your server goes back to the free plan. Your settings are kept, and anything over the free limits is paused, not deleted.</p></div>
+        <div class="a"><p>Your server goes back to the free plan. Nothing is deleted, and anything you already set up keeps working. You just can't add more until you're back under the free <a class="inline" href="#limits">limits</a>.</p></div>
       </details>
-      <details class="faq">
-        <summary>Does Custom Bot include Premium?</summary>
-        <div class="a"><p>No. Custom Bot only changes how the bot looks, like its name and avatar. It's a separate plan. <a class="inline" href="custombots.html">Learn about Custom Bot</a>.</p></div>
-      </details>
+      </div>
     </div>
   </section>
 
