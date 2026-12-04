@@ -1386,7 +1386,7 @@ Roles that can always use it: @Helpers</div></div>
     </tbody>
   </table>
   </div>
-  <p>The dashboard shows a live preview of the post as you type. A server can have <strong>up to 5 giveaways</strong> running, paused or scheduled at once.</p>
+  <p>The dashboard shows a live preview of the post as you type. A server can have <strong>up to 5 giveaways</strong> running, paused or scheduled at once, or more with Premium. See <a class="inline" href="premium.html#limits">Limits</a>.</p>
   <div class="chat">
     <div class="line bot"><span class="who">Nexus</span><div>@Giveaway Pings
 🎉 Giveaway!
@@ -1801,16 +1801,20 @@ Translated with Google Translate</div></div>
   <p>The order is the language you're translating <em>from</em>, the language you want, then the text. The text can be up to 1,000 characters, and Nexus tells you if it's too long. If a language name isn't recognised, Nexus asks you to check both names.</p>
 
   <h2>Prefix</h2>
-  <p>The prefix is the character you type before a command. It starts as <code>-</code>, and you can always mention Nexus instead (<code>@Nexus ping</code>).</p>
+  <p>The prefix is the character you type before a command. It starts as <code>-</code>, and you can always mention Nexus instead (<code>@Nexus ping</code>). A server can have more than one prefix, and Nexus answers to all of them.</p>
   <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-prefix set !</div></div>
-    <div class="line bot"><span class="who">Nexus</span><div>Done. My prefix here is now `!`.</div></div>
+    <div class="line you"><span class="who">You</span><div>-prefix add !</div></div>
+    <div class="line bot"><span class="who">Nexus</span><div>Added `!`. My prefixes here are now `-`, `!`.</div></div>
   </div>
   <ul>
-    <li><code>-prefix</code> shows the current prefix. Anyone can ask.</li>
-    <li><code>-prefix set [prefix]</code> changes it, and needs <strong>Manage Server</strong>.</li>
+    <li><code>-prefix</code> shows the server's prefixes. Anyone can ask.</li>
+    <li><code>-prefix add [prefix]</code> adds another prefix.</li>
+    <li><code>-prefix remove [prefix]</code> removes one. The last prefix can't be removed.</li>
+    <li><code>-prefix set [prefix]</code> replaces every prefix with just this one.</li>
+    <li>Adding, removing and setting need <strong>Manage Server</strong>. You can also do it on the dashboard under <strong>General</strong>.</li>
     <li>A prefix can be up to <strong>5 characters</strong>, with no spaces, and it can't start with <code>&lt;</code>.</li>
-    <li>The prefix is per server, so changing it doesn't affect any other server.</li>
+    <li>A server can have up to 3 prefixes on the free plan, 5 on Plus and 10 on Pro. See <a class="inline" href="premium.html#limits">Limits</a>.</li>
+    <li>Prefixes are per server, so changing them doesn't affect any other server.</li>
   </ul>
   <div class="callout warn">If the prefix clashes with another bot, change Nexus's rather than guessing. And if you ever forget the new one, mention Nexus with <code>@Nexus prefix</code> and it will tell you.</div>
   <p>Throughout these docs, commands are written with the default <code>-</code>.</p>
