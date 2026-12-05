@@ -4,28 +4,28 @@
       "title": "Restarting",
       "status": "maintenance",
       "date": "2026-11-19",
-      "message": "Bot will sometimes shut on and off, Nexus us currently being tested for different"
+      "message": "Nexus is being tested ahead of the next update, so it may restart now and then."
     },
     {
       "title": "Finished",
       "status": "resolved",
       "date": "2026-11-20",
-      "message": "All testing is finished as the recent 1.4 update was released"
+      "message": "Testing is done and the 1.4 update is out."
     },
     {
       "title": "Hosting Outage",
-      "status": "identified",
+      "status": "resolved",
       "date": "2026-11-28",
-      "ends": "2026-11-28",
-      "message": "Out hosting service, Wispbyte currently has some nodes down including the one Nexus is running on.",
+      "ends": "2026-11-29",
+      "message": "Our host, Wispbyte, had some nodes down, including the one Nexus runs on.",
       "updates": [
         {
           "date": "2026-11-28",
-          "text": "Nexus is back online though the dashboard is still in this outage."
+          "text": "Nexus is back online. The dashboard is still down."
         },
         {
           "date": "2026-11-29",
-          "text": "Nexus is back online! Out hosting site is back up."
+          "text": "Everything is back up, dashboard included."
         }
       ]
     }
