@@ -4,7 +4,7 @@ const DATA = UP + '../Data/';
 const siteHref = href => (!href || /^(https?:|mailto:|#)/i.test(href)) ? href : UP + href;
 
 const NEXUS = {
-  invite:  'https://discord.com/oauth2/authorize?client_id=1516923666787602725&permissions=8&integration_type=0&scope=bot',
+  invite:  'https://discord.com/oauth2/authorize?client_id=1516923666787602725&permissions=1460557835510&integration_type=0&scope=bot+applications.commands',
   support: 'https://discord.gg/grVrz6TrsY',
   topgg:   'https://top.gg/bot/1516923666787602725',
   kofi:    'https://ko-fi.com/fishthe4th',
@@ -12,6 +12,14 @@ const NEXUS = {
 };
 
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function safeDecode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch (e) {
+    return '';
+  }
+}
 
 function el(tag, attrs, kids) {
   const e = document.createElement(tag);
@@ -573,7 +581,7 @@ function initFeatures() {
   root.addEventListener('click', e => {
     const a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a || !root.contains(a)) return;
-    const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    const id = safeDecode(a.getAttribute('href').slice(1));
     if (ids.indexOf(id) < 0) return;
     e.preventDefault();
     show(id, { write: true, scroll: true });
@@ -591,10 +599,10 @@ function initFeatures() {
   });
 
   window.addEventListener('hashchange', () => {
-    show(decodeURIComponent((location.hash || '').slice(1)), {});
+    show(safeDecode((location.hash || '').slice(1)), {});
   });
 
-  const start = decodeURIComponent((location.hash || '').slice(1));
+  const start = safeDecode((location.hash || '').slice(1));
   show(ids.indexOf(start) >= 0 ? start : ids[0], {});
   if (ids.indexOf(start) >= 0) {
     setTimeout(() => window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - 84), behavior: 'auto' }), 60);
@@ -1165,7 +1173,7 @@ function initDocs() {
   }
 
   function route() {
-    const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    const raw = safeDecode(location.hash.replace(/^#\/?/, ''));
     const parts = raw.split('/');
     const first = parts[0];
     if (first === 'privacy') { location.replace(siteHref('privacy.html')); return; }
