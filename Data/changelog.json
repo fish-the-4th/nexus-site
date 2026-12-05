@@ -94,5 +94,11 @@
     "type": "new",
     "date": "2026-12-03",
     "text": "- Nexus can now listen to more than one prefix per server. Use -prefix add and -prefix remove, or manage them in the dashboard.\n- New per-plan limits for prefixes, blocked links, and more: full chart is on the Premium page.\n- Some free limits are lower now: blocked links (75), honeypot whitelist roles (10), ticket categories (10) and active polls (5).\n- Dashboard page titles no longer show the server name at the top."
+  },
+  {
+    "title": "Version 1.8.2",
+    "type": "fix",
+    "date": "2026-12-05",
+    "text": "- New: A wrapped (Like Spotify wrapped) that shows the stats of your server, a hall of fame for your starboard, and an updated overview page in the dashboard.\n- Security: Nexus can't be made to mass-ping, and has updated packages.\n- Privacy: private channels stay out of stats, Wrapped, Hall of Fame and the starboard.\n- Website: the dashboard has a new API address and the site is HTTPS only.\n- Moderation: lock and unlock keep channel permissions and timed bans lift reliably.\n- Fixes: ticket limits, Hangman fixes, chart fixes and more cooldowns."
   }
 ]
