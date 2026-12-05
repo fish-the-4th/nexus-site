@@ -8,7 +8,7 @@ const NEXUS = {
   support: 'https://discord.gg/grVrz6TrsY',
   topgg:   'https://top.gg/bot/1516923666787602725',
   kofi:    'https://ko-fi.com/fishthe4th',
-  api:     'https://nexus-bot.wispbyte.org'
+  api:     'https://api.nexusbothq.com'
 };
 
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
