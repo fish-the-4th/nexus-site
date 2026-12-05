@@ -4,7 +4,7 @@ if (FRAMED) {
   try { window.top.location.replace(window.location.href); } catch (e) {}
 }
 
-const DASH_API = 'https://nexus-bot.wispbyte.org';
+const DASH_API = 'https://api.nexusbothq.com';
 const TOKEN_KEY = 'nexus_dash_token';
 
 function dashRoot() { return document.getElementById('dash-root'); }
