@@ -154,6 +154,16 @@
       "tags": [
         "Misc"
       ]
+    },
+    {
+      "name": "Custom Commands",
+      "description": "A custom command editor where you could customize your own commands using a coding language similar to Python.",
+      "status": "consideration"
+    },
+    {
+      "name": "Automations",
+      "description": "Automate your Discord server with simple to use automations, welcome a user or send a message when a user boosts the server, the customization is up to you.",
+      "status": "consideration"
     }
   ]
 }
