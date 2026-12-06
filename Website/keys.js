@@ -16,7 +16,7 @@ const KM_GRANT_STATES = {
   replaced: ['Replaced', 'muted'],
   deleted: ['Removed', 'bad']
 };
-const KM_LOG_WORDS = { create: 'Made', redeem: 'Redeemed', freeze: 'Frozen', unfreeze: 'Unfrozen', revoke: 'Revoked', extend: 'Extended', forever: 'Made forever', edit: 'Edited', remove: 'Removed', delete: 'Deleted' };
+const KM_LOG_WORDS = { create: 'Made', redeem: 'Redeemed', freeze: 'Frozen', unfreeze: 'Unfrozen', revoke: 'Revoked', extend: 'Extended', forever: 'Made forever', edit: 'Edited', remove: 'Removed', delete: 'Deleted', badpin: 'Wrong security code' };
 const KM_LOGIN_ERRORS = {
   state: 'That login attempt expired or did not match. Please try again.',
   denied: 'Login was cancelled.',
@@ -175,11 +175,6 @@ function kmCreateCard() {
   const label = el('input', { class: 'search', type: 'text', maxlength: String(lim.label), placeholder: 'e.g. For Sam (mod team)' });
   const only = el('input', { class: 'search', type: 'text', maxlength: '21', placeholder: 'Anyone can use it', inputmode: 'numeric' });
   const within = el('input', { class: 'search', type: 'number', min: '1', max: String(lim.days), placeholder: 'No deadline', inputmode: 'numeric' });
-  const dm = el('input', { type: 'checkbox', id: 'km-dm' });
-  const dmRow = el('label', { class: 'km-check', for: 'km-dm' }, [dm, el('span', { text: 'Send the key to them in a Discord DM from Nexus' })]);
-  const syncDm = () => { const ok = /^\d{15,21}$/.test(only.value.trim()); dm.disabled = !ok; if (!ok) dm.checked = false; dmRow.classList.toggle('off', !ok); };
-  only.addEventListener('input', syncDm);
-  syncDm();
   const make = el('button', { class: 'btn btn-primary', type: 'button', text: 'Make keys' });
   const msg = el('p', { class: 'pm-saved', role: 'status' });
   make.addEventListener('click', async () => {
@@ -196,10 +191,9 @@ function kmCreateCard() {
         count: count.value.trim() || '1',
         label: label.value,
         only_user: only.value.trim(),
-        redeem_within: within.value.trim(),
-        dm: dm.checked
+        redeem_within: within.value.trim()
       }) });
-      KM.fresh = { codes: Array.isArray(out.codes) ? out.codes : [], dm: out.dm || null };
+      KM.fresh = { codes: Array.isArray(out.codes) ? out.codes.filter(c => c && typeof c.key === 'string' && typeof c.security_code === 'string') : [] };
       label.value = '';
       KM.busy = false;
       await kmLoad();
@@ -223,7 +217,6 @@ function kmCreateCard() {
       kmField('Only for this Discord user ID', only, 'Nobody else can use it, even if it leaks.'),
       kmField('Must be redeemed within (days)', within, 'Empty means no deadline.')
     ]),
-    dmRow,
     el('div', { class: 'pm-actions' }, [make]),
     msg
   ]);
@@ -232,20 +225,25 @@ function kmCreateCard() {
 function kmFreshCard() {
   if (!KM.fresh || !KM.fresh.codes.length) return null;
   const codes = KM.fresh.codes;
-  const rows = codes.map(c => {
-    const copy = el('button', { class: 'pm-icon-btn', type: 'button', 'aria-label': 'Copy key #' + c.id }, [svgIcon('copy')]);
-    copy.addEventListener('click', async () => { await copyText(c.code); kmNotice('Copied key #' + c.id + '.'); });
-    return el('li', { class: 'km-code-row' }, [el('code', { text: c.code }), el('small', { text: '#' + c.id }), copy]);
-  });
-  const all = kmButton(codes.length > 1 ? 'Copy all ' + codes.length : 'Copy key', '', async () => { await copyText(codes.map(c => c.code).join('\n')); kmNotice('Copied.'); });
+  const both = c => 'Key: ' + c.key + '\nSecurity code: ' + c.security_code;
+  const copyBtn = (label, value, done) => {
+    const b = el('button', { class: 'pm-icon-btn', type: 'button', 'aria-label': label }, [svgIcon('copy')]);
+    b.addEventListener('click', async () => { await copyText(value); kmNotice(done); });
+    return b;
+  };
+  const rows = codes.map(c => el('li', { class: 'km-code-row' }, [
+    el('small', { class: 'km-code-id', text: '#' + c.id }),
+    el('span', { class: 'km-code-part' }, [el('small', { text: 'Key' }), el('code', { text: c.key }), copyBtn('Copy key #' + c.id, c.key, 'Copied key #' + c.id + '.')]),
+    el('span', { class: 'km-code-part km-code-pin' }, [el('small', { text: 'Security code' }), el('code', { text: c.security_code }), copyBtn('Copy security code for key #' + c.id, c.security_code, 'Copied the security code for key #' + c.id + '.')]),
+    copyBtn('Copy key and security code #' + c.id, both(c), 'Copied key #' + c.id + ' with its security code.')
+  ]));
+  const all = kmButton(codes.length > 1 ? 'Copy all ' + codes.length : 'Copy both', '', async () => { await copyText(codes.map(both).join('\n\n')); kmNotice('Copied.'); });
   const done = kmButton('I saved them', '', () => { KM.fresh = null; kmDraw(); });
-  const dmText = { sent: 'Nexus sent the key to them in a DM.', closed: 'Nexus could not DM them because their DMs are closed. Send it yourself.', failed: 'Nexus could not DM them. Send it yourself.' }[KM.fresh.dm];
   return el('section', { class: 'pm-card km-fresh' }, [
-    el('div', { class: 'pm-head' }, [el('h2', { text: codes.length > 1 ? 'Your new keys' : 'Your new key' }), el('p', { text: 'Copy them now. For safety, Nexus only keeps a scrambled copy, so the full key is never shown again.' })]),
-    dmText ? el('p', { class: 'pm-notice ' + (KM.fresh.dm === 'sent' ? 'good' : 'warn') }, [el('span', { text: dmText })]) : null,
+    el('div', { class: 'pm-head' }, [el('h2', { text: codes.length > 1 ? 'Your new keys' : 'Your new key' }), el('p', { text: 'Copy them now. Nexus only keeps a scrambled copy, so they are never shown again, not even to you. Leaving or reloading this page hides them. Give the key and its security code to the person in a private message.' })]),
     el('ul', { class: 'km-codes' }, rows),
     el('div', { class: 'pm-actions' }, [all, done])
-  ].filter(Boolean));
+  ]);
 }
 
 function kmMatches(k) {
@@ -253,7 +251,7 @@ function kmMatches(k) {
   if (KM.filter !== 'all' && KM.filter !== 'live' && k.state !== KM.filter) return false;
   const q = KM.query;
   if (!q) return true;
-  const hay = ['#' + k.id, k.hint, k.label, k.tier, k.only_user ? k.only_user.id + ' ' + (k.only_user.name || '') : '']
+  const hay = ['#' + k.id, k.label, k.tier, k.only_user ? k.only_user.id + ' ' + (k.only_user.name || '') : '']
     .concat(k.grants.map(g => [g.guild_id, g.guild_name, g.user_id, g.user_name].join(' '))).join(' ').toLowerCase();
   return hay.indexOf(q) >= 0;
 }
@@ -354,7 +352,7 @@ function kmKeyCard(k) {
   return el('article', { class: 'pm-sub km-key' + (revoked ? ' ended' : '') }, [
     el('div', { class: 'pm-sub-head' }, [
       el('span', { class: 'pm-ico plan-' + k.tier }, [svgIcon('key')]),
-      el('span', { class: 'pm-what' }, [el('b', { text: (k.label || 'Key') + ' · #' + k.id }), el('small', { class: 'km-hint', text: k.hint })]),
+      el('span', { class: 'pm-what' }, [el('b', { text: (k.label || 'Key') + ' · #' + k.id }), el('small', { class: 'km-hint' + (k.bad_pins > 0 ? ' bad' : ''), text: k.bad_pins > 0 ? k.bad_pins + ' wrong security code' + (k.bad_pins === 1 ? '' : 's') + ' tried' : 'Key #' + k.id })]),
       el('span', { class: 'pm-pills' }, [el('span', { class: 'pm-pill info', text: KM_TIERS[k.tier] || k.tier }), kmPill(KM_KEY_STATES, k.state)])
     ]),
     el('div', { class: 'pm-facts' }, facts.map(f => el('div', { class: 'pm-stat' }, [el('small', { text: f[0] }), el('b', { class: 'km-fact', text: f[1] })]))),
@@ -439,6 +437,8 @@ async function initKeys() {
   kmRoot().replaceChildren(skeleton(4));
   kmLoad();
 }
+
+window.addEventListener('pagehide', () => { KM.fresh = null; const box = document.querySelector('.km-fresh'); if (box) box.remove(); });
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initKeys);
 else initKeys();
