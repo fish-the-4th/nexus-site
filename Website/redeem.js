@@ -101,31 +101,32 @@ function rdServerOptions(select) {
   });
 }
 
-function rdFormatCode(raw) {
-  let clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (clean.indexOf('NEXUS') === 0) clean = clean.slice(5);
-  clean = clean.slice(0, 20);
-  const parts = clean.match(/.{1,5}/g) || [];
-  return parts.length ? 'NEXUS-' + parts.join('-') : '';
-}
+const RD_KEY_CHAR = '[A-HJKMNP-Za-kmnp-z2-9!@#$%&*+=?]';
+const RD_KEY = new RegExp('^' + RD_KEY_CHAR + '{5}(?:-' + RD_KEY_CHAR + '{5}){5}$');
+const RD_PIN = /^[0-9]{3}$/;
 
 function rdForm() {
   const select = el('select', { class: 'search rd-select', id: 'rd-server', 'aria-label': 'Server' });
   rdServerOptions(select);
   select.addEventListener('change', () => { RD.guild = select.value || null; });
-  const code = el('input', { class: 'search rd-code', id: 'rd-code', type: 'text', placeholder: 'NEXUS-XXXXX-XXXXX-XXXXX-XXXXX', maxlength: '40', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', 'aria-label': 'Key' });
-  code.addEventListener('blur', () => { code.value = rdFormatCode(code.value); });
+  const code = el('input', { class: 'search rd-code', id: 'rd-code', type: 'text', placeholder: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX', maxlength: '35', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Key' });
+  code.addEventListener('input', () => { if (/\s/.test(code.value)) code.value = code.value.replace(/\s+/g, ''); });
+  const pin = el('input', { class: 'search rd-code rd-pin', id: 'rd-pin', type: 'password', inputmode: 'numeric', pattern: '[0-9]*', placeholder: '000', maxlength: '3', autocomplete: 'off', 'aria-label': 'Security code' });
+  pin.addEventListener('input', () => { const v = pin.value.replace(/[^0-9]/g, '').slice(0, 3); if (v !== pin.value) pin.value = v; });
   const msg = el('p', { class: 'pm-saved rd-msg', role: 'status' });
   const go = el('button', { class: 'btn btn-primary btn-lg rd-go', type: 'button', text: 'Redeem key' });
-  const submit = () => rdRedeem(select, code, go, msg);
+  const submit = () => rdRedeem(select, code, pin, go, msg);
   go.addEventListener('click', submit);
-  code.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  [code, pin].forEach(input => input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }));
   const kids = [
     el('div', { class: 'pm-head' }, [el('h2', { text: 'Use a key' }), el('p', { text: 'You need to own the server or be an admin in it, and Nexus needs to be in it.' })]),
     el('label', { class: 'rd-label', for: 'rd-server', text: 'Server' }),
     select,
     el('label', { class: 'rd-label', for: 'rd-code', text: 'Key' }),
     code,
+    el('p', { class: 'pm-note rd-hint', text: 'Type it exactly as you got it. Capital and small letters count.' }),
+    el('label', { class: 'rd-label', for: 'rd-pin', text: 'Security code' }),
+    pin,
     go,
     msg
   ];
@@ -135,20 +136,22 @@ function rdForm() {
   return el('section', { class: 'pm-card rd-card' }, kids);
 }
 
-async function rdRedeem(select, code, go, msg) {
+async function rdRedeem(select, code, pin, go, msg) {
   if (RD.busy) return;
   const gid = select.value;
-  const value = rdFormatCode(code.value);
-  code.value = value;
+  const value = code.value.trim();
+  const secret = pin.value.trim();
   msg.className = 'pm-saved rd-msg';
   if (!RD_ID.test(gid)) { msg.classList.add('bad'); msg.textContent = 'Pick a server first.'; select.focus(); return; }
-  if (value.length !== 29) { msg.classList.add('bad'); msg.textContent = 'Keys look like NEXUS-XXXXX-XXXXX-XXXXX-XXXXX.'; code.focus(); return; }
+  if (!RD_KEY.test(value)) { msg.classList.add('bad'); msg.textContent = 'Keys are 6 groups of 5 characters, like XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX.'; code.focus(); return; }
+  if (!RD_PIN.test(secret)) { msg.classList.add('bad'); msg.textContent = 'The security code is 3 numbers.'; pin.focus(); return; }
   RD.busy = true;
   go.disabled = true;
   go.textContent = 'Checking...';
   msg.textContent = '';
+  pin.value = '';
   try {
-    const out = await rdFetch('/api/guilds/' + gid + '/premium/redeem', { method: 'POST', body: JSON.stringify({ code: value }) });
+    const out = await rdFetch('/api/guilds/' + gid + '/premium/redeem', { method: 'POST', body: JSON.stringify({ code: value, security_code: secret }) });
     code.value = '';
     const tier = RD_TIERS[out.tier] || 'Premium';
     const until = out.ends_at ? ' until ' + rdDate(out.ends_at) : ' with no end date';
