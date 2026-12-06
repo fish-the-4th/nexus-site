@@ -1466,6 +1466,43 @@ details.faq .a li { margin: 3px 0; }
 .pm-modal-actions { margin-top: 18px; }
 @keyframes pm-fade { from { opacity: 0; } }
 @keyframes pm-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+[data-soon][hidden], [data-live][hidden] { display: none !important; }
+.plan-btn:disabled { opacity: 1; }
+.buy-panel { width: min(540px, 100%); }
+.buy-lead { margin: 12px 0 18px; color: var(--muted); font-size: 14.5px; }
+.buy-msg { margin: 0 0 14px; font-size: 14px; }
+.buy-wide { width: 100%; justify-content: center; }
+.buy-account { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); }
+.buy-account img, .buy-account .pm-avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; object-fit: cover; }
+.buy-account small { display: block; font-size: 11.5px; color: var(--muted); }
+.buy-account b { display: block; font-size: 14.5px; }
+.buy-link { margin-left: auto; padding: 6px 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+.buy-link:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.buy-label { margin: 18px 0 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.buy-panel .buy-period { display: flex; margin-top: 0; }
+.buy-search { width: 100%; margin-bottom: 8px; }
+.buy-servers { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; padding: 2px; }
+.buy-server { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.buy-server:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .03); }
+.buy-server input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.buy-server:has(input:checked) { border-color: var(--blurple); background: rgba(88, 101, 242, .1); }
+.buy-server:has(input:focus-visible) { outline: 2px solid var(--blurple); outline-offset: 2px; }
+.buy-server img, .buy-initial { width: 36px; height: 36px; border-radius: 10px; flex: none; object-fit: cover; }
+.buy-initial { display: flex; align-items: center; justify-content: center; background: var(--bg-hover); font-weight: 700; color: var(--soft); }
+.buy-what { min-width: 0; flex: 1; }
+.buy-what b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buy-what small { display: block; font-size: 12px; color: var(--muted); }
+.buy-tick { width: 18px; height: 18px; flex: none; border: 1.5px solid var(--line-strong); border-radius: 50%; transition: border-color .15s ease, box-shadow .15s ease; }
+.buy-server:has(input:checked) .buy-tick { border-color: var(--blurple); box-shadow: inset 0 0 0 4px var(--bg-raised), inset 0 0 0 9px var(--blurple); }
+.buy-none, .buy-status { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+.buy-empty { padding: 18px; border: 1px dashed var(--line-strong); border-radius: 12px; text-align: center; }
+.buy-empty p { margin: 6px 0 14px; font-size: 14px; color: var(--muted); }
+.buy-have { margin-top: 12px; padding: 12px 14px; border: 1px solid rgba(79, 195, 224, .35); border-radius: 12px; background: rgba(79, 195, 224, .07); font-size: 14px; }
+.buy-have p { margin-top: 4px; color: var(--muted); }
+.buy-sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 18px 0 14px; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
+.buy-sum-for { min-width: 0; font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+.buy-sum-for small { display: block; font-size: 12px; color: var(--muted); }
+.buy-sum > b { flex: none; font-size: 22px; font-variant-numeric: tabular-nums; }
 @media (max-width: 1100px) {
   .pm-stats.pm-stats-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pm-stats-5 .pm-stat { grid-column: span 2; }
