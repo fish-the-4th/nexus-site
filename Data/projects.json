@@ -9,14 +9,6 @@
       ]
     },
     {
-      "name": "Welcome & Goodbye Messages",
-      "description": "Messages can be set up to send when a user joins the server, messages can also be setup for when a user leaves.",
-      "status": "development",
-      "tags": [
-        "Misc."
-      ]
-    },
-    {
       "name": "Slash Commands",
       "description": "Allow all commands to be supported through the in-built slash commands.",
       "status": "launched",
@@ -163,7 +155,7 @@
     {
       "name": "Automations",
       "description": "Automate your Discord server with simple to use automations, welcome a user or send a message when a user boosts the server, the customization is up to you.",
-      "status": "consideration"
+      "status": "development"
     }
   ]
 }
