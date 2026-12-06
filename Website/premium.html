@@ -20,7 +20,7 @@
   <div class="wrap">
     <p class="eyebrow">Premium · Plans</p>
     <h1 class="plan-title">Plans for <span class="gradient-text">every server</span>.</h1>
-    <p>Nexus is free for everything it does today. Premium is on its way, and it's billed per server.</p>
+    <p data-live-text="Nexus is free for everything it does today. Premium adds more on top, billed per server.">Nexus is free for everything it does today. Premium is on its way, and it's billed per server.</p>
     <div class="period-row">
       <div class="period" role="group" aria-label="Billing period">
         <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
@@ -63,15 +63,15 @@
       </ul>
     </article>
 
-    <article class="plan plan-plus">
+    <article class="plan plan-plus" data-total-monthly="$4.99 a month" data-total-yearly="$47.88 a year">
       <span class="plan-ribbon">Best value</span>
       <div class="plan-top">
         <span class="plan-ico" aria-hidden="true">⭐</span>
-        <div><h2>Plus <span class="plan-tag">Coming soon</span></h2><p>More room, plus AI and safety tools.</p></div>
+        <div><h2>Plus <span class="plan-tag" data-soon>Coming soon</span></h2><p>More room, plus AI and safety tools.</p></div>
       </div>
       <div class="plan-price"><b data-monthly="$4.99" data-yearly="$3.99">$3.99</b><span>/mo</span></div>
       <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$47.88 billed yearly, per server">$47.88 billed yearly, per server</p>
-      <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
+      <button type="button" class="btn plan-btn plan-soon" data-buy="plus" disabled>Coming soon</button>
       <p class="plan-list-head">Everything in Free, plus</p>
       <ul class="plan-list">
         <li>Live text translation</li>
@@ -87,14 +87,14 @@
       </ul>
     </article>
 
-    <article class="plan plan-pro">
+    <article class="plan plan-pro" data-total-monthly="$9.99 a month" data-total-yearly="$95.88 a year">
       <div class="plan-top">
         <span class="plan-ico" aria-hidden="true">👑</span>
-        <div><h2>Pro <span class="plan-tag">Coming soon</span></h2><p>The most room for big servers.</p></div>
+        <div><h2>Pro <span class="plan-tag" data-soon>Coming soon</span></h2><p>The most room for big servers.</p></div>
       </div>
       <div class="plan-price"><b data-monthly="$9.99" data-yearly="$7.99">$7.99</b><span>/mo</span></div>
       <p class="plan-billed" data-monthly="Billed monthly, per server" data-yearly="$95.88 billed yearly, per server">$95.88 billed yearly, per server</p>
-      <span class="btn plan-btn plan-soon" aria-disabled="true">Coming soon</span>
+      <button type="button" class="btn plan-btn plan-soon" data-buy="pro" disabled>Coming soon</button>
       <p class="plan-list-head">Everything in Plus, and</p>
       <div class="plan-later">
         <span class="plan-later-ico" aria-hidden="true">✨</span>
@@ -130,7 +130,7 @@
   <section class="section" id="limits">
     <div class="section-head center">
       <h2>Limits</h2>
-      <p>Free limits apply today. Plus and Pro limits start when Premium launches. Anything not listed here is the same on every plan.</p>
+      <p data-live-text="A server gets its plan's limits as soon as it upgrades. Anything not listed here is the same on every plan.">Free limits apply today. Plus and Pro limits start when Premium launches. Anything not listed here is the same on every plan.</p>
     </div>
     <div class="limit-scroll">
       <table class="ref limits">
@@ -153,7 +153,7 @@
   <section class="section" id="how">
     <div class="section-head center">
       <h2>How it works</h2>
-      <p>Once Premium launches, upgrading a server takes about a minute.</p>
+      <p data-live-text="Upgrading a server takes about a minute.">Once Premium launches, upgrading a server takes about a minute.</p>
     </div>
     <div class="journey four">
       <div class="card"><h4>Log in</h4><p>Sign in with Discord on this page.</p></div>
@@ -209,7 +209,20 @@
     </div>
   </section>
 
-  <section class="section" id="premium-soon" style="padding-top:0">
+  <section class="section" id="premium-start" style="padding-top:0" data-live hidden>
+    <div class="soon">
+      <b>Premium</b>
+      <h2>Upgrade a server today</h2>
+      <p>Pick a plan, choose a server you manage and pay on Stripe. Premium turns on as soon as the payment goes through.</p>
+      <div class="actions" style="justify-content:center;margin-top:22px">
+        <button type="button" class="btn btn-primary" data-buy="plus">Get Plus</button>
+        <button type="button" class="btn btn-outline" data-buy="pro">Get Pro</button>
+      </div>
+      <p class="plan-legal"><a class="inline" href="terms.html">Terms</a> · <a class="inline" href="privacy.html">Privacy</a> · <a class="inline" href="refunds.html">Refunds</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="premium-soon" style="padding-top:0" data-soon>
     <div class="soon">
       <b>Coming soon</b>
       <h2>Premium is coming soon</h2>
