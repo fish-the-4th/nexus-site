@@ -1795,7 +1795,9 @@ table.ref.limits td:nth-child(2) { color: var(--text); font-variant-numeric: tab
 .rd-card .pm-head { margin-bottom: 6px; }
 .rd-label { font-size: 13px; font-weight: 600; color: var(--soft); margin-top: 6px; }
 .rd-select, .rd-code { width: 100%; }
-.rd-code { font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.rd-code { font-family: var(--mono); letter-spacing: .06em; }
+.rd-pin { max-width: 120px; letter-spacing: .3em; }
+.rd-hint { margin: -2px 0 2px; font-size: 12.5px; }
 .rd-go { margin-top: 10px; justify-self: start; }
 .km-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .km-field { display: grid; gap: 6px; align-content: start; }
@@ -1809,10 +1811,14 @@ table.ref.limits td:nth-child(2) { color: var(--text); font-variant-numeric: tab
 .km-fresh { border-color: rgba(59, 165, 93, .45); background: linear-gradient(180deg, rgba(59, 165, 93, .08), rgba(59, 165, 93, .02)); }
 .km-fresh .pm-notice { margin-bottom: 12px; }
 .km-codes { list-style: none; display: grid; gap: 8px; }
-.km-code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, .2); }
+.km-code-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, .2); }
 .km-code-row code { font-family: var(--mono); font-size: 15px; letter-spacing: .05em; overflow-wrap: anywhere; user-select: all; }
 .km-code-row small { color: var(--muted); font-size: 12px; }
-.km-hint { font-family: var(--mono); }
+.km-code-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-width: 0; }
+.km-code-part small { grid-column: 1 / -1; }
+.km-code-pin code { letter-spacing: .25em; }
+.km-hint.bad { color: #f0b232; }
+@media (max-width: 700px) { .km-code-row { grid-template-columns: minmax(0, 1fr); justify-items: start; } .km-code-part { width: 100%; } }
 .km-fact { font-size: 14.5px !important; overflow-wrap: anywhere; }
 .km-inline { display: inline-flex; align-items: center; gap: 6px; }
 .km-days { width: 120px; padding-top: 8px; padding-bottom: 8px; }
