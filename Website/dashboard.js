@@ -198,6 +198,7 @@ const DASH_ICONS = {
   ticket2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
   poll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M7.5 8.5h6M7.5 12h9M7.5 15.5h4"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  snap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>',
   recap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>'
 };
 
@@ -942,15 +943,22 @@ function buildMePrivacy(main) {
 
 const ADMIN_PAGES = {
   overview: { title: 'Overview', icon: 'dash', group: 'General', keys: 'home setup stats members', items: [] },
-  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefixes, time zones, the error log and who can use each command.', keys: 'prefix prefixes errors commands access permissions time zone timezone convert', items: [
+  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefixes, time zones, the error log, who can use each command and every change made from this dashboard.', keys: 'prefix prefixes errors commands access permissions time zone timezone convert dashboard log history changes audit', items: [
     { id: 'a-prefix', label: 'Prefixes' },
     { id: 'a-times', label: 'Time zones' },
     { id: 'a-errors', label: 'Error log' },
-    { id: 'a-access', label: 'Command access' }
+    { id: 'a-access', label: 'Command access' },
+    { id: 'a-dashlog', label: 'Dashboard log' }
   ] },
-  moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'What members are told when they are punished, roles that are immune, and every case and staff note.', keys: 'cases notes warn ban kick mute immune', items: [
+  snapshots: { title: 'Snapshots', icon: 'snap', group: 'General', lead: 'Save a copy of your roles, channels, permissions and Nexus settings, and put them back if something goes wrong.', keys: 'snapshot backup restore undo nuke raid rollback copy save', items: [
+    { id: 'a-snap-list', label: 'Your snapshots' },
+    { id: 'a-snap-auto', label: 'Automatic' },
+    { id: 'a-snap-restore', label: 'Restore' }
+  ] },
+  moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'What members are told when they are punished, roles that are immune, smart slowmode, and every case and staff note.', keys: 'cases notes warn ban kick mute immune slowmode slow mode', items: [
     { id: 'a-modsettings', label: 'Settings' },
     { id: 'a-immunity', label: 'Immune roles' },
+    { id: 'a-slowmode', label: 'Smart slowmode' },
     { id: 'a-cases', label: 'Case search' },
     { id: 'a-notes', label: 'Notes' }
   ] },
@@ -1007,6 +1015,7 @@ const ADMIN_BUILDERS = {
   overview: (m, g, d) => buildOverview(m, g, d),
   polls: (m, g, d) => buildPolls(m, g, d),
   general: (m, g, d) => buildGeneral(m, g, d),
+  snapshots: (m, g, d) => buildSnapshots(m, g, d),
   moderation: (m, g, d) => buildModeration(m, g, d),
   automod: (m, g, d) => buildAutomod(m, g, d),
   tickets: (m, g, d) => buildTickets(m, g, d),
@@ -1191,6 +1200,418 @@ function buildGeneral(main, guild, data) {
   accPanel.appendChild(list);
   main.appendChild(accPanel);
   draw();
+
+  main.appendChild(dashLogSection(guild));
+}
+
+function planLock(title, plan, what) {
+  const need = (plan && plan.need_name) || 'Plus';
+  return el('div', { class: 'plan-lock' }, [
+    dIcon('lock', 'plan-lock-ico'),
+    el('div', { class: 'plan-lock-text' }, [
+      el('b', { text: title + ' needs ' + need + ' or Pro' }),
+      el('p', { class: 'hint', text: what + ' This server is on the ' + ((plan && plan.tier_name) || 'Free') + ' plan.' })
+    ]),
+    el('a', { class: 'btn btn-primary btn-small', href: 'premium.html', text: 'See the plans' })
+  ]);
+}
+
+function dashLogSection(guild) {
+  const panel = section('a-dashlog', 'Dashboard log', 'Every change made to Nexus from this dashboard, who made it and when. The newest is at the top.');
+  const body = el('div', {}, [el('p', { class: 'hint', text: 'Loading...' })]);
+  panel.appendChild(body);
+  const q = textInput('', { placeholder: 'Search the changes', 'aria-label': 'Search the dashboard log', maxlength: '60' });
+  const areaSel = select([], 'Every area');
+  areaSel.setAttribute('aria-label', 'Area');
+  const list = el('div', { class: 'case-list' });
+  const pager = el('div', { class: 'dash-row', style: 'margin-top:10px' });
+  const keep = el('p', { class: 'hint small', style: 'margin:10px 0 0' });
+  const msg = status();
+  let built = false;
+  let page = 0;
+  let timer = null;
+  async function load(p) {
+    page = p;
+    let out;
+    try {
+      out = await dashFetch(guildPath(guild.id, '/dashlog?page=' + page + '&area=' + encodeURIComponent(areaSel.value) + '&q=' + encodeURIComponent(q.value.trim())));
+    } catch (e) {
+      if (e.loggedOut) return showLogin(e.message, true);
+      if (!built) body.replaceChildren(msg);
+      msg.set(e.message, 'bad');
+      return;
+    }
+    if (out.locked) {
+      body.replaceChildren(planLock('The dashboard log', out.plan, 'See every change made from the dashboard, who made it and when, for up to 90 days.'));
+      return;
+    }
+    if (!built) {
+      built = true;
+      body.replaceChildren(el('div', { class: 'dash-row', style: 'margin-bottom:10px' }, [q, areaSel]), msg, list, pager, keep);
+    }
+    if (areaSel.options.length === 1) out.areas.forEach(a => areaSel.appendChild(el('option', { value: a.id, text: a.name })));
+    keep.textContent = 'Your plan keeps ' + out.days + ' days of changes.';
+    msg.set('');
+    list.replaceChildren();
+    if (!out.entries.length) list.appendChild(el('p', { class: 'hint', text: page ? 'No older changes.' : (q.value.trim() || areaSel.value ? 'Nothing matches.' : 'No changes yet. They show up here as soon as someone saves something.') }));
+    out.entries.forEach(x => list.appendChild(el('div', { class: 'case-row' }, [
+      el('div', { class: 'case-head' }, [el('span', { class: 'case-type', text: x.area_name }), el('b', { class: 'log-who', text: x.user }), el('span', { class: 'case-when', text: fmtWhen(x.time) })]),
+      el('p', { text: x.detail })
+    ])));
+    pager.replaceChildren();
+    if (page > 0) { const prev = smallBtn('← Newer'); prev.addEventListener('click', () => load(page - 1)); pager.appendChild(prev); }
+    if (out.more) { const next = smallBtn('Older →'); next.addEventListener('click', () => load(page + 1)); pager.appendChild(next); }
+  }
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(0), 300); });
+  areaSel.addEventListener('change', () => load(0));
+  load(0);
+  return panel;
+}
+
+function fmtSize(bytes) {
+  if (!bytes) return '0 KB';
+  return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+const SNAP_PARTS = [
+  ['missing_roles', 'Deleted roles'], ['missing_channels', 'Deleted channels'],
+  ['changed_roles', 'Changed roles'], ['changed_channels', 'Changed channels'],
+  ['new_roles', 'New roles since'], ['new_channels', 'New channels since']
+];
+
+function buildSnapshots(main, guild, data) {
+  if (data.locked) {
+    main.appendChild(section('a-snap-list', 'Snapshots', null, [
+      planLock('Server snapshots', data.plan, 'Save your roles, channels, permissions and Nexus settings, and put them back after a raid, a bad edit or a rogue admin.'),
+      data.snapshots.length ? el('p', { class: 'hint small', style: 'margin:12px 0 0', text: 'The ' + plural(data.snapshots.length, 'snapshot') + ' you already took are kept, and you can use them again when you upgrade.' }) : el('span')
+    ]));
+    return;
+  }
+  let state = data;
+  let selected = null;
+  let polling = false;
+
+  const meter = el('div', { class: 'meter-card' });
+  const name = textInput('', { maxlength: '60', placeholder: 'Name it, like Before the rework', 'aria-label': 'Snapshot name' });
+  const take = el('button', { class: 'btn btn-primary', type: 'button', text: 'Take a snapshot' });
+  const takeMsg = status();
+  const list = el('div', { class: 'case-list' });
+  const listPanel = section('a-snap-list', 'Your snapshots', 'A snapshot saves your roles, channels, categories, permissions, server settings and Nexus settings. It does not save members, messages, emojis or webhooks.', [
+    meter, el('div', { class: 'dash-row' }, [name, take]), takeMsg, el('div', { style: 'margin-top:14px' }, [list])
+  ]);
+  main.appendChild(listPanel);
+
+  function manualCount() { return state.snapshots.filter(s => s.kind === 'manual').length; }
+
+  function drawList() {
+    const used = manualCount();
+    meter.replaceChildren(
+      el('div', { class: 'meter-top' }, [
+        el('span', {}, [el('b', { text: String(used) }), ' of ' + state.limit + ' snapshots']),
+        el('span', { class: 'hint', text: 'Automatic snapshots do not count toward this.' })
+      ]),
+      el('div', { class: 'meter' }, [el('i', { style: 'width:' + Math.min(100, Math.round(used / Math.max(1, state.limit) * 100)) + '%' })])
+    );
+    take.disabled = used >= state.limit;
+    name.disabled = take.disabled;
+    list.replaceChildren();
+    if (!state.snapshots.length) { list.appendChild(el('p', { class: 'hint', text: 'No snapshots yet. Take one now so you have something to go back to.' })); return; }
+    state.snapshots.forEach(s => {
+      const rowMsg = status();
+      const use = smallBtn('Restore from this');
+      const ren = smallBtn('Rename');
+      const del = smallBtn('Delete', 'danger');
+      const title = el('b', { class: 'snap-name', text: s.name });
+      const row = el('div', { class: 'case-row snap-row' + (selected === s.id ? ' on' : '') }, [
+        el('div', { class: 'case-head' }, [
+          el('span', { class: 'gtag' + (s.kind === 'auto' ? ' off' : ''), text: s.kind === 'auto' ? 'Automatic' : 'Saved' }),
+          title, el('span', { class: 'case-when', text: fmtWhen(s.time) })
+        ]),
+        el('p', { class: 'case-dur', text: plural(s.roles, 'role') + ', ' + plural(s.channels, 'channel') + ', ' + fmtSize(s.size) + (s.kind === 'manual' ? '. Taken by ' + s.by + '.' : '.') }),
+        el('div', { class: 'dash-row', style: 'margin-top:8px' }, [use, ren, del]), rowMsg
+      ]);
+      use.addEventListener('click', () => { pick(s.id); jumpTo('a-snap-restore'); });
+      ren.addEventListener('click', () => {
+        const box = textInput(s.name, { maxlength: '60', 'aria-label': 'New name' });
+        const ok = smallBtn('Save');
+        ok.addEventListener('click', async () => {
+          const out = await run(ok, rowMsg, () => send('PUT', guildPath(guild.id, '/snapshots/' + s.id), { name: box.value }), 'Renamed.');
+          if (out) { state = out; drawAll(); }
+        });
+        title.replaceWith(el('span', { class: 'dash-row' }, [box, ok]));
+        ren.remove();
+        box.focus();
+      });
+      del.addEventListener('click', async () => {
+        if (!confirm('Delete the snapshot "' + s.name + '"? This cannot be undone.')) return;
+        const out = await run(del, rowMsg, () => send('DELETE', guildPath(guild.id, '/snapshots/' + s.id)), 'Deleted.');
+        if (out) { if (selected === s.id) selected = null; state = out; drawAll(); }
+      });
+      list.appendChild(row);
+    });
+  }
+
+  take.addEventListener('click', async () => {
+    const out = await run(take, takeMsg, () => send('POST', guildPath(guild.id, '/snapshots'), { name: name.value.trim() }), 'Snapshot saved.');
+    if (out) { name.value = ''; state = out; drawAll(); }
+  });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter' && !take.disabled) take.click(); });
+
+  const every = state.auto.every_hours === 24 ? 'every day' : 'every week';
+  const auto = toggle('Take a snapshot automatically ' + every, state.auto.on);
+  const autoMsg = status();
+  const autoLast = el('p', { class: 'hint small' });
+  auto.input.addEventListener('change', async () => {
+    const want = auto.input.checked;
+    const out = await run(auto.input, autoMsg, () => send('PUT', guildPath(guild.id, '/snapshots/auto'), { on: want }), want ? 'On. The first one is taken within half an hour.' : 'Off.');
+    if (out) { state = out; drawAll(); } else auto.input.checked = !want;
+  });
+  main.appendChild(section('a-snap-auto', 'Automatic snapshots', 'Nexus keeps the latest 2 automatic snapshots and replaces the oldest each time. Pro takes one every day, Plus every week.', [auto, autoMsg, autoLast]));
+
+  const restorePanel = section('a-snap-restore', 'Restore', 'Pick a snapshot to see what changed since, then choose what to put back.');
+  const snapSel = select([], 'Pick a snapshot...');
+  snapSel.setAttribute('aria-label', 'Snapshot to restore');
+  const compareBox = el('div', { class: 'snap-compare' });
+  const progress = el('div', { class: 'snap-progress', hidden: '' });
+  restorePanel.appendChild(snapSel);
+  restorePanel.appendChild(compareBox);
+  restorePanel.appendChild(progress);
+  main.appendChild(restorePanel);
+
+  function drawSelect() {
+    snapSel.replaceChildren(el('option', { value: '', text: 'Pick a snapshot...' }));
+    state.snapshots.forEach(s => snapSel.appendChild(el('option', { value: s.id, text: s.name + ' (' + fmtWhen(s.time) + ')' })));
+    snapSel.value = selected && state.snapshots.some(s => s.id === selected) ? selected : '';
+  }
+
+  function drawAll() {
+    drawList();
+    autoLast.textContent = state.auto.on ? (state.auto.last ? 'Last automatic snapshot: ' + fmtWhen(state.auto.last) + '.' : 'Waiting for the first automatic snapshot.') : '';
+    drawSelect();
+    if (selected && !state.snapshots.some(s => s.id === selected)) { selected = null; compareBox.replaceChildren(); }
+  }
+
+  function pick(id) {
+    selected = id;
+    snapSel.value = id;
+    drawList();
+    compare();
+  }
+  snapSel.addEventListener('change', () => { if (snapSel.value) pick(snapSel.value); else { selected = null; compareBox.replaceChildren(); drawList(); } });
+
+  async function compare() {
+    const id = selected;
+    compareBox.replaceChildren(el('p', { class: 'hint', text: 'Checking what changed...' }));
+    let out;
+    try {
+      out = await dashFetch(guildPath(guild.id, '/snapshots/' + id + '/compare'));
+    } catch (e) {
+      if (e.loggedOut) return showLogin(e.message, true);
+      compareBox.replaceChildren(el('div', { class: 'callout warn', text: e.message }));
+      return;
+    }
+    if (id !== selected) return;
+    drawCompare(out);
+  }
+
+  function drawCompare(out) {
+    const c = out.changes;
+    const kids = [];
+    if (c.same) kids.push(el('div', { class: 'callout', text: 'Nothing has changed since this snapshot. Your roles, channels and server settings match it.' }));
+    const grid = el('div', { class: 'snap-grid' });
+    SNAP_PARTS.forEach(p => {
+      const part = c[p[0]];
+      const box = el('div', { class: 'snap-part' + (part.count ? ' has' : '') }, [
+        el('span', { class: 'snap-count', text: String(part.count) }), el('b', { text: p[1] })
+      ]);
+      if (part.names.length) box.appendChild(el('p', { class: 'hint small', text: part.names.join(', ') + (part.count > part.names.length ? ' and ' + (part.count - part.names.length) + ' more' : '') }));
+      grid.appendChild(box);
+    });
+    kids.push(grid);
+    if (c.server) kids.push(el('p', { class: 'hint', text: 'The server name or settings changed too.' }));
+    if (out.missing_permissions.length) kids.push(el('div', { class: 'callout warn', text: 'Nexus is missing ' + out.missing_permissions.join(', ') + '. Give it those permissions so the restore can work.' }));
+
+    const opts = {
+      missing: toggle('Bring back deleted roles and channels (' + (c.missing_roles.count + c.missing_channels.count) + ')', c.missing_roles.count + c.missing_channels.count > 0),
+      revert: toggle('Put back roles and channels that were changed (' + (c.changed_roles.count + c.changed_channels.count) + ')', c.changed_roles.count + c.changed_channels.count > 0),
+      settings: toggle('Put back Nexus settings, like prefixes, AutoMod, logging, tickets and autoroles', false),
+      server: toggle('Put back the server name and settings', false),
+      remove_new: toggle('Delete roles and channels made after the snapshot (' + (c.new_roles.count + c.new_channels.count) + ')', false)
+    };
+    opts.remove_new.classList.add('danger-toggle');
+    const typed = textInput('', { placeholder: 'Type RESTORE', 'aria-label': 'Type RESTORE to confirm', maxlength: '7', spellcheck: 'false' });
+    const go = el('button', { class: 'btn btn-danger', type: 'button', text: 'Restore', disabled: '' });
+    const msg = status();
+    function ready() {
+      const any = Object.keys(opts).some(k => opts[k].input.checked);
+      go.disabled = !(any && typed.value === 'RESTORE');
+    }
+    Object.keys(opts).forEach(k => opts[k].input.addEventListener('change', ready));
+    typed.addEventListener('input', ready);
+    go.addEventListener('click', async () => {
+      const options = {};
+      Object.keys(opts).forEach(k => { options[k] = opts[k].input.checked; });
+      if (options.remove_new && !confirm('Nexus will delete every role and channel made after this snapshot, with all their messages. This cannot be undone. Go ahead?')) return;
+      const res = await run(go, msg, () => send('POST', guildPath(guild.id, '/snapshots/' + selected + '/restore'), { confirm: typed.value, options: options }), 'Restore started.');
+      if (res) { typed.value = ''; ready(); showJob(res.job); }
+    });
+    kids.push(el('div', { class: 'snap-opts' }, Object.keys(opts).map(k => opts[k])));
+    kids.push(el('ul', { class: 'danger-list' }, [
+      el('li', { text: 'Restored channels come back empty. Messages, members and bans are not in snapshots.' }),
+      el('li', { text: 'Nexus can only change roles below its own role, and only give permissions it has itself.' }),
+      el('li', { text: 'Big servers can take a few minutes. You can leave this page while it runs.' })
+    ]));
+    kids.push(el('div', { class: 'dash-row' }, [typed, go]));
+    kids.push(msg);
+    compareBox.replaceChildren.apply(compareBox, kids);
+    ready();
+  }
+
+  function showJob(job) {
+    if (!job) return;
+    progress.hidden = false;
+    const pct = job.total ? Math.min(100, Math.round(job.done / job.total * 100)) : (job.running ? 0 : 100);
+    const head = el('div', { class: 'meter-top' }, [
+      el('span', {}, [el('b', { text: pct + '%' }), ' ' + job.stage]),
+      el('span', { class: 'hint', text: (job.running ? 'Restoring "' : 'Restore of "') + job.name + '". Step ' + Math.min(job.done, job.total) + ' of ' + job.total })
+    ]);
+    const kids = [head, el('div', { class: 'meter' }, [el('i', { style: 'width:' + pct + '%' })])];
+    if (job.running) {
+      const stop = smallBtn('Stop', 'danger');
+      const stopMsg = status();
+      stop.addEventListener('click', async () => {
+        const out = await run(stop, stopMsg, () => send('POST', guildPath(guild.id, '/snapshots/job/stop')), 'Stopping after the current step.');
+        if (out) showJob(out.job);
+      });
+      kids.push(el('div', { class: 'dash-row', style: 'margin-top:10px' }, [stop]), stopMsg);
+    } else {
+      const done = { done: 'The restore finished.', stopped: 'The restore was stopped. Anything already done stays done.', failed: 'The restore stopped early because something went wrong.' };
+      kids.push(el('p', { class: 'snap-result ' + (job.result === 'done' ? 'ok' : 'bad'), text: done[job.result] || 'The restore ended.' }));
+    }
+    if (job.problems.length) {
+      kids.push(el('b', { class: 'field-label', text: 'Things Nexus could not do' }));
+      kids.push(el('ul', { class: 'danger-list' }, job.problems.map(p => el('li', { text: p }))));
+    }
+    progress.replaceChildren(el('div', { class: 'meter-card' }, kids));
+    if (job.running) poll();
+  }
+
+  async function poll() {
+    if (polling) return;
+    polling = true;
+    while (document.body.contains(progress)) {
+      await new Promise(r => setTimeout(r, 1500));
+      if (!document.body.contains(progress)) break;
+      let out;
+      try {
+        out = await dashFetch(guildPath(guild.id, '/snapshots/job'));
+      } catch (e) {
+        if (e.loggedOut) { polling = false; return showLogin(e.message, true); }
+        continue;
+      }
+      polling = false;
+      showJob(out.job);
+      if (!out.job || !out.job.running) {
+        if (selected) compare();
+        return;
+      }
+      polling = true;
+    }
+    polling = false;
+  }
+
+  drawAll();
+  if (state.job) showJob(state.job);
+}
+
+function listPicker(items, max, placeholder, noun, initial) {
+  let picked = (initial || []).slice();
+  const chips = el('div', { class: 'chips' });
+  const sel = select([], placeholder);
+  const box = el('div', { class: 'picker' }, [chips, sel]);
+  const byId = {};
+  items.forEach(x => { byId[x.id] = x.name; });
+  function draw() {
+    chips.replaceChildren();
+    picked.forEach(id => chips.appendChild(chip(byId[id] || 'Deleted ' + noun, () => { picked = picked.filter(x => x !== id); draw(); })));
+    if (!picked.length) chips.appendChild(el('span', { class: 'chip-none', text: 'None' }));
+    sel.replaceChildren(el('option', { value: '', text: picked.length >= max ? 'Up to ' + plural(max, noun) : placeholder }));
+    sel.disabled = picked.length >= max;
+    items.filter(x => picked.indexOf(x.id) < 0).forEach(x => sel.appendChild(el('option', { value: x.id, text: x.name })));
+  }
+  sel.addEventListener('change', () => {
+    if (sel.value && picked.length < max && picked.indexOf(sel.value) < 0) { picked.push(sel.value); draw(); }
+  });
+  draw();
+  box.get = () => picked.slice();
+  return box;
+}
+
+function fmtDelay(s) {
+  if (!s) return 'Off';
+  return s < 60 ? s + ' seconds' : (s === 60 ? '1 minute' : (s / 60) + ' minutes');
+}
+
+function slowmodeSection(guild, data) {
+  const sm = data.slowmode;
+  const panel = section('a-slowmode', 'Smart slowmode', 'Nexus learns how busy each channel usually is from its last 14 days. When chat gets much faster than usual, it turns slowmode up. Once things calm down, it turns it back down one step at a time.');
+  if (!sm || sm.locked) {
+    panel.appendChild(planLock('Smart slowmode', sm && sm.plan, 'Let Nexus raise and lower slowmode by itself when a channel gets busier or quieter than usual.'));
+    return panel;
+  }
+  const on = toggle('Turn on smart slowmode', sm.enabled);
+  const picker = listPicker(chanOptions(data.channels), sm.limit, 'Add a channel...', 'channel', sm.channels);
+  const sens = segmented([['low', 'Relaxed'], ['normal', 'Normal'], ['high', 'Strict']], sm.sensitivity, 'How quickly it reacts');
+  const cap = select(sm.max_choices.map(s => ({ id: String(s), name: fmtDelay(s) })));
+  cap.value = String(sm.max_delay);
+  cap.setAttribute('aria-label', 'Highest slowmode');
+  const log = toggle('Post a note in the AutoMod log channel when Nexus changes slowmode', sm.log);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save smart slowmode' });
+  const msg = status();
+  const live = el('div', { class: 'case-list' });
+  const refresh = smallBtn('Refresh');
+  const refreshMsg = status();
+
+  function drawLive(rows) {
+    live.replaceChildren();
+    if (!rows.length) { live.appendChild(el('p', { class: 'hint', text: 'Pick channels and save to see them here.' })); return; }
+    rows.forEach(r => {
+      const tags = [el('span', { class: 'gtag' + (r.current > r.base ? ' ok' : ' off'), text: r.current > r.base ? 'Slowed to ' + fmtDelay(r.current) : (r.current ? 'Normal, ' + fmtDelay(r.current) : 'Normal, no slowmode') })];
+      if (r.paused_until) tags.push(el('span', { class: 'gtag no', text: 'Paused until ' + fmtWhen(r.paused_until) }));
+      const usual = r.usual ? r.usual + ' a minute when busy' : 'still learning this channel';
+      live.appendChild(el('div', { class: 'case-row' }, [
+        el('div', { class: 'case-head' }, [el('b', { text: '#' + r.name })].concat(tags)),
+        el('p', { class: 'case-dur', text: 'Now: ' + r.rate + ' messages a minute. Usual: ' + usual + '.' })
+      ]));
+    });
+  }
+
+  save.addEventListener('click', async () => {
+    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/moderation/slowmode'), {
+      enabled: on.input.checked, channels: picker.get(), sensitivity: sens.value, max_delay: Number(cap.value), log: log.input.checked
+    }), on.input.checked ? 'Saved. Nexus is watching these channels.' : 'Saved. Smart slowmode is off.');
+    if (out) drawLive(out.slowmode.status);
+  });
+  refresh.addEventListener('click', async () => {
+    const out = await run(refresh, refreshMsg, () => dashFetch(guildPath(guild.id, '/moderation')), 'Updated.');
+    if (out && out.slowmode) drawLive(out.slowmode.status || []);
+  });
+
+  if (!sm.can_edit) panel.appendChild(el('div', { class: 'callout warn', text: 'Nexus needs the Manage Channels permission to change slowmode.' }));
+  panel.appendChild(on);
+  panel.appendChild(field('Channels to watch (up to ' + sm.limit + ')', picker));
+  panel.appendChild(field('How quickly it reacts', sens));
+  panel.appendChild(el('p', { class: 'hint small', text: 'Strict reacts to smaller bursts. Relaxed waits for bigger ones.' }));
+  panel.appendChild(field('Highest slowmode it can set', cap));
+  panel.appendChild(log);
+  panel.appendChild(el('p', { class: 'hint small', text: 'Nexus never goes below the slowmode you set yourself. If staff change slowmode by hand, Nexus leaves that channel alone for 30 minutes.' }));
+  panel.appendChild(el('div', { style: 'margin-top:14px' }, [save]));
+  panel.appendChild(msg);
+  panel.appendChild(el('div', { class: 'dash-row', style: 'margin:18px 0 10px;justify-content:space-between' }, [el('b', { text: 'Right now' }), refresh]));
+  panel.appendChild(live);
+  panel.appendChild(refreshMsg);
+  drawLive(sm.status || []);
+  return panel;
 }
 
 const ACTION_NAMES = { warn: 'Warns', mute: 'Mutes', kick: 'Kicks', ban: 'Bans' };
@@ -1243,6 +1664,8 @@ function buildModeration(main, guild, data) {
   });
   imm.appendChild(grid);
   main.appendChild(imm);
+
+  main.appendChild(slowmodeSection(guild, data));
 
   const casePanel = section('a-cases', 'Case search', 'Search by case number, member name or ID, moderator, or words in the reason.');
   const q = textInput('', { placeholder: 'Case number, name, ID or reason' });
@@ -2623,7 +3046,7 @@ function giveawayCard(main, guild, g, i) {
   return el('div', { class: 'gw-card', style: '--i:' + i }, kids);
 }
 
-const PAGE_TINTS = { general: 'grey', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', wrapped: 'blurple', subscriptions: 'blurple', privacy: 'grey' };
+const PAGE_TINTS = { general: 'grey', snapshots: 'cyan', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', wrapped: 'blurple', subscriptions: 'blurple', privacy: 'grey' };
 const POLL_COLORS = ['#5865F2', '#57F287', '#FEE75C', '#EB459E', '#ED4245', '#4FC3E0', '#F0B232', '#9B59B6', '#1ABC9C', '#E67E22', '#95A5A6', '#3498DB', '#2ECC71', '#E91E63', '#F1C40F', '#00BCD4', '#8BC34A', '#FF7043', '#7E57C2', '#BDBDBD'];
 
 function ringMeter(pct) {
