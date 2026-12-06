@@ -16,7 +16,7 @@ const KM_GRANT_STATES = {
   replaced: ['Replaced', 'muted'],
   deleted: ['Removed', 'bad']
 };
-const KM_LOG_WORDS = { create: 'Made', redeem: 'Redeemed', freeze: 'Frozen', unfreeze: 'Unfrozen', revoke: 'Revoked', extend: 'Extended', forever: 'Made forever', edit: 'Edited', remove: 'Removed', delete: 'Deleted', badpin: 'Wrong security code' };
+const KM_LOG_WORDS = { create: 'Made', redeem: 'Redeemed', freeze: 'Frozen', unfreeze: 'Unfrozen', revoke: 'Revoked', extend: 'Extended', forever: 'Made forever', edit: 'Edited', remove: 'Removed', delete: 'Deleted', badpin: 'Wrong security code', reveal: 'Looked at' };
 const KM_LOGIN_ERRORS = {
   state: 'That login attempt expired or did not match. Please try again.',
   denied: 'Login was cancelled.',
@@ -28,7 +28,7 @@ const KM_LOGIN_ERRORS = {
 ICONS.key = ICONS.key || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l2.5 2.5M14 9l2 2"/></svg>';
 ICONS.copy = ICONS.copy || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 
-const KM = { data: null, query: '', filter: 'all', tier: 'plus', open: {}, fresh: null, busy: false };
+const KM = { data: null, query: '', filter: 'all', tier: 'plus', open: {}, shown: {}, fresh: null, busy: false };
 
 function kmToken(t) {
   try {
@@ -222,26 +222,51 @@ function kmCreateCard() {
   ]);
 }
 
+function kmBoth(c) { return 'Key: ' + c.key + '\nSecurity code: ' + c.security_code; }
+
+function kmCopyBtn(label, value, done) {
+  const b = el('button', { class: 'pm-icon-btn', type: 'button', 'aria-label': label, title: label }, [svgIcon('copy')]);
+  b.addEventListener('click', async () => { await copyText(value); kmNotice(done); });
+  return b;
+}
+
+function kmCodeRow(c) {
+  return el('li', { class: 'km-code-row' }, [
+    el('small', { class: 'km-code-id', text: '#' + c.id }),
+    el('span', { class: 'km-code-part' }, [el('small', { text: 'Key' }), el('code', { text: c.key }), kmCopyBtn('Copy key #' + c.id, c.key, 'Copied key #' + c.id + '.')]),
+    el('span', { class: 'km-code-part km-code-pin' }, [el('small', { text: 'Security code' }), el('code', { text: c.security_code }), kmCopyBtn('Copy security code for key #' + c.id, c.security_code, 'Copied the security code for key #' + c.id + '.')]),
+    kmCopyBtn('Copy key and security code #' + c.id, kmBoth(c), 'Copied key #' + c.id + ' with its security code.')
+  ]);
+}
+
+function kmHideKey(id) {
+  clearTimeout((KM.shown[id] || {}).timer);
+  delete KM.shown[id];
+}
+
+async function kmShowKey(k, btn) {
+  if (KM.shown[k.id]) { kmHideKey(k.id); kmDraw(); return; }
+  btn.disabled = true;
+  try {
+    const out = await kmFetch('/api/keys/' + k.id + '/reveal', { method: 'POST' });
+    if (typeof out.key !== 'string' || typeof out.security_code !== 'string') throw new Error('Try again.');
+    KM.shown[k.id] = { id: k.id, key: out.key, security_code: out.security_code, timer: setTimeout(() => { kmHideKey(k.id); kmDraw(); }, 60000) };
+    kmDraw();
+  } catch (e) {
+    if (e.loggedOut) return kmLogin(e.message);
+    kmNotice(e.message, 'bad');
+    if (document.contains(btn)) btn.disabled = false;
+  }
+}
+
 function kmFreshCard() {
   if (!KM.fresh || !KM.fresh.codes.length) return null;
   const codes = KM.fresh.codes;
-  const both = c => 'Key: ' + c.key + '\nSecurity code: ' + c.security_code;
-  const copyBtn = (label, value, done) => {
-    const b = el('button', { class: 'pm-icon-btn', type: 'button', 'aria-label': label }, [svgIcon('copy')]);
-    b.addEventListener('click', async () => { await copyText(value); kmNotice(done); });
-    return b;
-  };
-  const rows = codes.map(c => el('li', { class: 'km-code-row' }, [
-    el('small', { class: 'km-code-id', text: '#' + c.id }),
-    el('span', { class: 'km-code-part' }, [el('small', { text: 'Key' }), el('code', { text: c.key }), copyBtn('Copy key #' + c.id, c.key, 'Copied key #' + c.id + '.')]),
-    el('span', { class: 'km-code-part km-code-pin' }, [el('small', { text: 'Security code' }), el('code', { text: c.security_code }), copyBtn('Copy security code for key #' + c.id, c.security_code, 'Copied the security code for key #' + c.id + '.')]),
-    copyBtn('Copy key and security code #' + c.id, both(c), 'Copied key #' + c.id + ' with its security code.')
-  ]));
-  const all = kmButton(codes.length > 1 ? 'Copy all ' + codes.length : 'Copy both', '', async () => { await copyText(codes.map(both).join('\n\n')); kmNotice('Copied.'); });
+  const all = kmButton(codes.length > 1 ? 'Copy all ' + codes.length : 'Copy both', '', async () => { await copyText(codes.map(kmBoth).join('\n\n')); kmNotice('Copied.'); });
   const done = kmButton('I saved them', '', () => { KM.fresh = null; kmDraw(); });
   return el('section', { class: 'pm-card km-fresh' }, [
-    el('div', { class: 'pm-head' }, [el('h2', { text: codes.length > 1 ? 'Your new keys' : 'Your new key' }), el('p', { text: 'Copy them now. Nexus only keeps a scrambled copy, so they are never shown again, not even to you. Leaving or reloading this page hides them. Give the key and its security code to the person in a private message.' })]),
-    el('ul', { class: 'km-codes' }, rows),
+    el('div', { class: 'pm-head' }, [el('h2', { text: codes.length > 1 ? 'Your new keys' : 'Your new key' }), el('p', { text: 'Copy them now, or press Show key on the key later. Only you can see them. Give the key and its security code to the person in a private message.' })]),
+    el('ul', { class: 'km-codes' }, codes.map(kmCodeRow)),
     el('div', { class: 'pm-actions' }, [all, done])
   ]);
 }
@@ -323,6 +348,7 @@ function kmKeyCard(k) {
   if (k.only_user) facts.push(['Only for', (k.only_user.name || 'user') + ' (' + k.only_user.id + ')']);
   const actions = [];
   const revoked = k.status === 'revoked';
+  if (k.can_show) actions.push(kmButton(KM.shown[k.id] ? 'Hide key' : 'Show key', '', b => kmShowKey(k, b)));
   if (!revoked) {
     if (k.status === 'frozen') actions.push(kmButton('Unfreeze', '', b => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'unfreeze' }, 'Unfroze key #' + k.id + '.')));
     else actions.push(kmButton('Freeze', '', b => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'freeze' }, 'Froze key #' + k.id + '. Its servers lose Premium until you unfreeze it.')));
@@ -357,6 +383,8 @@ function kmKeyCard(k) {
     ]),
     el('div', { class: 'pm-facts' }, facts.map(f => el('div', { class: 'pm-stat' }, [el('small', { text: f[0] }), el('b', { class: 'km-fact', text: f[1] })]))),
     el('div', { class: 'pm-actions' }, actions),
+    KM.shown[k.id] ? el('ul', { class: 'km-codes km-shown' }, [kmCodeRow(KM.shown[k.id])]) : null,
+    KM.shown[k.id] ? el('p', { class: 'pm-note', text: 'Hides by itself after 1 minute.' }) : null,
     KM.open[k.id] === 'edit' ? kmEditBox(k) : null,
     el('p', { class: 'km-sub-title', text: 'Servers' }),
     grants
@@ -438,7 +466,11 @@ async function initKeys() {
   kmLoad();
 }
 
-window.addEventListener('pagehide', () => { KM.fresh = null; const box = document.querySelector('.km-fresh'); if (box) box.remove(); });
+window.addEventListener('pagehide', () => {
+  KM.fresh = null;
+  Object.keys(KM.shown).forEach(kmHideKey);
+  document.querySelectorAll('.km-fresh, .km-shown').forEach(n => n.remove());
+});
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initKeys);
 else initKeys();
