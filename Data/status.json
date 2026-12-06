@@ -28,6 +28,12 @@
           "text": "Everything is back up, dashboard included."
         }
       ]
+    },
+    {
+      "title": "Rate Limiting",
+      "status": "monitoring",
+      "date": "2026-12-06",
+      "message": "Nexus is down due to rate limiting from Discord, expected to come back on in around 30-60 minutes"
     }
   ]
 }
