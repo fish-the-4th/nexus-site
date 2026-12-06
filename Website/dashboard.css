@@ -749,3 +749,34 @@ details.fold summary small { color: var(--muted); font-size: 12.5px; }
   .feat-card, .ov-tile, .ring-fg, .poll-opt.fresh, .poll-track i, .app-search-list, .wrap-tile, .wrap-panel i { animation: none; }
   .feat-card, .feat-ico, .ov-tile, .setup-chip { transition: none; }
 }
+
+.plan-lock { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid rgba(88, 101, 242, .35); border-radius: 18px; background: linear-gradient(90deg, rgba(88, 101, 242, .12), rgba(255, 255, 255, .015) 70%); }
+.plan-lock-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(88, 101, 242, .18); color: #c9cdfb; }
+.plan-lock-ico svg { width: 21px; height: 21px; }
+.plan-lock-text { flex: 1; min-width: 0; }
+.plan-lock-text b { font-size: 15px; }
+.plan-lock-text .hint { margin: 4px 0 0; }
+.log-who { font-size: 13.5px; }
+.snap-row.on { border-color: rgba(111, 207, 231, .55); background: rgba(111, 207, 231, .06); }
+.snap-name { font-size: 14.5px; overflow-wrap: anywhere; }
+.snap-compare { margin-top: 14px; }
+.snap-compare:empty { margin-top: 0; }
+.snap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.snap-part { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .02); }
+.snap-part b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.snap-part.has b { color: var(--text); }
+.snap-part .hint { margin: 6px 0 0; overflow-wrap: anywhere; }
+.snap-count { display: block; font-family: var(--serif); font-size: 26px; line-height: 1.1; color: var(--muted); }
+.snap-part.has .snap-count { color: #9fe3f3; }
+.snap-opts { display: flex; flex-direction: column; margin: 6px 0 8px; }
+.danger-toggle span { color: #f6a5a6; }
+.snap-progress { margin-top: 16px; }
+.snap-progress[hidden] { display: none; }
+.snap-progress .meter-card { margin-bottom: 0; }
+.snap-result { margin: 12px 0 0; font-size: 14px; }
+.snap-result.ok { color: #8fe0aa; }
+.snap-result.bad { color: #f6a5a6; }
+@media (max-width: 760px) {
+  .snap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plan-lock { flex-direction: column; align-items: flex-start; }
+}
