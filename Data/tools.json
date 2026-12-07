@@ -19,10 +19,10 @@
       "why": "Due to the controversies of AI generated content, I decided not to go into this project with fully using AI. Myself isn`t the greatest coder due to how late I started practicing it, AI is NOT used for the entire project though I have used to assist with my poor skills of coding. I personally estimate the bot to be 15-25% AI generated the other part being from an actual human (Myself). The website is more AI generated which I estimate about 35%-45% to be generated."
     },
     {
-      "name": "Discord Developer Portal",
+      "name": "OpenAI",
       "link": "https://discord.com/developers/home",
-      "what": "The central hub where developers create and manage bots, apps, and games built on Discord.",
-      "why": "I think this is quite obvious, Nexus is created though the developer portal and needs this tool to exist."
+      "what": "A popular AI service know for their GPT models",
+      "why": "All AI features uses OpenAI`s API, since all Nexus AI features are ran on GPT-6 Luna/"
     }
   ],
   "libraries": [
