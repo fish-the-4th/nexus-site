@@ -35,7 +35,7 @@
     {
       "name": "Reaction Roles",
       "description": "Give server members quick access to roles with a simple click as a reaction, fully customizable.",
-      "status": "planned",
+      "status": "development",
       "tags": [
         "Engagement",
         "Misc"
