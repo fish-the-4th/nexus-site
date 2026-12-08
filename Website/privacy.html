@@ -20,7 +20,7 @@
     <h1>Privacy Policy</h1>
     <div class="legal-meta">
       <span><b>Effective:</b> November 28, 2026.</span>
-      <span><b>Last updated:</b> November 30, 2026.</span>
+      <span><b>Last updated:</b> December 8, 2026.</span>
     </div>
     <div class="legal-rel">
       <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/terms.html</a></span>
@@ -60,6 +60,7 @@
     <ul>
       <li>Nexus works with Discord IDs. It stores server settings, moderation records and the data needed for the features a server uses.</li>
       <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts, which are encrypted and deleted after 90 days.</li>
+      <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models.</li>
       <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
       <li>We do not sell personal information, and we do not use it for advertising.</li>
       <li>Payments for paid plans are processed by <strong>Stripe</strong>. We never see or store your full card details.</li>
@@ -90,6 +91,10 @@
         <tr><td>Reminders</td><td>User ID, channel, server, reminder text and times.</td><td>Until sent or deleted</td></tr>
         <tr><td>Giveaways</td><td>Giveaway details, entry requirements, host and winner IDs. Entries are read from Discord and not stored.</td><td>Until a server wipe</td></tr>
         <tr><td>Starboard</td><td>IDs of messages already posted.</td><td>Until a server wipe</td></tr>
+        <tr><td>Reaction rules</td><td>Rule settings: channels, words to look for, emojis, member IDs and role IDs. Messages are not stored.</td><td>Until deleted by staff, or a server wipe</td></tr>
+        <tr><td>AI reactions</td><td>Settings: channels, style, emojis, and the role and member IDs to skip. Messages are not stored.</td><td>Until a server wipe</td></tr>
+        <tr><td>AI usage</td><td>How much of a server's daily AI budget was used each day. Contains no personal information.</td><td>7 days</td></tr>
+        <tr><td>Role menus</td><td>Menu settings, the channel and message ID it lives on, its roles, emojis and labels. For menus where members pick once, the user ID of each member who picked and the role they chose.</td><td>Until deleted by staff, or a server wipe</td></tr>
         <tr><td>Games</td><td>Per-user game results, streaks and best scores. Not tied to a server.</td><td>Until deletion is requested</td></tr>
         <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
         <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
@@ -133,7 +138,7 @@
 
     <h2 id="not-collect">4. Information we do not collect</h2>
     <ul>
-      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them.</li>
+      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them.</li>
       <li>Direct messages sent to the Bot.</li>
       <li>Voice audio, or files and attachments, other than small images inside ticket transcripts.</li>
       <li>Passwords, government identifiers or payment card details.</li>
@@ -163,6 +168,7 @@
         <tr><td>Cloudflare</td><td>Domain, network protection and encrypted connections for the dashboard API, and email forwarding for nexusbothq.com.</td></tr>
         <tr><td>GitHub</td><td>Hosting for the Website, and storage of encrypted ticket transcripts. Transcripts are encrypted before they leave the Bot, and GitHub never receives the key.</td></tr>
         <tr><td>Google Translate</td><td>Only the text a user submits through the translate command, to return a translation.</td></tr>
+        <tr><td>OpenAI</td><td>Only when a server turns on AI reactions: the text of a message picked for a reaction, with mentions removed and no usernames or IDs attached, to choose an emoji. Nexus asks OpenAI not to store the reply. OpenAI does not use data sent through its API to train its models, and may keep it for up to 30 days to check for abuse before deleting it. Governed by <a href="https://openai.com/enterprise-privacy/" target="_blank" rel="noopener">OpenAI's API data privacy commitments</a>.</td></tr>
         <tr><td>Ko-fi</td><td>Processing of voluntary donations. Governed by <a href="https://more.ko-fi.com/privacy" target="_blank" rel="noopener">Ko-fi's privacy policy</a>.</td></tr>
         <tr><td>Stripe</td><td>Payment processing, tax calculation and fraud prevention for paid plans. Governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's privacy policy</a>.</td></tr>
       </tbody>
