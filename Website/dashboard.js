@@ -199,7 +199,8 @@ const DASH_ICONS = {
   poll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M7.5 8.5h6M7.5 12h9M7.5 15.5h4"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
   snap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>',
-  recap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>'
+  recap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>',
+  react: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 10h.01M15 10h.01M19 2.5v5M16.5 5h5"/></svg>'
 };
 
 function dIcon(name, cls) {
@@ -391,7 +392,7 @@ function appFrame(user, ctx, active) {
   const pages = personal ? ME_PAGES : ADMIN_PAGES;
   const root = dashClear();
   const app = el('div', { class: 'app' + (hasSide ? '' : ' no-side') });
-  const tintOf = key => (!personal && PAGE_TINTS[key] ? ' tint-' + PAGE_TINTS[key] : '');
+  const tintOf = key => (!personal && ADMIN_PAGES[key] ? ' tint-' + PAGE_TINT : '');
   const page = el('div', { class: 'app-page' + (active ? ' page-' + active : '') + tintOf(active) });
   const scroller = el('main', { class: 'app-main' }, [page]);
   const frame = { page: page, sub: null };
@@ -1016,6 +1017,11 @@ const ADMIN_PAGES = {
     { id: 'a-starboard', label: 'Starboard' },
     { id: 'a-hof', label: 'Hall of Fame' }
   ] },
+  reactor: { title: 'Reactor', icon: 'react', group: 'Community', lead: 'Emoji reactions on messages that match your rules, AI reactions that fit the chat, and role menus with buttons, dropdowns or reactions.', keys: 'react reactions emoji emojis auto react autoreact ai reaction roles role menu self roles buttons dropdown', items: [
+    { id: 'a-rx-random', label: 'Reaction rules' },
+    { id: 'a-rx-ai', label: 'AI reactions' },
+    { id: 'a-rx-roles', label: 'Role menus' }
+  ] },
   subscriptions: { title: 'Subscriptions', icon: 'card', local: true, lead: 'Premium for this server.', keys: 'premium billing plan', items: [] },
   privacy: { title: 'Privacy', icon: 'lock', lead: 'Keep this server off the website, or ask for its data to be deleted.', keys: 'data wipe delete listing', items: [
     { id: 'a-listing', label: 'Website listing' },
@@ -1034,6 +1040,7 @@ const ADMIN_BUILDERS = {
   logging: (m, g, d) => buildLogging(m, g, d),
   roles: (m, g, d) => buildRoles(m, g, d),
   starboard: (m, g, d) => buildStarboard(m, g, d),
+  reactor: (m, g, d) => buildReactor(m, g, d),
   statistics: (m, g, d) => buildStatistics(m, g, d),
   giveaways: (m, g, d) => buildGiveaways(m, g, d),
   subscriptions: (m, g, d) => buildSubscriptions(m, g, d),
@@ -3060,7 +3067,7 @@ function giveawayCard(main, guild, g, i) {
   return el('div', { class: 'gw-card', style: '--i:' + i }, kids);
 }
 
-const PAGE_TINTS = { overview: 'blurple', general: 'grey', snapshots: 'cyan', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', statistics: 'blurple', subscriptions: 'blurple', privacy: 'grey' };
+const PAGE_TINT = 'blurple';
 const POLL_COLORS = ['#5865F2', '#57F287', '#FEE75C', '#EB459E', '#ED4245', '#4FC3E0', '#F0B232', '#9B59B6', '#1ABC9C', '#E67E22', '#95A5A6', '#3498DB', '#2ECC71', '#E91E63', '#F1C40F', '#00BCD4', '#8BC34A', '#FF7043', '#7E57C2', '#BDBDBD'];
 
 function ringMeter(pct) {
@@ -3175,6 +3182,18 @@ const GLANCE = {
       ['Hall of Fame', onOff(hof.enabled)],
       ['Top this month', top ? top.name : 'Nobody yet', top ? plural(top.stars, 'star') : null]
     ];
+  },
+  reactor: d => {
+    const ai = d.ai || {};
+    const s = ai.settings || {};
+    const L = d.limits || {};
+    const broken = listCount(d.menus, m => m.problems && m.problems.length);
+    return [
+      ['Rules on', listCount(d.rules, r => r.enabled && r.active), 'Up to ' + L.rules + ' on your plan'],
+      ['AI reactions', ai.locked ? 'Plus' : onOff(s.enabled), ai.locked ? 'Needs Plus or Pro' : (s.enabled ? 'In ' + plural(listCount(s.channels), 'channel') : null)],
+      ['Role menus', listCount(d.menus), 'Up to ' + L.menus + ' on your plan'],
+      ['Menus to fix', broken, broken ? 'See Role menus below' : 'All working']
+    ];
   }
 };
 
@@ -3224,7 +3243,7 @@ function buildOverview(main, guild, d) {
     if (area) top.push(el('span', { class: 'gtag ' + (d.areas[k] ? 'ok' : 'off'), text: d.areas[k] ? 'On' : 'Not set up' }));
     const kids = [el('span', { class: 'feat-top' }, top), el('span', { class: 'feat-desc', text: p.lead || '' })];
     if (extra[k]) kids.push(el('span', { class: 'feat-extra', text: extra[k] }));
-    const card = el('button', { class: 'feat-card tint-' + (PAGE_TINTS[k] || 'grey'), type: 'button', style: '--i:' + i }, kids);
+    const card = el('button', { class: 'feat-card tint-' + PAGE_TINT, type: 'button', style: '--i:' + i }, kids);
     card.addEventListener('click', () => main.go(k));
     grid.appendChild(card);
   });
@@ -3759,6 +3778,691 @@ function pollEditor(main, guild, data, p, onClose) {
     ]),
     el('div', { class: 'form-actions' }, [save, cancel]), msg
   ]);
+}
+
+const RX_MODES = {
+  normal: ['Normal', 'Members can pick and unpick any of the roles.'],
+  unique: ['One at a time', 'Picking a role takes the other roles from this menu away.'],
+  verify: ['Give only', 'Members can get roles from the menu but can not take them off.'],
+  drop: ['Remove only', 'Members can only take roles off with this menu.'],
+  reversed: ['Reversed', 'Reacting takes the role away. Removing the reaction gives it back.'],
+  limit: ['Limit', 'Members can only have a set number of roles from this menu.'],
+  binding: ['Final pick', 'Members pick one role, once, and can not change it later.']
+};
+const RX_KINDS = { buttons: 'Buttons', dropdown: 'Dropdown', reactions: 'Reactions' };
+const RX_KIND_ICONS = { buttons: '🔘', dropdown: '📋', reactions: '😀' };
+const RX_TRIGGERS = [['any', 'Every message'], ['word', 'Certain words'], ['link', 'Links'], ['starts', 'Starts with'], ['member', 'Certain members']];
+const RX_PICKS = [['one', 'One from my list'], ['some', 'A few from my list'], ['set', 'All of them'], ['server', 'A random server emoji']];
+const RX_PICK_HINTS = {
+  one: 'Nexus adds one emoji from your list, picked at random.',
+  some: 'Nexus adds a few different emojis from your list, picked at random.',
+  set: 'Nexus adds every emoji in your set, in order.',
+  server: 'Nexus adds one random emoji from this server.'
+};
+const RX_FREQ = { sometimes: 'about 1 in 10 messages', often: 'about 1 in 4 messages', always: 'every message' };
+const RX_POOLS = [['any', 'Normal emojis'], ['server', 'Server emojis'], ['mix', 'Both'], ['list', 'My own list']];
+const RX_POOL_HINTS = {
+  any: 'Any normal emoji, like 😂 or 🔥.',
+  server: 'Only this server\'s own emojis.',
+  mix: 'Normal emojis and this server\'s emojis.',
+  list: 'Only the emojis you add below.'
+};
+const RX_STYLE_ICONS = { funny: '😂', wholesome: '🥰', chaotic: '🤪', hype: '🔥', sarcastic: '🙄', dramatic: '😱' };
+
+function rxSplitEmojis(text) {
+  const out = [];
+  String(text || '').trim().split(/\s+/).filter(Boolean).forEach(p => {
+    if (/[A-Za-z0-9:<>_]/.test(p) || typeof Intl === 'undefined' || !Intl.Segmenter) { out.push(p); return; }
+    for (const s of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(p)) out.push(s.segment);
+  });
+  return out;
+}
+
+function rxWords(text) { return String(text || '').split(',').map(s => s.trim()).filter(Boolean); }
+function rxIds(text) { return String(text || '').split(/[\s,]+/).map(s => s.replace(/[<@!>]/g, '')).filter(s => /^\d{15,20}$/.test(s)); }
+
+function rxEmoji(text, emojis) { return emojiBit(text, emojis) || el('span', { text: text || '' }); }
+
+function rxOptionNodes(o, emojis) {
+  const label = (o.label || '').trim() || '@' + (o.role_name || 'role');
+  return o.emoji ? [rxEmoji(o.emoji, emojis), ' ' + label] : [label];
+}
+
+function rxButtonNodes(o, emojis) {
+  const label = (o.label || '').trim() || (o.emoji ? '' : (o.role_name || 'Role'));
+  if (!o.emoji) return [label];
+  return label ? [rxEmoji(o.emoji, emojis), ' ' + label] : [rxEmoji(o.emoji, emojis)];
+}
+
+function rxMeter(count, max, noun, note) {
+  return el('div', { class: 'meter-card' }, [
+    el('div', { class: 'meter-top' }, [el('span', {}, [el('b', { text: String(count) }), ' of ' + max + ' ' + noun]), el('span', { class: 'hint', text: note })]),
+    el('div', { class: 'meter' }, [el('i', { style: 'width:' + Math.min(100, Math.round(count / Math.max(1, max) * 100)) + '%' })])
+  ]);
+}
+
+function rxEmojiPicker(initial, max, emojis) {
+  const picked = (initial || []).slice();
+  const chips = el('div', { class: 'chips' });
+  const input = textInput('', { maxlength: '100', placeholder: '😂 or :name:', list: 'rx-emoji-list', 'aria-label': 'Add an emoji' });
+  const add = smallBtn('Add');
+  const count = el('span', { class: 'count-hint' });
+  function draw() {
+    chips.replaceChildren();
+    picked.forEach((e, i) => {
+      const x = el('button', { type: 'button', class: 'chip-x', 'aria-label': 'Remove ' + e, text: '×' });
+      x.addEventListener('click', () => { picked.splice(i, 1); draw(); });
+      chips.appendChild(el('span', { class: 'chip' }, [rxEmoji(e, emojis), x]));
+    });
+    if (!picked.length) chips.appendChild(el('span', { class: 'chip-none', text: 'No emojis yet' }));
+    const full = picked.length >= max;
+    input.disabled = full;
+    add.disabled = full;
+    count.textContent = picked.length + ' / ' + max;
+    count.classList.toggle('bad', picked.length > max);
+  }
+  function push() {
+    rxSplitEmojis(input.value).forEach(p => { if (picked.length < max && picked.indexOf(p) < 0) picked.push(p.slice(0, 100)); });
+    input.value = '';
+    draw();
+  }
+  add.addEventListener('click', push);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); push(); } });
+  draw();
+  const box = el('div', { class: 'rx-emoji-box' }, [chips, el('div', { class: 'dash-row' }, [input, add, count])]);
+  box.get = () => picked.slice();
+  box.setMax = m => { max = m; draw(); };
+  box.max = () => max;
+  return box;
+}
+
+function rxStylePicker(styles, value) {
+  const wrap = el('div', { class: 'rx-styles', role: 'radiogroup', 'aria-label': 'Style' });
+  const btns = styles.map(s => {
+    const b = el('button', { type: 'button', class: 'rx-style', role: 'radio' }, [
+      el('b', { text: (RX_STYLE_ICONS[s.id] ? RX_STYLE_ICONS[s.id] + ' ' : '') + s.name }), el('small', { text: s.hint })
+    ]);
+    b.addEventListener('click', () => set(s.id));
+    wrap.appendChild(b);
+    return [s.id, b];
+  });
+  function set(v) {
+    wrap.value = v;
+    btns.forEach(x => { x[1].classList.toggle('on', x[0] === v); x[1].setAttribute('aria-checked', x[0] === v ? 'true' : 'false'); });
+  }
+  set(value);
+  return wrap;
+}
+
+function buildReactor(main, guild, data) {
+  main.appendChild(el('datalist', { id: 'rx-emoji-list' }, data.emojis.map(e => el('option', { value: ':' + e.name + ':' }))));
+  rxRulesSection(main, guild, data);
+  rxAiSection(main, guild, data);
+  rxMenusSection(main, guild, data);
+}
+
+function rxRuleBody(r) {
+  return {
+    name: r.name, enabled: r.enabled, scope: r.scope, channels: r.channels.map(c => c.id), chance: r.chance, mode: r.mode,
+    pick: r.pick, emojis: r.emojis, trigger: r.trigger, words: r.words, whole: r.whole, starts: r.starts,
+    members: r.members.map(m => m.id), req_roles: r.req_roles.map(x => x.id), block_roles: r.block_roles.map(x => x.id),
+    skip_bots: r.skip_bots, skip_staff: r.skip_staff, cooldown: r.cooldown, min_length: r.min_length
+  };
+}
+
+function rxRulesSection(main, guild, data) {
+  const L = data.limits;
+  const panel = section('a-rx-random', 'Reaction rules', 'Nexus adds emoji reactions to messages that match a rule. Each rule picks where it works, what it reacts to, how often, and which emojis it uses. Nexus never reacts to its own messages.');
+  const full = data.rules.length >= L.rules;
+  panel.appendChild(rxMeter(data.rules.length, L.rules, 'rules', full ? 'Delete a rule to add another.' : 'A message gets up to ' + L.max_reactions + ' reactions from rules.'));
+  const over = data.rules.filter(r => !r.active).length;
+  if (over) panel.appendChild(el('div', { class: 'callout warn', text: plural(over, 'rule is', 'rules are') + ' paused because this server\'s plan allows ' + L.rules + '. Delete some, or upgrade to turn them back on.' }));
+  const add = el('button', { class: 'btn btn-primary', type: 'button', text: '+ New rule' });
+  add.disabled = full;
+  const holder = el('div');
+  add.addEventListener('click', () => {
+    if (holder.firstChild) { holder.replaceChildren(); return; }
+    holder.appendChild(rxRuleEditor(main, guild, data, null, () => holder.replaceChildren()));
+  });
+  const list = el('div', { class: 'gw-list' });
+  if (!data.rules.length) list.appendChild(el('div', { class: 'empty-card', text: 'No rules yet. Make one to start reacting.' }));
+  data.rules.forEach((r, i) => list.appendChild(rxRuleCard(main, guild, data, r, i)));
+  panel.append(el('div', { class: 'form-actions rx-new' }, [add]), holder, list);
+  main.appendChild(panel);
+}
+
+function rxRuleCard(main, guild, data, r, i) {
+  const msg = status();
+  const extra = el('div', { class: 'poll-extra' });
+  const quote = list => list.map(w => '"' + w + '"').join(', ');
+  const where = r.scope === 'all' ? 'Every channel' : (r.scope === 'only' ? 'Only in ' : 'Everywhere but ') + r.channels.map(c => '#' + c.name).join(', ');
+  const what = { any: 'Every message', word: 'Messages with ' + quote(r.words), link: 'Messages with a link', starts: 'Messages that start with ' + quote(r.starts), member: 'Messages from ' + r.members.map(m => m.name).join(', ') }[r.trigger] || '';
+  const how = { one: 'one emoji from the list', some: r.pick + ' emojis from the list', set: 'every emoji in the set', server: 'a random server emoji' }[r.mode] || '';
+  const state = !r.active ? ['pause', 'Over the limit'] : (r.enabled ? ['run', 'On'] : ['end', 'Off']);
+  const kids = [
+    el('div', { class: 'gw-head' }, [
+      el('span', { class: 'gw-ico', 'aria-hidden': 'true' }, [r.emojis.length ? rxEmoji(r.emojis[0], data.emojis) : '🎲']),
+      el('div', { class: 'gw-title' }, [el('b', { text: r.name }), el('small', { text: what + ' · ' + r.chance + '% of the time' })]),
+      el('span', { class: 'pill ' + state[0], text: state[1] })
+    ]),
+    el('p', { class: 'gw-facts', text: where + ' · Reacts with ' + how })
+  ];
+  if (r.emojis.length) kids.push(el('div', { class: 'rx-reacts' }, r.emojis.map(e => el('span', { class: 'star-count' }, [rxEmoji(e, data.emojis)]))));
+  const tags = [];
+  if (r.skip_bots) tags.push('Skips bots');
+  if (r.skip_staff) tags.push('Skips staff');
+  if (r.cooldown) tags.push('Waits ' + r.cooldown + 's per channel');
+  if (r.min_length) tags.push(r.min_length + '+ characters');
+  if (r.req_roles.length) tags.push('Needs ' + r.req_roles.map(x => '@' + x.name).join(' or '));
+  if (r.block_roles.length) tags.push('Not for ' + r.block_roles.map(x => '@' + x.name).join(', '));
+  if (tags.length) kids.push(el('div', { class: 'chips' }, tags.map(t => el('span', { class: 'gtag', text: t }))));
+  const edit = smallBtn('Edit');
+  const flip = smallBtn(r.enabled ? 'Turn off' : 'Turn on');
+  const del = smallBtn('Delete', 'danger');
+  kids.push(el('div', { class: 'gw-actions' }, [edit, flip, del]), msg, extra);
+  const card = el('div', { class: 'gw-card', style: '--i:' + i }, kids);
+  edit.addEventListener('click', () => {
+    if (extra.firstChild) { extra.replaceChildren(); return; }
+    extra.appendChild(rxRuleEditor(main, guild, data, r, () => extra.replaceChildren()));
+  });
+  flip.addEventListener('click', async () => {
+    const body = Object.assign(rxRuleBody(r), { enabled: !r.enabled });
+    const out = await run(flip, msg, () => send('PUT', guildPath(guild.id, '/reactor/rules/' + r.id), body), body.enabled ? 'Turned on.' : 'Turned off.');
+    if (out) setTimeout(() => main.go('reactor', 'a-rx-random'), 600);
+  });
+  del.addEventListener('click', async () => {
+    if (!confirm('Delete the rule "' + r.name + '"? This can not be undone.')) return;
+    const out = await run(del, msg, () => send('DELETE', guildPath(guild.id, '/reactor/rules/' + r.id)), 'Deleted.');
+    if (out) { card.classList.add('row-out'); setTimeout(() => main.go('reactor', 'a-rx-random'), 400); }
+  });
+  return card;
+}
+
+function rxRuleEditor(main, guild, data, r, onClose) {
+  const L = data.limits;
+  const v = r || { name: '', enabled: true, scope: 'all', channels: [], chance: 10, mode: 'one', pick: 2, emojis: [], trigger: 'any', words: [], whole: true, starts: [], members: [], req_roles: [], block_roles: [], skip_bots: false, skip_staff: false, cooldown: 0, min_length: 0 };
+  const name = textInput(v.name, { maxlength: String(L.max_name), placeholder: 'For example: Hype for memes', 'aria-label': 'Rule name' });
+  const on = toggle('This rule is on', v.enabled);
+  const scope = segmented([['all', 'Every channel'], ['only', 'Only these channels'], ['except', 'Every channel but these']], v.scope, 'Where it works');
+  const chans = listPicker(chanOptions(data.channels), L.max_channels, 'Add a channel...', 'channel', v.channels.map(c => c.id));
+  const chanField = field('Channels', chans);
+  const trigger = segmented(RX_TRIGGERS, v.trigger, 'What it reacts to');
+  const words = textInput(v.words.join(', '), { maxlength: '1100', placeholder: 'gg, nice one, lets go', 'aria-label': 'Words or phrases' });
+  const whole = toggle('Whole words only, so "art" does not match "party"', v.whole);
+  const wordsField = el('div', { class: 'dash-field' }, [el('label', { class: 'field-label', text: 'Words or phrases, split with commas (up to ' + L.max_words + ')' }), words, whole]);
+  const starts = textInput(v.starts.join(', '), { maxlength: '600', placeholder: 'good morning, gm', 'aria-label': 'Message starts' });
+  const startsField = field('Messages that start with, split with commas (up to ' + L.max_starts + ')', starts);
+  const members = textInput(v.members.map(m => m.id).join(', '), { maxlength: '600', placeholder: 'Member IDs, split with commas', inputmode: 'numeric', 'aria-label': 'Member IDs' });
+  const membersField = field('Member IDs (up to ' + L.max_members + ')', members);
+  const chance = el('input', { class: 'search num', type: 'number', min: '0.1', max: '100', step: '0.1', inputmode: 'decimal', 'aria-label': 'Chance to react' });
+  chance.value = String(v.chance);
+  const pickMode = segmented(RX_PICKS, v.mode, 'Which emojis');
+  const pickHint = el('p', { class: 'hint small' });
+  const emojis = rxEmojiPicker(v.emojis, v.mode === 'set' ? L.max_set : L.max_pool, data.emojis);
+  const emojiField = el('div', { class: 'dash-field' }, [
+    el('span', { class: 'field-label', text: 'Emojis' }), emojis,
+    el('p', { class: 'hint small', text: 'Use normal emojis like 😂, or this server\'s emojis like :name:. You can paste a few at once.' })
+  ]);
+  const pick = numInput(v.pick > 1 ? v.pick : 2, 1, L.max_pick, 'How many emojis');
+  const pickField = field('How many to add each time (1 to ' + L.max_pick + ')', pick);
+  const skipBots = toggle('Skip messages from bots', v.skip_bots);
+  const skipStaff = toggle('Skip messages from staff', v.skip_staff);
+  const cooldown = numInput(v.cooldown, 0, L.max_cooldown, 'Cooldown in seconds');
+  const minLen = numInput(v.min_length, 0, L.max_min_length, 'Shortest message');
+  const req = rolePicker(data.roles, L.max_roles, 'Add a role...', null, v.req_roles);
+  const block = rolePicker(data.roles, L.max_roles, 'Add a role...', null, v.block_roles);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: r ? 'Save rule' : 'Add rule' });
+  const cancel = smallBtn('Cancel');
+  const msg = status();
+
+  function sync() {
+    chanField.hidden = scope.value === 'all';
+    wordsField.hidden = trigger.value !== 'word';
+    startsField.hidden = trigger.value !== 'starts';
+    membersField.hidden = trigger.value !== 'member';
+    emojiField.hidden = pickMode.value === 'server';
+    pickField.hidden = pickMode.value !== 'some';
+    pickHint.textContent = RX_PICK_HINTS[pickMode.value] + (pickMode.value === 'set' ? ' Up to ' + L.max_set + '.' : '');
+    emojis.setMax(pickMode.value === 'set' ? L.max_set : L.max_pool);
+  }
+  scope.onpick = sync;
+  trigger.onpick = sync;
+  pickMode.onpick = sync;
+  sync();
+
+  function body() {
+    return {
+      name: name.value, enabled: on.input.checked, scope: scope.value, channels: chans.get(), chance: Number(chance.value),
+      mode: pickMode.value, pick: wholeOf(pick, 2), emojis: emojis.get(), trigger: trigger.value,
+      words: rxWords(words.value), whole: whole.input.checked, starts: rxWords(starts.value), members: rxIds(members.value),
+      req_roles: req.get(), block_roles: block.get(), skip_bots: skipBots.input.checked, skip_staff: skipStaff.input.checked,
+      cooldown: wholeOf(cooldown, 0), min_length: wholeOf(minLen, 0)
+    };
+  }
+
+  const testText = textInput('', { maxlength: '2000', placeholder: 'Type a message to see if this rule would react', 'aria-label': 'Test message' });
+  const testBtn = smallBtn('Test');
+  const testOut = el('div', { class: 'rx-test-out', 'aria-live': 'polite' });
+  testBtn.addEventListener('click', async () => {
+    const b = body();
+    if (!b.name.trim()) b.name = 'Test';
+    testBtn.disabled = true;
+    try {
+      const out = await send('POST', guildPath(guild.id, '/reactor/rules/test'), { rule: b, text: testText.value });
+      testOut.className = 'rx-test-out' + (out.match ? ' ok' : (out.match === false ? ' no' : ''));
+      const kids = [el('p', { class: 'hint', text: out.text })];
+      if (out.emojis && out.emojis.length) kids.push(el('div', { class: 'rx-reacts' }, out.emojis.map(e => el('span', { class: 'star-count' }, [rxEmoji(e, data.emojis), ' 1']))));
+      testOut.replaceChildren.apply(testOut, kids);
+    } catch (e) {
+      if (e.loggedOut) return showLogin(e.message, true);
+      testOut.className = 'rx-test-out no';
+      testOut.replaceChildren(el('p', { class: 'hint', text: e.message }));
+    } finally {
+      testBtn.disabled = false;
+    }
+  });
+  testText.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); testBtn.click(); } });
+
+  save.addEventListener('click', async () => {
+    const b = body();
+    if (!b.name.trim()) return msg.set('Give the rule a name.', 'bad');
+    if (!isFinite(b.chance) || b.chance < 0.1 || b.chance > 100) return msg.set('The chance has to be from 0.1 to 100.', 'bad');
+    if (b.mode !== 'server' && !b.emojis.length) return msg.set('Add at least one emoji.', 'bad');
+    if (b.emojis.length > emojis.max()) return msg.set('Remove some emojis. This way of picking allows up to ' + emojis.max() + '.', 'bad');
+    if (b.req_roles.some(id => b.block_roles.indexOf(id) >= 0)) return msg.set('A role can not be both required and blocked.', 'bad');
+    const out = await run(save, msg, () => (r ? send('PUT', guildPath(guild.id, '/reactor/rules/' + r.id), b) : send('POST', guildPath(guild.id, '/reactor/rules'), b)), r ? 'Saved.' : 'Rule added.');
+    if (out) setTimeout(() => main.go('reactor', 'a-rx-random'), 700);
+  });
+  cancel.addEventListener('click', onClose);
+
+  const more = el('details', { class: 'fold' }, [
+    el('summary', {}, [el('span', { text: 'More options' }), el('small', { text: 'Optional. Skip bots or staff, add a cooldown, or only react for certain roles.' })]),
+    el('div', { class: 'fold-body' }, [
+      el('div', { class: 'poll-flags' }, [
+        flagRow(skipBots, 'Messages from other bots get reactions too unless this is on.'),
+        flagRow(skipStaff, 'Members who can manage messages in the channel are skipped.')
+      ]),
+      el('div', { class: 'dash-grid' }, [field('Cooldown per channel (seconds, 0 for none)', cooldown), field('Shortest message (characters, 0 for any)', minLen)]),
+      el('div', { class: 'dash-grid' }, [field('Only for members with one of these roles', req), field('Never for members with any of these roles', block)])
+    ])
+  ]);
+  if (r && (r.skip_bots || r.skip_staff || r.cooldown || r.min_length || r.req_roles.length || r.block_roles.length)) more.open = true;
+
+  return el('div', { class: 'rx-editor' }, [
+    el('h4', { class: 'sub-head', text: r ? 'Edit this rule' : 'New rule' }),
+    el('div', { class: 'dash-grid' }, [field('Rule name', name), field('Chance to react (%)', chance)]),
+    el('p', { class: 'hint small', text: '100 reacts to every match. 10 reacts to about 1 in 10.' }),
+    on,
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Where it works' }), scope]), chanField,
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'What it reacts to' }), trigger]), wordsField, startsField, membersField,
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Which emojis' }), pickMode, pickHint]), emojiField, pickField,
+    more,
+    el('div', { class: 'rx-test' }, [el('span', { class: 'field-label', text: 'Try it' }), el('div', { class: 'dash-row' }, [testText, testBtn]), testOut]),
+    el('div', { class: 'form-actions' }, [save, cancel]), msg
+  ]);
+}
+
+function rxAiSection(main, guild, data) {
+  const a = data.ai;
+  const L = data.limits;
+  const panel = section('a-rx-ai', 'AI reactions', 'Nexus reads new messages in the channels you pick and reacts with an emoji that fits what was said, in the style you choose.');
+  const privacy = el('p', { class: 'hint small rx-privacy', text: 'Nexus never stores these messages. The text of a message picked for a reaction is sent to OpenAI only to choose an emoji, and OpenAI does not use it to train its models.' });
+  if (a.locked) {
+    panel.append(planLock('AI reactions', a.plan, 'Let AI pick a reaction that fits each message, in a style you choose.'), privacy);
+    main.appendChild(panel);
+    return;
+  }
+  const s = a.settings;
+  if (!a.ready) panel.appendChild(el('div', { class: 'callout warn', text: 'AI is switched off on Nexus\'s side right now. Your settings still save, and AI reactions start once it is back.' }));
+  if (a.paused_until) panel.appendChild(el('div', { class: 'callout warn', text: 'This server has used today\'s AI budget, so AI reactions are paused. They start again ' + fmtIn(a.paused_until) + '.' }));
+  if (a.usage && a.usage.limit) {
+    const pct = Math.min(100, Math.round(a.usage.used / a.usage.limit * 100));
+    panel.appendChild(el('div', { class: 'meter-card' }, [
+      el('div', { class: 'meter-top' }, [el('span', {}, [el('b', { text: pct + '%' }), ' of today\'s AI budget used']), el('span', { class: 'hint', text: 'Shared with every AI feature. It resets ' + fmtIn(a.usage.resets) + '.' })]),
+      el('div', { class: 'meter' }, [el('i', { style: 'width:' + pct + '%' })])
+    ]));
+  }
+  const on = toggle('Turn on AI reactions', s.enabled);
+  const chans = listPicker(chanOptions(data.channels), a.limit, 'Add a channel...', 'channel', s.channels.map(c => c.id));
+  const freq = segmented([['sometimes', 'Sometimes'], ['often', 'Often'], ['always', 'Every message']], s.frequency, 'How often');
+  const freqHint = el('p', { class: 'hint small' });
+  const styles = rxStylePicker(a.styles, s.style);
+  const pool = segmented(RX_POOLS, s.pool, 'Which emojis');
+  const poolHint = el('p', { class: 'hint small' });
+  const own = rxEmojiPicker(s.emojis, L.max_pool, data.emojis);
+  const ownField = el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Your emojis' }), own]);
+  const ignoreRoles = rolePicker(data.roles, L.max_roles, 'Add a role...', null, s.ignore_roles);
+  const ignoreMembers = textInput(s.ignore_members.map(m => m.id).join(', '), { maxlength: '600', placeholder: 'Member IDs, split with commas', inputmode: 'numeric', 'aria-label': 'Members to skip' });
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save AI reactions' });
+  const msg = status();
+  function sync() {
+    freqHint.textContent = 'Nexus reacts to ' + RX_FREQ[freq.value] + ' in these channels.';
+    poolHint.textContent = RX_POOL_HINTS[pool.value];
+    ownField.hidden = pool.value !== 'list';
+  }
+  freq.onpick = sync;
+  pool.onpick = sync;
+  sync();
+  save.addEventListener('click', async () => {
+    const body = {
+      enabled: on.input.checked, channels: chans.get(), frequency: freq.value, style: styles.value, pool: pool.value,
+      emojis: own.get(), ignore_roles: ignoreRoles.get(), ignore_members: rxIds(ignoreMembers.value)
+    };
+    if (body.enabled && !body.channels.length) return msg.set('Pick at least one channel first.', 'bad');
+    if (body.pool === 'list' && !body.emojis.length) return msg.set('Add at least one emoji for the AI to use.', 'bad');
+    await run(save, msg, () => send('PUT', guildPath(guild.id, '/reactor/ai'), body), body.enabled ? 'Saved. AI reactions are on.' : 'Saved. AI reactions are off.');
+  });
+  const skip = el('details', { class: 'fold' }, [
+    el('summary', {}, [el('span', { text: 'Who to skip' }), el('small', { text: 'Optional. Nexus never sends messages from these members to the AI.' })]),
+    el('div', { class: 'fold-body' }, [
+      el('div', { class: 'dash-grid' }, [field('Skip members with any of these roles', ignoreRoles), field('Skip these members', ignoreMembers)])
+    ])
+  ]);
+  if (s.ignore_roles.length || s.ignore_members.length) skip.open = true;
+  panel.append(
+    on,
+    field('Channels (up to ' + a.limit + ')', chans),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'How often' }), freq, freqHint]),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Style' }), styles]),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Which emojis' }), pool, poolHint]), ownField,
+    skip,
+    el('p', { class: 'hint small', text: 'Bots and messages with no text are always skipped. Messages that look like they are about something serious, like grief or self harm, are skipped too and noted in the error log, without what they said.' }),
+    privacy,
+    el('div', { class: 'form-actions' }, [save]), msg
+  );
+  main.appendChild(panel);
+}
+
+function rxMenusSection(main, guild, data) {
+  const L = data.limits;
+  const panel = section('a-rx-roles', 'Role menus', 'Let members give themselves roles with buttons, a dropdown or reactions. Any role below Nexus\'s highest role, and below your own, can be used.');
+  if (!data.can_manage_roles) panel.appendChild(el('div', { class: 'callout warn', text: 'Nexus needs the Manage Roles permission to give roles from menus.' }));
+  const full = data.menus.length >= L.menus;
+  panel.appendChild(rxMeter(data.menus.length, L.menus, 'role menus', full ? 'Delete a menu to make another.' : 'Deleting a menu here also removes it from Discord.'));
+  const add = el('button', { class: 'btn btn-primary', type: 'button', text: '+ New role menu' });
+  add.disabled = full;
+  const holder = el('div');
+  add.addEventListener('click', () => {
+    if (holder.firstChild) { holder.replaceChildren(); return; }
+    holder.appendChild(rxMenuEditor(main, guild, data, null, () => holder.replaceChildren()));
+  });
+  const list = el('div', { class: 'gw-list' });
+  if (!data.menus.length) list.appendChild(el('div', { class: 'empty-card', text: 'No role menus yet.' }));
+  data.menus.forEach((m, i) => list.appendChild(rxMenuCard(main, guild, data, m, i)));
+  panel.append(el('div', { class: 'form-actions rx-new' }, [add]), holder, list);
+  main.appendChild(panel);
+}
+
+function rxMenuCard(main, guild, data, m, i) {
+  const msg = status();
+  const extra = el('div', { class: 'poll-extra' });
+  const bad = m.problems.length > 0;
+  const mode = RX_MODES[m.mode] ? RX_MODES[m.mode][0] + (m.mode === 'limit' ? ' (' + m.max_picks + ')' : '') : m.mode;
+  const facts = [RX_KINDS[m.kind] || m.kind, '#' + m.channel, plural(m.options.length, 'role'), mode];
+  if (!m.own) facts.push('On a message already posted');
+  const kids = [
+    el('div', { class: 'gw-head' }, [
+      el('span', { class: 'gw-ico', 'aria-hidden': 'true', text: RX_KIND_ICONS[m.kind] || '🏷️' }),
+      el('div', { class: 'gw-title' }, [el('b', { text: m.name }), el('small', { text: 'Made ' + fmtWhen(m.created) })]),
+      el('span', { class: 'pill ' + (bad ? 'pause' : 'run'), text: bad ? 'Needs fixing' : 'Working' })
+    ]),
+    el('p', { class: 'gw-facts', text: facts.join(' · ') }),
+    el('div', { class: 'chips' }, m.options.map(o => el('span', { class: 'gtag' }, o.emoji ? [rxEmoji(o.emoji, data.emojis), ' @' + o.role_name] : ['@' + o.role_name])))
+  ];
+  const rules = [];
+  if (m.req_roles.length) rules.push(el('span', { class: 'gtag ok', text: 'Needs ' + m.req_roles.map(x => '@' + x.name).join(' or ') }));
+  if (m.block_roles.length) rules.push(el('span', { class: 'gtag no', text: 'Not for ' + m.block_roles.map(x => '@' + x.name).join(', ') }));
+  if (m.dm) rules.push(el('span', { class: 'gtag', text: 'DMs members' }));
+  if (rules.length) kids.push(el('div', { class: 'chips' }, rules));
+  if (bad) kids.push(el('div', { class: 'callout warn rx-problems' }, [el('ul', {}, m.problems.map(p => el('li', { text: p })))]));
+  const actions = el('div', { class: 'gw-actions' });
+  if (m.link) actions.appendChild(discordLink(m.link));
+  const edit = smallBtn('Edit');
+  const again = smallBtn(m.own ? 'Post again' : 'Add the reactions again');
+  const del = smallBtn('Delete', 'danger');
+  actions.append(edit, again, del);
+  kids.push(actions, msg, extra);
+  const card = el('div', { class: 'gw-card', style: '--i:' + i }, kids);
+  edit.addEventListener('click', () => {
+    if (extra.firstChild) { extra.replaceChildren(); return; }
+    extra.appendChild(rxMenuEditor(main, guild, data, m, () => extra.replaceChildren()));
+  });
+  again.addEventListener('click', async () => {
+    if (m.own && m.link && !confirm('Post "' + m.name + '" again? Nexus posts a fresh copy and deletes the old message.')) return;
+    const out = await run(again, msg, () => send('POST', guildPath(guild.id, '/reactor/menus/' + m.id + '/repost')), m.own ? 'Posted again.' : 'Reactions added again.');
+    if (out) setTimeout(() => main.go('reactor', 'a-rx-roles'), 800);
+  });
+  del.addEventListener('click', async () => {
+    if (!confirm('Delete "' + m.name + '"? ' + (m.own ? 'Nexus also deletes its message in Discord.' : 'Nexus also takes its reactions off the message.') + ' Members keep the roles they already have. This can not be undone.')) return;
+    const out = await run(del, msg, () => send('DELETE', guildPath(guild.id, '/reactor/menus/' + m.id)), 'Deleted.');
+    if (out) { card.classList.add('row-out'); setTimeout(() => main.go('reactor', 'a-rx-roles'), 400); }
+  });
+  return card;
+}
+
+function rxOptionsEditor(data, initial, getKind, onChange) {
+  const L = data.limits;
+  const usable = data.roles.filter(r => r.assignable);
+  const blank = () => ({ id: null, role: '', role_name: '', emoji: '', label: '', description: '', style: 'blurple' });
+  const rows = (initial || []).map(o => ({ id: o.id, role: o.role, role_name: o.role_name, emoji: o.emoji || '', label: o.label || '', description: o.description || '', style: o.style || 'blurple' }));
+  if (!rows.length) rows.push(blank());
+  const list = el('div', { class: 'rx-opts' });
+  const add = smallBtn('+ Add a role');
+  function draw(fresh) {
+    const kind = getKind();
+    const cap = L.max_options[kind];
+    list.replaceChildren();
+    rows.forEach((r, i) => {
+      const roles = usable.map(x => ({ id: x.id, name: '@' + x.name }));
+      if (r.role && !usable.some(x => x.id === r.role)) roles.unshift({ id: r.role, name: '@' + (r.role_name || 'deleted-role') + ' (Nexus can not give this)' });
+      const role = select(roles, 'Pick a role...');
+      role.value = r.role || '';
+      role.setAttribute('aria-label', 'Role ' + (i + 1));
+      role.addEventListener('change', () => {
+        const found = usable.find(x => x.id === role.value);
+        r.role = role.value;
+        r.role_name = found ? found.name : '';
+        onChange();
+      });
+      const emoji = textInput(r.emoji, { class: 'search poll-emoji', maxlength: '100', placeholder: '🙂', list: 'rx-emoji-list', 'aria-label': 'Emoji for role ' + (i + 1) });
+      emoji.addEventListener('input', () => { r.emoji = emoji.value; onChange(); });
+      const label = textInput(r.label, { class: 'search rx-opt-label', maxlength: String(L.max_label), placeholder: 'Label (optional)','aria-label': 'Label for role ' + (i + 1) });
+      label.addEventListener('input', () => { r.label = label.value; onChange(); });
+      const kids = [el('span', { class: 'poll-opt-num', text: String(i + 1) }), role, emoji, label];
+      if (kind === 'buttons') {
+        const style = select(TK_STYLES, null);
+        style.classList.add('rx-style-sel');
+        style.value = r.style || 'blurple';
+        style.setAttribute('aria-label', 'Button color for role ' + (i + 1));
+        style.addEventListener('change', () => { r.style = style.value; onChange(); });
+        kids.push(style);
+      }
+      const del = el('button', { class: 'poll-x', type: 'button', 'aria-label': 'Remove role ' + (i + 1), title: 'Remove', text: '×' });
+      del.disabled = rows.length <= 1;
+      del.addEventListener('click', () => { rows.splice(i, 1); draw(); onChange(); });
+      kids.push(del);
+      if (kind === 'dropdown') {
+        const desc = textInput(r.description, { class: 'search rx-opt-desc', maxlength: String(L.max_description), placeholder: 'Short description (optional)', 'aria-label': 'Description for role ' + (i + 1) });
+        desc.addEventListener('input', () => { r.description = desc.value; onChange(); });
+        kids.push(desc);
+      }
+      list.appendChild(el('div', { class: 'rx-opt' + (fresh && i === rows.length - 1 ? ' fresh' : '') }, kids));
+    });
+    add.disabled = rows.length >= cap;
+    add.textContent = rows.length >= cap ? 'Up to ' + cap + ' roles' : '+ Add a role';
+  }
+  add.addEventListener('click', () => {
+    if (rows.length >= L.max_options[getKind()]) return;
+    rows.push(blank());
+    draw(true);
+    onChange();
+  });
+  draw();
+  const box = el('div', { class: 'poll-opts-box' }, [list, add]);
+  box.redraw = () => draw();
+  box.get = () => rows.map(r => {
+    const o = { role: r.role, role_name: r.role_name, emoji: r.emoji.trim(), label: r.label.trim(), description: r.description.trim(), style: r.style };
+    if (r.id) o.id = r.id;
+    return o;
+  });
+  box.count = () => rows.length;
+  return box;
+}
+
+function rxMenuEditor(main, guild, data, m, onClose) {
+  const L = data.limits;
+  const v = m || { name: '', kind: 'buttons', mode: 'normal', max_picks: 2, min_picks: 0, own: true, embed: true, title: '', body: '', color: '#5865f2', placeholder: '', dm: false, options: [], req_roles: [], block_roles: [] };
+  let kind = v.kind;
+  const name = textInput(v.name, { maxlength: String(L.max_name), placeholder: 'For example: Pick your colors', 'aria-label': 'Menu name' });
+  const kindSeg = m ? null : segmented([['buttons', 'Buttons'], ['dropdown', 'Dropdown'], ['reactions', 'Reactions']], kind, 'Menu type');
+  const kindHint = el('p', { class: 'hint small' });
+  const where = m ? null : segmented([['own', 'New message from Nexus'], ['link', 'A message already posted']], 'own', 'Where it goes');
+  const whereField = where ? el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Where the reactions go' }), where]) : el('span');
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  const chanField = field('Channel', chan);
+  const link = textInput('', { maxlength: '200', placeholder: 'https://discord.com/channels/...', inputmode: 'url', 'aria-label': 'Message link' });
+  const linkField = el('div', { class: 'dash-field' }, [el('label', { class: 'field-label', text: 'Message link' }), link, el('p', { class: 'hint small', text: 'In Discord, right click the message and pick Copy Message Link.' })]);
+  const embed = toggle('Send it as an embed', v.embed);
+  const title = textInput(v.title, { maxlength: String(L.max_title), placeholder: 'Optional', 'aria-label': 'Title' });
+  const text = el('textarea', { class: 'search', rows: '4', maxlength: String(L.max_body), placeholder: 'Optional. For reaction menus, Nexus lists the roles if you leave this empty.', 'aria-label': 'Message' });
+  text.value = v.body || '';
+  const textCount = el('span', { class: 'count-hint' });
+  const color = el('input', { class: 'tk-color', type: 'color', 'aria-label': 'Embed color' });
+  color.value = safeColor(v.color, '#5865f2');
+  const msgFields = el('div', {}, [
+    embed,
+    el('div', { class: 'dash-grid' }, [field('Title', title), field('Color', color)]),
+    el('div', { class: 'dash-field' }, [el('label', { class: 'field-label', text: 'Message' }), text, textCount])
+  ]);
+  const placeholder = textInput(v.placeholder, { maxlength: String(L.max_placeholder), placeholder: 'Pick your roles', 'aria-label': 'Dropdown hint' });
+  const placeholderField = field('Dropdown hint', placeholder);
+  const options = rxOptionsEditor(data, v.options, () => kind, () => refresh());
+  const optHint = el('p', { class: 'hint small' });
+  const mode = select([], null);
+  mode.setAttribute('aria-label', 'Mode');
+  const modeHint = el('p', { class: 'hint small' });
+  const maxPicks = numInput(v.max_picks || 2, 1, 25, 'Most roles a member can have');
+  const maxField = field('Most roles a member can have from this menu', maxPicks);
+  const minPicks = numInput(v.min_picks || 0, 0, 25, 'Fewest roles a member must pick');
+  const minField = field('Fewest roles a member must pick (0 for none)', minPicks);
+  const dm = toggle('DM members when their roles change', v.dm);
+  const dmRow = flagRow(dm, 'Reactions can not show a private reply, so Nexus can send a DM instead. Members with DMs closed just do not get one.');
+  const req = rolePicker(data.roles, L.max_roles, 'Add a role...', null, v.req_roles);
+  const block = rolePicker(data.roles, L.max_roles, 'Add a role...', null, v.block_roles);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: m ? 'Save menu' : 'Post menu' });
+  const cancel = smallBtn('Cancel');
+  const msg = status();
+  const preview = el('div', { class: 'preview-box', 'aria-live': 'polite' });
+  const own = () => (m ? m.own : (kind !== 'reactions' || where.value === 'own'));
+
+  function fillModes() {
+    const keep = mode.value || v.mode;
+    mode.replaceChildren();
+    Object.keys(RX_MODES).filter(k => k !== 'reversed' || kind === 'reactions').forEach(k => mode.appendChild(el('option', { value: k, text: RX_MODES[k][0] })));
+    mode.value = Array.prototype.some.call(mode.options, o => o.value === keep) ? keep : 'normal';
+  }
+
+  function refresh() {
+    textCount.textContent = text.value.length + ' / ' + L.max_body;
+    const opts = options.get();
+    const kids = [el('p', { class: 'preview-label', text: 'Preview' })];
+    if (!own()) {
+      kids.push(el('p', { class: 'hint small', text: 'Nexus adds these reactions to your message.' }));
+    } else {
+      const listing = kind === 'reactions' ? opts.filter(o => o.role || o.emoji).map(o => el('p', {}, rxOptionNodes(o, data.emojis))) : [];
+      const body = text.value.trim();
+      if (embed.input.checked) {
+        const lines = [];
+        const head = title.value.trim() || (body || listing.length ? '' : (name.value.trim() || 'Role menu'));
+        if (head) lines.push(el('b', { text: head }));
+        if (body) lines.push(el('p', { class: 'tk-pre', text: body }));
+        else listing.forEach(n => lines.push(n));
+        kids.push(el('div', { class: 'pv-embed', style: 'border-left-color:' + safeColor(color.value, '#5865f2') }, lines));
+      } else {
+        const lines = body ? [el('p', { class: 'tk-pre', text: body })] : (listing.length ? listing : [el('p', {}, [el('strong', { text: name.value.trim() || 'Role menu' })])]);
+        kids.push(el('div', { class: 'rx-pv-plain' }, lines));
+      }
+    }
+    if (kind === 'buttons') kids.push(el('div', { class: 'pv-btns' }, opts.map(o => el('span', { class: 'pv-btn' + (o.style && o.style !== 'blurple' ? ' ' + o.style : '') }, rxButtonNodes(o, data.emojis)))));
+    if (kind === 'dropdown') kids.push(el('div', { class: 'pv-select' }, [el('span', { text: placeholder.value.trim() || 'Pick your roles' }), el('span', { text: '▾' })]));
+    if (kind === 'reactions') kids.push(el('div', { class: 'rx-reacts' }, opts.filter(o => o.emoji).map(o => el('span', { class: 'star-count' }, [rxEmoji(o.emoji, data.emojis), ' 1']))));
+    preview.replaceChildren.apply(preview, kids);
+  }
+
+  function sync() {
+    const isOwn = own();
+    kindHint.textContent = {
+      buttons: 'A button for each role. Members get a private reply saying what changed.',
+      dropdown: 'A dropdown list of roles. Good for long lists.',
+      reactions: 'Members react with an emoji to get a role. Works on a new message from Nexus or one already posted.'
+    }[kind];
+    whereField.hidden = !where || kind !== 'reactions';
+    chanField.hidden = !!m || !isOwn;
+    linkField.hidden = !!m || isOwn;
+    msgFields.hidden = !isOwn;
+    placeholderField.hidden = kind !== 'dropdown';
+    dmRow.hidden = kind !== 'reactions';
+    optHint.textContent = {
+      buttons: 'Emojis, labels and colors are optional. With no label and no emoji, the button shows the role name.',
+      dropdown: 'Emojis, labels and descriptions are optional. With no label, the role name is used.',
+      reactions: 'Every role needs its own emoji. Use a normal emoji like 😂, or this server\'s emojis like :name:.'
+    }[kind];
+    modeHint.textContent = (RX_MODES[mode.value] || RX_MODES.normal)[1];
+    maxField.hidden = mode.value !== 'limit';
+    minField.hidden = !(kind === 'dropdown' && ['normal', 'unique', 'limit'].indexOf(mode.value) >= 0);
+    refresh();
+  }
+
+  if (kindSeg) kindSeg.onpick = val => { kind = val; fillModes(); options.redraw(); sync(); };
+  if (where) where.onpick = sync;
+  mode.addEventListener('change', sync);
+  embed.input.addEventListener('change', refresh);
+  [name, title, text, color, placeholder].forEach(i => i.addEventListener('input', refresh));
+  fillModes();
+  sync();
+
+  save.addEventListener('click', async () => {
+    const opts = options.get();
+    const isOwn = own();
+    if (!name.value.trim()) return msg.set('Give the menu a name.', 'bad');
+    if (opts.some(o => !o.role)) return msg.set('Pick a role for every row, or remove the empty ones.', 'bad');
+    if (kind === 'reactions' && opts.some(o => !o.emoji)) return msg.set('Reaction menus need an emoji for every role.', 'bad');
+    if (!m && isOwn && !chan.value) return msg.set('Pick a channel first.', 'bad');
+    if (!m && !isOwn && !link.value.trim()) return msg.set('Paste the message link first.', 'bad');
+    if (req.get().some(id => block.get().indexOf(id) >= 0)) return msg.set('A role can not be both required and blocked.', 'bad');
+    const body = {
+      name: name.value, kind: kind, mode: mode.value, max_picks: wholeOf(maxPicks, 1), min_picks: wholeOf(minPicks, 0),
+      own: isOwn, embed: embed.input.checked, title: title.value, body: text.value, color: color.value, placeholder: placeholder.value,
+      dm: dm.input.checked, req_roles: req.get(), block_roles: block.get(), channel: chan.value, link: link.value,
+      options: opts.map(o => { const x = Object.assign({}, o); delete x.role_name; return x; })
+    };
+    const done = m ? 'Saved. The menu in Discord was updated.' : (isOwn ? 'Posted.' : 'Done. Nexus added the reactions.');
+    const out = await run(save, msg, () => (m ? send('PUT', guildPath(guild.id, '/reactor/menus/' + m.id), body) : send('POST', guildPath(guild.id, '/reactor/menus'), body)), done);
+    if (out && out.warning) msg.set(out.warning, 'bad');
+    if (out) setTimeout(() => main.go('reactor', 'a-rx-roles'), out.warning ? 2600 : 900);
+  });
+  cancel.addEventListener('click', onClose);
+
+  const who = el('details', { class: 'fold' }, [
+    el('summary', {}, [el('span', { text: 'Who can use it' }), el('small', { text: 'Optional. On reaction menus, Nexus takes the reaction off members who can not use it.' })]),
+    el('div', { class: 'fold-body' }, [
+      el('div', { class: 'dash-grid' }, [field('Members need one of these roles', req), field('Members with any of these roles can not use it', block)])
+    ])
+  ]);
+  if (v.req_roles.length || v.block_roles.length) who.open = true;
+
+  const form = el('div', { class: 'form-col' }, [
+    el('h4', { class: 'sub-head', text: m ? 'Edit this menu' : 'New role menu' }),
+    field('Menu name (only staff see this)', name),
+    m ? el('p', { class: 'hint small', text: 'Type: ' + RX_KINDS[kind] + '. The type and where the menu lives can not change after it is posted.' })
+      : el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Type' }), kindSeg, kindHint]),
+    whereField, chanField, linkField, msgFields, placeholderField,
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Roles' }), options, optHint]),
+    el('div', { class: 'dash-field' }, [el('label', { class: 'field-label', text: 'Mode' }), mode, modeHint]),
+    maxField, minField, dmRow, who,
+    el('div', { class: 'form-actions' }, [save, cancel]), msg
+  ]);
+  return el('div', { class: 'rx-editor' }, [el('div', { class: 'split poll-split' }, [form, preview])]);
 }
 
 const WRAPPED_KINDS = [
