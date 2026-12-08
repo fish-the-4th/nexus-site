@@ -20,9 +20,9 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <h1 class="hero-name rise" style="--d:180ms">Nexus</h1>
-        <p class="hero-points rise" style="--d:220ms"><span>Multi-purpose Discord bot.</span><span>Every core feature free.</span><span>One bot instead of ten.</span></p>
-        <p class="lead rise" style="--d:260ms">Nexus handles all your server's tasks for you. What is the point of 10 different bots when you have one central hub?</p>
+        <a id="status-pill" class="status-pill" href="status.html" style="display:none"></a>
+        <h1 class="rise" style="--d:180ms">One bot, <span class="gradient-text">everything</span> your server needs.</h1>
+        <p class="lead rise" style="--d:260ms">Nexus handles all your server`s tasks for you, what is the point of 10 different bots when you have one central hub?</p>
         <div class="actions rise" style="--d:340ms">
           <a class="btn btn-primary btn-lg" data-link="invite" href="#">Add Nexus to your server</a>
           <a class="btn btn-outline btn-lg" href="docs.html">Documentation</a>
@@ -39,6 +39,14 @@
   </div>
 </header>
 
+<div class="belt" id="belt" hidden>
+  <p class="belt-label">Servers that use Nexus</p>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="belt-track"></div>
+  </div>
+  <p class="belt-note">Server owners and admins can take their server off this list in the <a class="inline" href="dashboard.html">dashboard</a>, under Server admin → Privacy.</p>
+</div>
+
 <section class="section" id="features">
   <div class="wrap">
     <div class="section-head">
@@ -48,14 +56,14 @@
 
     <div class="feat-list">
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">🛡️</span><h3>Moderation</h3><p>The backbone of any Discord server. Kicks, bans, mutes and warns each assigned a case number.</p><div class="cmds"><code>kick</code><code>ban</code><code>mute</code><code>warn</code><code>purge</code><code>cases</code></div></div>
-      <div class="feat-row"><span class="feat-ico" aria-hidden="true">🚨</span><h3>AutoMod</h3><p>Have Nexus work for you even when you're offline. Block spam, track down scam links, and lock down the server during raids.</p><div class="cmds"><code>automod setup</code><code>automod raidend</code><code>automods</code></div></div>
+      <div class="feat-row"><span class="feat-ico" aria-hidden="true">🚨</span><h3>AutoMod</h3><p>Have Nexus work for you even when your offline. Block spam, track down scam links, and lock down the server during raids.</p><div class="cmds"><code>automod setup</code><code>automod raidend</code><code>automods</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">🔐</span><h3>Autoroles</h3><p>Join roles, give a role when a user joins, persist roles that stay on a member even after leaving and joining back.</p><div class="cmds"><code>joinroles</code><code>role persist</code><code>timed role</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">🎫</span><h3>Tickets</h3><p>Private channels or threads with your staff, with categories, questions, claiming, priorities and encrypted transcripts.</p><div class="cmds"><code>ticket claim</code><code>ticket add</code><code>ticket close</code></div></div>
-      <div class="feat-row"><span class="feat-ico" aria-hidden="true">📊</span><h3>Stats</h3><p>Analyze all your server's stats. Commands for user stats, channel stats, invite stats, server stats and much more.</p><div class="cmds"><code>stats user</code><code>stats server</code><code>stats invite</code></div></div>
+      <div class="feat-row"><span class="feat-ico" aria-hidden="true">📊</span><h3>Stats</h3><p>Analyze all your servers stats. Commands for: user stats, channel stats, invite stats, server stats, and much more. </p><div class="cmds"><code>stats user</code><code>stats server</code><code>stats invite</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">📋</span><h3>Logging</h3><p>Nine log categories, each routed to its own channel. Assign ignored members to keep them from being logged.</p><div class="cmds"><code>log</code><code>logs</code><code>logging ignore</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">🎮</span><h3>Games</h3><p>Twelve built-in fully interactive games with your stats kept across servers.</p><div class="cmds"><code>games</code><code>games stats</code></div></div>
-      <div class="feat-row"><span class="feat-ico" aria-hidden="true">🔎</span><h3>Information</h3><p>Look up members, roles, channels, emojis and the server with simple and quick commands.</p><div class="cmds"><code>userinfo</code><code>serverinfo</code><code>roleinfo</code></div></div>
-      <div class="feat-row"><span class="feat-ico" aria-hidden="true">⏰</span><h3>Reminders</h3><p>Set a reminder to help you remember a task. Reminders can be listed or deleted at any time.</p><div class="cmds"><code>reminder create</code><code>reminder list</code></div></div>
+      <div class="feat-row"><span class="feat-ico" aria-hidden="true">🔎</span><h3>Infomation</h3><p>Look up members, roles, channels, emojis and the server with simple and quick commands.</p><div class="cmds"><code>userinfo</code><code>serverinfo</code><code>roleinfo</code></div></div>
+      <div class="feat-row"><span class="feat-ico" aria-hidden="true">⏰</span><h3>Reminders</h3><p>Set a reminder to help you remember a task, reminders can be listed or deleted at any time.</p><div class="cmds"><code>reminder create</code><code>reminder list</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">🌐</span><h3>Translation</h3><p>Translate messages across 50+ languages without leaving Discord.</p><div class="cmds"><code>translate</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">⭐</span><h3>Starboard</h3><p>Pin community favourites to a channel of their own with one click.</p><div class="cmds"><code>starboard setup</code></div></div>
       <div class="feat-row"><span class="feat-ico" aria-hidden="true">🎁</span><h3>Giveaways</h3><p>Entry rules, scheduling, role pings and pausing, all from the dashboard.</p><div class="cmds"><code>Dashboard</code></div></div>
@@ -81,68 +89,21 @@
       <h2>Up and running in a few minutes</h2>
       <p>Setup so fast that you might blink past it.</p>
     </div>
-    <div class="dc" id="dc-demo">
-      <div class="dc-msg">
-        <span class="dc-av dc-av-you" aria-hidden="true">Y</span>
-        <div class="dc-body">
-          <p class="dc-head"><b>You</b><time>Today at 18:02</time></p>
-          <p class="dc-text">-commands</p>
-        </div>
-      </div>
-      <div class="dc-msg">
-        <img class="dc-av" src="../Assets/Logo/logo.png" alt="">
-        <div class="dc-body">
-          <p class="dc-head"><b class="dc-bot">Nexus</b><span class="dc-tag">APP</span><time>Today at 18:02</time></p>
-          <div class="dc-embed" style="--bar:#3498db">
-            <b class="dc-title">📖 Nexus Commands</b>
-            <p>Click a button below to see the commands for that category.</p>
-            <small>What you click is only shown to you. In DMs, only -ping, -commands and -help work. Run -commands again if the buttons stop working.</small>
-          </div>
-          <div class="dc-buttons" role="group" aria-label="Command categories">
-            <button type="button" class="dc-btn red" data-cat="moderation">🛡️ Moderation</button>
-            <button type="button" class="dc-btn green" data-cat="cases">📋 Cases</button>
-            <button type="button" class="dc-btn blurple" data-cat="reminders">⏰ Reminders</button>
-            <button type="button" class="dc-btn blurple" data-cat="info">ℹ️ Info</button>
-            <button type="button" class="dc-btn grey" data-cat="misc">🔧 Misc</button>
-            <button type="button" class="dc-btn green" data-cat="games">🎮 Games</button>
-            <button type="button" class="dc-btn grey" data-cat="autoroles">🔐 Autoroles</button>
-            <button type="button" class="dc-btn grey" data-cat="tickets">🎫 Tickets</button>
-            <button type="button" class="dc-btn blurple" data-cat="stats">📊 Stats</button>
-            <button type="button" class="dc-btn green" data-cat="automod">🛑 AutoMod</button>
-            <button type="button" class="dc-btn blurple" data-cat="logging">📋 Logging</button>
-            <button type="button" class="dc-btn grey" data-cat="owner">👑 Owner</button>
-          </div>
-        </div>
-      </div>
-      <div class="dc-msg" id="dc-reply" hidden>
-        <img class="dc-av" src="../Assets/Logo/logo.png" alt="">
-        <div class="dc-body">
-          <p class="dc-head"><b class="dc-bot">Nexus</b><span class="dc-tag">APP</span><time>Today at 18:02</time></p>
-          <div class="dc-embed dc-cat" data-cat="moderation" style="--bar:#e74c3c" hidden><b class="dc-title">🛡️ Moderation Commands</b><dl><dt>-kick [user] [reason]</dt><dd>📝 Kicks a user from the server<br>🔒 <b>Permissions:</b> Kick Members</dd><dt>-ban [user or ID] [duration] [reason]</dt><dd>📝 Bans a user, even if they are not in the server. Duration is optional (e.g. 7d)<br>🔒 <b>Permissions:</b> Ban Members</dd><dt>-mute [user or ID] [minutes] [reason]</dt><dd>📝 Times out a user for X minutes<br>🔒 <b>Permissions:</b> Moderate Members</dd><dt>-purge [user] [amount]</dt><dd>📝 Deletes messages from a specific user<br>🔒 <b>Permissions:</b> Manage Messages</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="cases" style="--bar:#e74c3c" hidden><b class="dc-title">📋 Case Commands</b><dl><dt>-cases [user]</dt><dd>📝 Shows all cases for a user<br>🔒 <b>Permissions:</b> Kick Members</dd><dt>-caseinfo [case_number]</dt><dd>📝 Shows detailed info for a specific case<br>🔒 <b>Permissions:</b> Kick Members</dd><dt>-myhistory</dt><dd>📝 Sends your own moderation history for this server to your DMs<br>🔒 <b>Permissions:</b> Everyone</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="reminders" style="--bar:#5865f2" hidden><b class="dc-title">⏰ Reminder Commands</b><dl><dt>-reminder create [time] [text]</dt><dd>📝 Creates a reminder (e.g. 1h30m, 2d)<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-reminder list</dt><dd>📝 Shows all your active reminders<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-reminder delete</dt><dd>📝 Shows a list so you can pick a reminder to delete<br>🔒 <b>Permissions:</b> Everyone</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="info" style="--bar:#5865f2" hidden><b class="dc-title">ℹ️ Info Commands</b><dl><dt>-userinfo [user]</dt><dd>📝 Shows info about a user<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-serverinfo</dt><dd>📝 Shows info about the server<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-roleinfo [role]</dt><dd>📝 Shows info about a role including permissions<br>🔒 <b>Permissions:</b> Everyone</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="misc" style="--bar:#99aab5" hidden><b class="dc-title">🔧 Misc Commands</b><dl><dt>-ping</dt><dd>📝 Shows the bot's latency (works in DMs)<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-prefix set [prefix]</dt><dd>📝 Replaces every prefix with this one<br>🔒 <b>Permissions:</b> Manage Server</dd><dt>-translate [from] [to] [message]</dt><dd>📝 Translates text between languages<br>🔒 <b>Permissions:</b> Everyone</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="games" style="--bar:#2ecc71" hidden><b class="dc-title">🎮 Games</b><p>Type <code>-games</code> to open the menu. Play Nexus or challenge a friend. Pick a difficulty in the menu. <code>-games stats</code> shows your record.</p></div>
-          <div class="dc-embed dc-cat" data-cat="autoroles" style="--bar:#9b59b6" hidden><b class="dc-title">🔐 Autorole Commands</b><dl><dt>-joinroles set [role1] [role2]...</dt><dd>📝 Sets join roles for new members<br>🔒 <b>Permissions:</b> Manage Roles</dd><dt>-role persist add [user] [role1]...</dt><dd>📝 Persists roles through leave/rejoin<br>🔒 <b>Permissions:</b> Manage Roles</dd><dt>-timed role add [user] [duration] [role]</dt><dd>📝 Gives a role that is removed automatically (e.g. 2h, 3d, 1w)<br>🔒 <b>Permissions:</b> Manage Roles</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="tickets" style="--bar:#f1c40f" hidden><b class="dc-title">🎫 Ticket Commands</b><dl><dt>-ticket claim</dt><dd>📝 Claims the ticket so the opener knows who is helping<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-ticket priority [low|normal|high|urgent]</dt><dd>📝 Sets how urgent the ticket is<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-ticket close [reason]</dt><dd>📝 Closes the ticket you are in, with an optional reason<br>🔒 <b>Permissions:</b> Everyone</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="stats" style="--bar:#5865f2" hidden><b class="dc-title">📊 Stats Commands</b><dl><dt>-stats user [user] [days]</dt><dd>📝 Shows a user's text and voice activity with a graph<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-stats server [days]</dt><dd>📝 Shows total server messages and voice hours with a graph<br>🔒 <b>Permissions:</b> Everyone</dd><dt>-wrapped [week|month]</dt><dd>📝 Makes a recap card of the server's last 7 or 30 days<br>🔒 <b>Permissions:</b> Everyone</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="automod" style="--bar:#e74c3c" hidden><b class="dc-title">🛑 AutoMod Commands</b><dl><dt>-automod setup [type] [level]</dt><dd>📝 Configure an automod type (0 to disable). Types: spam, scam, raids, emoji<br>🔒 <b>Permissions:</b> Manage Server</dd><dt>-automod links add [site]</dt><dd>📝 Blocks a site and all its subdomains<br>🔒 <b>Permissions:</b> Manage Server</dd><dt>-automod raidend</dt><dd>📝 Ends a raid lockdown and puts the channels back how they were<br>🔒 <b>Permissions:</b> Manage Server</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="logging" style="--bar:#5865f2" hidden><b class="dc-title">📋 Logging Commands</b><dl><dt>-log [type] [#channel]</dt><dd>📝 Sets the log channel for a type<br>🔒 <b>Permissions:</b> Manage Server</dd><dt>-logs</dt><dd>📝 Shows all logging types and their assigned channels<br>🔒 <b>Permissions:</b> Manage Server</dd><dt>-logging ignore add [user]</dt><dd>📝 Ignores a user from all logging<br>🔒 <b>Permissions:</b> Manage Server</dd></dl></div>
-          <div class="dc-embed dc-cat" data-cat="owner" style="--bar:#c27c0e" hidden><b class="dc-title">👑 Owner Commands</b><dl><dt>-wipe</dt><dd>📝 Starts a request to permanently delete all the data Nexus has stored for this server<br>🔒 <b>Permissions:</b> Server Owner</dd></dl></div>
-          <p class="dc-only">👁️ Only you can see this</p>
-        </div>
-      </div>
+    <div class="journey">
+      <div class="card"><h4>Add Nexus to your server</h4><p>Use the invite button and pick the server you manage. Nexus has it`s own error log in the dashboard incase of any accidents.</p></div>
+      <div class="card"><h4>Type <code>-commands</code></h4><p>It opens a menu with every command grouped by category, only visible to you.</p></div>
+      <div class="card"><h4>Setup either with commands or the dashboard.</h4><p>Start with whatever your server needs, the docs guide you right though it.</p></div>
     </div>
-    <p class="dc-note">Add Nexus, type <code>-commands</code>, then set things up with commands or the <a class="inline" href="dashboard.html">dashboard</a>. The <a class="inline" href="docs.html">docs</a> guide you right through it, and Nexus has its own error log in the dashboard in case of any accidents.</p>
   </div>
 </section>
 
 <section class="cta">
   <div class="wrap">
     <div class="cta-band reveal-me">
+      <span class="orb" style="left:-60px;top:-80px;background:#5865F2"></span>
+      <span class="orb" style="right:-60px;bottom:-100px;background:#4fc3e0;animation-delay:-4s"></span>
       <h2>Ready to add Nexus?</h2>
-      <p>Why wouldn't you? All your server's problems could be solved in one simple click. Join Nexus today and see your server transform in minutes.</p>
+      <p>Why wouldn`t you? All your servers problems could be solved in one simple click, join Nexus today and see your server transform in minutes.</p>
       <div class="actions">
         <a class="btn btn-primary btn-lg" data-link="invite" href="#">Add Nexus to your server</a>
         <a class="btn btn-outline btn-lg" data-link="support" href="#">Get support</a>
