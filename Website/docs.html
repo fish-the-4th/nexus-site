@@ -64,6 +64,7 @@
         <a href="#/roles" data-doc="roles">Roles and autoroles</a>
         <a href="#/command-access" data-doc="command-access">Command access</a>
         <a href="#/starboard" data-doc="starboard">Starboard</a>
+        <a href="#/reactor" data-doc="reactor">Reactor</a>
         <a href="#/giveaways" data-doc="giveaways">Giveaways</a>
       </div>
     </div>
@@ -123,6 +124,7 @@
     <a class="card" href="#/roles"><h4>Roles</h4><p>Join roles, roles that come back, and roles that expire.</p></a>
     <a class="card" href="#/stats"><h4>Stats</h4><p>Up to 90 days of activity, turned into graphs.</p></a>
     <a class="card" href="#/giveaways"><h4>Giveaways</h4><p>Entry rules, scheduling and role pings, all from the dashboard.</p></a>
+    <a class="card" href="#/reactor"><h4>Reactor</h4><p>Automatic emoji reactions, AI reactions and role menus.</p></a>
     <a class="card" href="#/games"><h4>Games</h4><p>Play against Nexus or a friend, right in the chat.</p></a>
     <a class="card" href="#/utilities"><h4>Everyday tools</h4><p>Reminders, translation, lookups and server info.</p></a>
   </div>
@@ -204,10 +206,10 @@
       <tr><td>Moderate Members</td><td>Mutes (Discord timeouts)</td></tr>
       <tr><td>Manage Messages</td><td>Purging, and AutoMod deleting spam and scam links</td></tr>
       <tr><td>Manage Channels</td><td>Slowmode and ticket channels</td></tr>
-      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, locking channels, tickets and raid lockdown</td></tr>
+      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, role menus, locking channels, tickets and raid lockdown</td></tr>
       <tr><td>Manage Server</td><td>Reading invites for invite stats and invite logs</td></tr>
       <tr><td>View Audit Log</td><td>Telling kicks and bans apart in logs</td></tr>
-      <tr><td>Add Reactions, Read Message History</td><td>Giveaways and the starboard</td></tr>
+      <tr><td>Add Reactions, Read Message History</td><td>Giveaways, the starboard and Reactor</td></tr>
     </tbody>
   </table>
   </div>
@@ -1364,6 +1366,76 @@ Roles that can always use it: @Helpers</div></div>
     <li>If someone abuses it, a moderator can delete the repost from the board. The original is untouched.</li>
     <li>Reactions on very old messages may not trigger it, since Nexus works from messages it has seen recently.</li>
   </ul>
+</article>
+
+<article class="doc-page" data-doc="reactor" data-title="Reactor" data-keywords="react reactions emoji auto react autoreact ai reactions reaction roles role menu self roles buttons dropdown">
+  <div class="doc-crumb">Server tools</div>
+  <h1>Reactor</h1>
+  <p class="lead">Reactor adds emoji reactions to messages for you, and lets members pick their own roles. It has three parts: reaction rules, AI reactions and role menus. You set all of it up on the <a class="inline" href="dashboard.html">dashboard</a>, on the <strong>Reactor</strong> page.</p>
+
+  <h2>Reaction rules</h2>
+  <p>A rule tells Nexus which messages to react to and which emojis to use. Each rule has:</p>
+  <ul>
+    <li><strong>Where it works.</strong> Every channel, only some channels, or every channel but some.</li>
+    <li><strong>What it reacts to.</strong> Every message, messages with certain words, messages with a link, messages that start with something, or messages from certain members.</li>
+    <li><strong>How often.</strong> A chance from 0.1% to 100%. At 10%, Nexus reacts to about 1 in 10 matching messages.</li>
+    <li><strong>Which emojis.</strong> One from your list, a few from your list, all of them in order, or a random emoji from your server.</li>
+  </ul>
+  <p>Under <strong>More options</strong> you can skip messages from bots or staff, add a cooldown per channel, set a shortest message length, and only react for members with certain roles. Use <strong>Try it</strong> to type a message and see if the rule would react before you save.</p>
+  <div class="callout">Nexus never reacts to its own messages. Messages from other bots get reactions too, unless a rule has <strong>Skip messages from bots</strong> turned on. A message gets up to 5 reactions from rules.</div>
+
+  <h2>AI reactions</h2>
+  <p>With AI reactions on, Nexus reads new messages in the channels you pick and reacts with an emoji that fits what was said. You choose:</p>
+  <ul>
+    <li><strong>How often.</strong> Sometimes (about 1 in 10 messages), often (about 1 in 4) or every message.</li>
+    <li><strong>The style.</strong> Funny, wholesome, chaotic, hype, sarcastic or dramatic.</li>
+    <li><strong>Which emojis.</strong> Normal emojis, your server's emojis, both, or only a list you make.</li>
+    <li><strong>Who to skip.</strong> Roles and members whose messages are never sent to the AI.</li>
+  </ul>
+  <p>Messages from bots and messages with no text are always skipped. Messages that look like they are about something serious, like grief or self harm, are skipped too, and a note with a link to the message goes in your server's error log. The note never includes what the message said.</p>
+  <p>AI reactions need Plus or Pro. They use your server's daily AI budget, which every AI feature shares. If the budget runs out, AI reactions pause until it resets the next day.</p>
+  <div class="callout"><strong>Your messages stay private.</strong> Nexus never stores these messages. The text of a message picked for a reaction is sent to OpenAI, with mentions removed and no usernames or IDs, only to choose an emoji. OpenAI does not use it to train its models. More in the <a class="inline" href="privacy.html">Privacy Policy</a>.</div>
+
+  <h2>Role menus</h2>
+  <p>A role menu lets members give themselves roles. There are three types:</p>
+  <ul>
+    <li><strong>Buttons.</strong> A button for each role. Members get a private reply saying what changed.</li>
+    <li><strong>Dropdown.</strong> A list of roles to pick from. Good for long lists.</li>
+    <li><strong>Reactions.</strong> Members react with an emoji to get a role. Nexus can post a new message, or add the reactions to a message that is already posted. Paste its link from Discord with Copy Message Link.</li>
+  </ul>
+  <p>Each menu also has a mode:</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Mode</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Normal</td><td>Members can pick and unpick any of the roles.</td></tr>
+      <tr><td>One at a time</td><td>Picking a role takes the other roles from this menu away.</td></tr>
+      <tr><td>Give only</td><td>Members can get roles from the menu but can not take them off.</td></tr>
+      <tr><td>Remove only</td><td>Members can only take roles off with the menu.</td></tr>
+      <tr><td>Reversed</td><td>Reaction menus only. Reacting takes the role away, and removing the reaction gives it back.</td></tr>
+      <tr><td>Limit</td><td>Members can only have a set number of roles from this menu.</td></tr>
+      <tr><td>Final pick</td><td>Members pick one role, once, and can not change it later.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Under <strong>Who can use it</strong> you can make a menu only work for members with certain roles, or block members with certain roles. Members who can not use a button or dropdown menu are told why. On a reaction menu, Nexus takes their reaction off, and tells them why by DM if the menu has DMs turned on.</p>
+  <p>Any role can go in a menu as long as it is below Nexus's highest role and below your own highest role. Roles made by bots or integrations, and @everyone, can not be used. If a role or the message goes missing, the menu shows <strong>Needs fixing</strong> on the dashboard with what is wrong.</p>
+  <p>Deleting a menu on the dashboard also deletes its message, or takes Nexus's reactions off a message that was already posted. Members keep the roles they already have.</p>
+
+  <h2>Limits</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th></th><th>Free</th><th>Plus</th><th>Pro</th></tr></thead>
+    <tbody>
+      <tr><td>Reaction rules</td><td>5</td><td>15</td><td>50</td></tr>
+      <tr><td>AI reaction channels</td><td>None</td><td>10</td><td>25</td></tr>
+      <tr><td>Role menus</td><td>10</td><td>25</td><td>100</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Permissions</h2>
+  <p>Nexus needs to view channels, read message history and add reactions where Reactor works, and to send messages and embeds where it posts a role menu. Role menus also need Manage Roles, with the Nexus role above every role in your menus.</p>
 </article>
 
 <article class="doc-page" data-doc="giveaways" data-title="Giveaways">
