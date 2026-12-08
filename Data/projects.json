@@ -35,17 +35,9 @@
     {
       "name": "Reaction Roles",
       "description": "Give server members quick access to roles with a simple click as a reaction, fully customizable.",
-      "status": "development",
-      "tags": [
-        "Engagement",
-        "Misc"
-      ]
-    },
-    {
-      "name": "Permission Manager",
-      "description": "Change command access with a quick command that changes what permission, roles, or members have access to a selected command.",
       "status": "launched",
       "tags": [
+        "Engagement",
         "Misc"
       ]
     },
@@ -53,14 +45,6 @@
       "name": "Social Notifications",
       "description": "Send a video in a selected channel whenever your favorite content creators post online.",
       "status": "planned",
-      "tags": [
-        "Media"
-      ]
-    },
-    {
-      "name": "Social Media",
-      "description": "Create an official social media account to post promotional videos or videos covering what is in updates. Most likely a YouTube account.",
-      "status": "consideration",
       "tags": [
         "Media"
       ]
@@ -101,7 +85,7 @@
     {
       "name": "Member Verification",
       "description": "New members press a button to verify before they can see the rest of the server, which keeps raids and bot accounts out. Members will need to do a CAPTCHA to verify",
-      "status": "planned",
+      "status": "development",
       "tags": [
         "AutoMod"
       ]
@@ -156,6 +140,21 @@
       "name": "Automations",
       "description": "Automate your Discord server with simple to use automations, welcome a user or send a message when a user boosts the server, the customization is up to you.",
       "status": "development"
+    },
+    {
+      "name": "Demo Version",
+      "description": "Accessible though the website, drops you into a demo version of the dashboard where all changes made won`t actually effect a server.",
+      "status": "consideration"
+    },
+    {
+      "name": "Impersonation Guard",
+      "description": "Checks members profiles and flags them if their profile is identical to staff members.",
+      "status": "consideration"
+    },
+    {
+      "name": "New Member Checkpoint",
+      "description": "Create rules, these rules are checked once a new member joins the server. Members who break a rule trigger your set response.",
+      "status": "planned"
     }
   ]
 }
