@@ -279,7 +279,16 @@ nav.site-nav.scrolled { top: 8px; height: 56px; background: var(--glass-strong);
 @media (prefers-reduced-motion: reduce) { .orbit .ring, .orbit .ring i { animation: none; } }
 .orbit .core img { width: 92%; height: 92%; object-fit: cover; border-radius: 26%; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.hero h1.hero-name { font-size: clamp(76px, 11vw, 148px); line-height: .95; letter-spacing: -0.03em; }
+.hero h1.hero-name { font-size: clamp(46px, 6.6vw, 96px); line-height: 1; letter-spacing: -0.03em; }
+.hero h1.hero-name .nowrap { white-space: nowrap; }
+.hero h1.hero-name .hero-grad {
+  background: linear-gradient(100deg, #fff 0%, #c9cdff 30%, #7fd6ec 55%, #fff 80%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: hero-sheen 8s linear infinite;
+}
+@keyframes hero-sheen { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero h1.hero-name .hero-grad { animation: none; } }
 .hero-points { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 21px; font-weight: 600; color: var(--soft); }
 .hero-points span { display: block; }
 @keyframes float { 50% { transform: translateY(-12px) rotate(2deg); } }
