@@ -722,6 +722,23 @@ async function initHomeStats() {
   });
 }
 
+function initCommandsDemo() {
+  const root = document.getElementById('dc-demo');
+  const reply = document.getElementById('dc-reply');
+  if (!root || !reply) return;
+  const buttons = Array.from(root.querySelectorAll('.dc-btn[data-cat]'));
+  const panels = Array.from(reply.querySelectorAll('.dc-cat[data-cat]'));
+  buttons.forEach(btn => {
+    btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.cat;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      panels.forEach(p => { p.hidden = p.dataset.cat !== cat; });
+      reply.hidden = false;
+    });
+  });
+}
+
 function initStatusPill() {
   const host = document.getElementById('status-pill');
   if (!host) return;
@@ -1761,6 +1778,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTabs();
   initTeam();
   initStatusPill();
+  initCommandsDemo();
   initHomeStats();
   initLiveNumbers();
   Live.start();
