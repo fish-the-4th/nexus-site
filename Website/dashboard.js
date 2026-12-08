@@ -172,7 +172,7 @@ function section(id, title, hint, kids) {
   const s = el('section', { class: 'dash-panel dash-section', id: id });
   s.appendChild(el('h3', { text: title }));
   if (hint) s.appendChild(el('p', { class: 'hint', text: hint }));
-  (kids || []).forEach(k => s.appendChild(k));
+  (kids || []).forEach(k => { if (k) s.appendChild(k); });
   return s;
 }
 
@@ -391,7 +391,8 @@ function appFrame(user, ctx, active) {
   const pages = personal ? ME_PAGES : ADMIN_PAGES;
   const root = dashClear();
   const app = el('div', { class: 'app' + (hasSide ? '' : ' no-side') });
-  const page = el('div', { class: 'app-page' + (active ? ' page-' + active : '') });
+  const tintOf = key => (!personal && PAGE_TINTS[key] ? ' tint-' + PAGE_TINTS[key] : '');
+  const page = el('div', { class: 'app-page' + (active ? ' page-' + active : '') + tintOf(active) });
   const scroller = el('main', { class: 'app-main' }, [page]);
   const frame = { page: page, sub: null };
   const go = (key, focus) => (personal ? showMe(user, key) : showAdmin(user, guild, key, focus));
@@ -434,7 +435,7 @@ function appFrame(user, ctx, active) {
     const side = el('nav', { class: 'app-side', 'aria-label': 'Dashboard sections' });
     const node = item => {
       const on = item.key === active;
-      const attrs = { class: 'side-item' + (on ? ' on' : ''), type: 'button' };
+      const attrs = { class: 'side-item' + (on ? ' on' : '') + tintOf(item.key), type: 'button' };
       if (on) attrs['aria-current'] = 'page';
       const b = el('button', attrs, [dIcon(item.icon), el('span', { text: item.label })]);
       const sub = el('div', { class: 'side-sub' });
@@ -460,11 +461,17 @@ function appFrame(user, ctx, active) {
   app.appendChild(body);
   root.appendChild(app);
 
-  frame.head = (title, lead) => {
-    const h = el('div', { class: 'page-head', id: 'top-of-page' });
+  frame.head = (title, lead, icon) => {
+    const h = el('div', { class: 'page-head' + (icon ? ' page-head-ico' : ''), id: 'top-of-page' });
     if (personal) h.appendChild(el('p', { class: 'eyebrow', text: 'Your dashboard' }));
-    h.appendChild(el('h1', { text: title }));
-    if (lead) h.appendChild(el('p', { class: 'hint', text: lead }));
+    if (icon) {
+      const text = el('div', { class: 'page-head-text' }, [el('p', { class: 'eyebrow', text: pages[active].group || 'Server' }), el('h1', { text: title })]);
+      if (lead) text.appendChild(el('p', { class: 'hint', text: lead }));
+      h.append(dIcon(icon, 'feat-ico page-ico'), text);
+    } else {
+      h.appendChild(el('h1', { text: title }));
+      if (lead) h.appendChild(el('p', { class: 'hint', text: lead }));
+    }
     page.appendChild(h);
     return h;
   };
@@ -968,11 +975,7 @@ const ADMIN_PAGES = {
     { id: 'a-am-whitelist', label: 'Whitelist' },
     { id: 'a-am-links', label: 'Blocked links' }
   ] },
-  logging: { title: 'Logging', icon: 'log', group: 'Moderation', lead: 'Pick a channel for each kind of server event Nexus should log.', keys: 'logs audit channels ignore', items: [
-    { id: 'a-log-channels', label: 'Log channels' },
-    { id: 'a-log-ignore', label: 'Ignored members' }
-  ] },
-  tickets: { title: 'Tickets', icon: 'ticket', group: 'Community', lead: 'Support tickets with panels, forms, staff roles and saved transcripts.', keys: 'support panels categories transcripts', items: [
+  tickets: { title: 'Tickets', icon: 'ticket', group: 'Utility', lead: 'Support tickets with panels, forms, staff roles and saved transcripts.', keys: 'support panels categories transcripts', items: [
     { id: 'a-tk-overview', label: 'Overview' },
     { id: 'a-tk-open', label: 'Open tickets' },
     { id: 'a-tk-categories', label: 'Categories' },
@@ -981,6 +984,24 @@ const ADMIN_PAGES = {
     { id: 'a-tk-perms', label: 'Permissions' },
     { id: 'a-tk-blacklist', label: 'Blacklist' },
     { id: 'a-tk-history', label: 'Closed tickets' }
+  ] },
+  logging: { title: 'Logging', icon: 'log', group: 'Utility', lead: 'Pick a channel for each kind of server event Nexus should log.', keys: 'logs audit channels ignore', items: [
+    { id: 'a-log-channels', label: 'Log channels' },
+    { id: 'a-log-ignore', label: 'Ignored members' }
+  ] },
+  roles: { title: 'AutoRoles', icon: 'tag', group: 'Utility', lead: 'Roles new members get when they join, roles that come back when they rejoin, and roles that expire.', keys: 'autoroles auto roles join roles timed persistent', items: [
+    { id: 'a-join-roles', label: 'Join roles' },
+    { id: 'a-persist', label: 'Persistent roles' },
+    { id: 'a-timed', label: 'Timed roles' }
+  ] },
+  statistics: { title: 'Statistics', icon: 'chart', group: 'Community', lead: 'Messages, voice time, joins and leaves, your busiest hours and most active members, plus Wrapped recaps posted for you.', keys: 'stats statistics graphs charts activity messages voice joins leaves members busiest hours heatmap top chatters wrapped recap summary weekly monthly yearly', items: [
+    { id: 'a-st-glance', label: 'At a glance' },
+    { id: 'a-st-graphs', label: 'Graphs' },
+    { id: 'a-st-hours', label: 'Busiest hours' },
+    { id: 'a-st-top', label: 'Top members' },
+    { id: 'a-st-server', label: 'Server' },
+    { id: 'a-wrapped', label: 'Wrapped recaps' },
+    { id: 'a-wrapped-now', label: 'Post a recap now' }
   ] },
   giveaways: { title: 'Giveaways', icon: 'gift', group: 'Community', lead: 'Run giveaways with entry rules, pauses and rerolls.', keys: 'prize winners reroll', items: [
     { id: 'a-gw-new', label: 'New giveaway' },
@@ -991,18 +1012,9 @@ const ADMIN_PAGES = {
     { id: 'a-poll-repeat', label: 'Repeating polls' },
     { id: 'a-poll-list', label: 'All polls' }
   ] },
-  roles: { title: 'Autoroles', icon: 'tag', group: 'Community', lead: 'Roles new members get when they join, roles that come back when they rejoin, and roles that expire.', keys: 'join roles timed persistent', items: [
-    { id: 'a-join-roles', label: 'Join roles' },
-    { id: 'a-persist', label: 'Persistent roles' },
-    { id: 'a-timed', label: 'Timed roles' }
-  ] },
   starboard: { title: 'Starboard', icon: 'starb', group: 'Community', lead: 'Repost the messages people love most to a starboard channel, and crown the most starred members each month.', keys: 'stars highlights hall of fame leaderboard', items: [
     { id: 'a-starboard', label: 'Starboard' },
     { id: 'a-hof', label: 'Hall of Fame' }
-  ] },
-  wrapped: { title: 'Wrapped', icon: 'recap', group: 'Community', lead: 'A recap card of your server\'s week, month or year, posted for you automatically.', keys: 'recap summary weekly monthly yearly year review stats', items: [
-    { id: 'a-wrapped', label: 'Recaps' },
-    { id: 'a-wrapped-now', label: 'Post now' }
   ] },
   subscriptions: { title: 'Subscriptions', icon: 'card', local: true, lead: 'Premium for this server.', keys: 'premium billing plan', items: [] },
   privacy: { title: 'Privacy', icon: 'lock', lead: 'Keep this server off the website, or ask for its data to be deleted.', keys: 'data wipe delete listing', items: [
@@ -1010,7 +1022,7 @@ const ADMIN_PAGES = {
     { id: 'a-wipe', label: 'Data wipe' }
   ] }
 };
-const SETUP_AREAS = ['automod', 'logging', 'tickets', 'giveaways', 'polls', 'roles', 'starboard', 'wrapped'];
+const SETUP_AREAS = ['automod', 'tickets', 'logging', 'roles', 'statistics', 'giveaways', 'polls', 'starboard'];
 const ADMIN_BUILDERS = {
   overview: (m, g, d) => buildOverview(m, g, d),
   polls: (m, g, d) => buildPolls(m, g, d),
@@ -1022,18 +1034,19 @@ const ADMIN_BUILDERS = {
   logging: (m, g, d) => buildLogging(m, g, d),
   roles: (m, g, d) => buildRoles(m, g, d),
   starboard: (m, g, d) => buildStarboard(m, g, d),
-  wrapped: (m, g, d) => buildWrapped(m, g, d),
+  statistics: (m, g, d) => buildStatistics(m, g, d),
   giveaways: (m, g, d) => buildGiveaways(m, g, d),
   subscriptions: (m, g, d) => buildSubscriptions(m, g, d),
   privacy: (m, g, d) => buildPrivacy(m, g, d)
 };
 
 async function showAdmin(user, guild, page, focus) {
+  if (page === 'wrapped') { page = 'statistics'; focus = focus || 'a-wrapped'; }
   if (!ADMIN_PAGES[page]) page = 'overview';
   const def = ADMIN_PAGES[page];
   const frame = appFrame(user, { server: guild }, page);
   const main = frame.page;
-  const head = frame.head(page === 'overview' ? 'Hello, ' + user.name : def.title, page === 'overview' ? null : def.lead);
+  const head = page === 'overview' ? frame.head('Hello, ' + user.name, null) : frame.head(def.title, def.lead, def.icon);
   main.reload = () => showAdmin(user, guild, page);
   main.go = (key, at) => showAdmin(user, guild, key, at);
   main.user = user;
@@ -1046,6 +1059,7 @@ async function showAdmin(user, guild, page, focus) {
     return failInto(main, e, [head]);
   }
   wait.remove();
+  glance(main, page, data);
   ADMIN_BUILDERS[page](main, guild, data);
   frame.sections(def.items);
   if (focus) requestAnimationFrame(() => jumpTo(focus));
@@ -3046,7 +3060,7 @@ function giveawayCard(main, guild, g, i) {
   return el('div', { class: 'gw-card', style: '--i:' + i }, kids);
 }
 
-const PAGE_TINTS = { general: 'grey', snapshots: 'cyan', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', wrapped: 'blurple', subscriptions: 'blurple', privacy: 'grey' };
+const PAGE_TINTS = { overview: 'blurple', general: 'grey', snapshots: 'cyan', moderation: 'red', automod: 'violet', logging: 'blue', tickets: 'cyan', giveaways: 'gold', polls: 'green', roles: 'pink', starboard: 'gold', statistics: 'blurple', subscriptions: 'blurple', privacy: 'grey' };
 const POLL_COLORS = ['#5865F2', '#57F287', '#FEE75C', '#EB459E', '#ED4245', '#4FC3E0', '#F0B232', '#9B59B6', '#1ABC9C', '#E67E22', '#95A5A6', '#3498DB', '#2ECC71', '#E91E63', '#F1C40F', '#00BCD4', '#8BC34A', '#FF7043', '#7E57C2', '#BDBDBD'];
 
 function ringMeter(pct) {
@@ -3076,6 +3090,104 @@ function ovTile(label, value, color, foot) {
   const kids = [el('span', { class: 'ov-tile-label' }, [el('i', { class: 'dot', style: 'background:' + color }), label]), num];
   if (foot) kids.push(el('span', { class: 'ov-tile-foot' }, foot));
   return el('div', { class: 'ov-tile' }, kids);
+}
+
+const TILE_COLORS = ['#b8bdf8', '#8fd3ea', '#8fe0aa', '#f5c76a', '#c9a7f5', '#f0a8e0'];
+const onOff = v => (v ? 'On' : 'Off');
+const listCount = (list, test) => (Array.isArray(list) ? (test ? list.filter(test).length : list.length) : 0);
+
+const GLANCE = {
+  general: d => [
+    ['Prefixes', listCount(d.prefixes) || 1, (d.prefixes || [d.prefix]).join('  ')],
+    ['Time conversion', onOff(d.times_auto)],
+    ['Errors logged', listCount(d.errors), listCount(d.errors) ? 'See the error log below' : 'Everything is working'],
+    ['Commands', listCount(d.commands)]
+  ],
+  snapshots: d => d.locked ? null : [
+    ['Snapshots saved', listCount(d.snapshots)],
+    ['Your own', listCount(d.snapshots, s => s.kind === 'manual') + (d.limit ? ' of ' + d.limit : '')],
+    ['Automatic', d.auto && d.auto.on ? 'On' : 'Off', d.auto && d.auto.on && d.auto.every_hours ? 'Every ' + plural(d.auto.every_hours, 'hour') : null],
+    ['Last automatic', d.auto && d.auto.last ? fmtDay(d.auto.last) : 'Never']
+  ],
+  moderation: d => {
+    const ids = new Set();
+    Object.keys(d.immunity || {}).forEach(k => (d.immunity[k] || []).forEach(r => ids.add(r && r.id ? r.id : r)));
+    const st = d.settings || {};
+    return [
+      ['Member DMs', onOff(st.dm_members)],
+      ['Reasons required', st.require_reason ? 'Yes' : 'No'],
+      ['Unusual action check', onOff(st.unusual_check !== false)],
+      ['Immune roles', ids.size]
+    ];
+  },
+  automod: d => {
+    const levels = d.levels || {};
+    const types = Object.keys(levels);
+    const hp = d.honeypot || {};
+    return [
+      ['Filters on', types.filter(t => levels[t] > 0).length + ' of ' + types.length],
+      ['Honeypot', hp.channel && !hp.missing ? 'On' : 'Off'],
+      ['Whitelisted', listCount(d.whitelist)],
+      ['Blocked links', listCount(d.links)]
+    ];
+  },
+  tickets: d => [
+    ['Open right now', listCount(d.open)],
+    ['Categories', listCount(d.categories)],
+    ['Panels', listCount(d.panels)],
+    ['Blacklisted', listCount(d.blacklist)]
+  ],
+  logging: d => {
+    const types = d.types || [];
+    const gone = types.filter(t => t.channel && t.missing).length;
+    return [
+      ['Events logged', types.filter(t => t.channel && !t.missing).length + ' of ' + types.length],
+      ['Log channels', new Set(types.filter(t => t.channel && !t.missing).map(t => t.channel)).size],
+      ['Ignored members', listCount(d.ignored)],
+      ['Deleted channels', gone, gone ? 'Pick new ones below' : 'None']
+    ];
+  },
+  roles: d => [
+    ['Join roles', listCount(d.join)],
+    ['Persistent roles', listCount(d.persists)],
+    ['Timed roles running', listCount(d.timed)],
+    ['Roles Nexus can give', listCount(d.roles, r => r.assignable)]
+  ],
+  giveaways: d => [
+    ['Running', listCount(d.giveaways, g => g.status === 'running')],
+    ['Paused', listCount(d.giveaways, g => g.status === 'paused')],
+    ['Scheduled', listCount(d.giveaways, g => g.status === 'scheduled')],
+    ['Ended', listCount(d.giveaways, g => ['running', 'paused', 'scheduled'].indexOf(g.status) < 0)]
+  ],
+  polls: d => [
+    ['Running', listCount(d.polls, p => p.status === 'running')],
+    ['Repeating', listCount(d.schedules)],
+    ['Ended', listCount(d.polls, p => p.status !== 'running')],
+    ['All polls', listCount(d.polls)]
+  ],
+  starboard: d => {
+    const sb = d.starboard || {};
+    const hof = d.hof || {};
+    const top = (hof.recent || [])[0];
+    return [
+      ['Starboard', sb.set_up ? 'On' : 'Off'],
+      ['Emoji', sb.emoji || '⭐'],
+      ['Hall of Fame', onOff(hof.enabled)],
+      ['Top this month', top ? top.name : 'Nobody yet', top ? plural(top.stars, 'star') : null]
+    ];
+  }
+};
+
+function glance(main, page, data) {
+  if (!GLANCE[page] || !data) return;
+  let rows = null;
+  try { rows = GLANCE[page](data); } catch (e) { rows = null; }
+  if (!rows) return;
+  main.appendChild(el('div', { class: 'ov-tiles four glance', id: 'a-glance' }, rows.map((r, i) => {
+    const t = ovTile(r[0], r[1], TILE_COLORS[i % TILE_COLORS.length], r[2] ? [el('span', { text: String(r[2]) })] : null);
+    t.style.setProperty('--i', i);
+    return t;
+  })));
 }
 
 function buildOverview(main, guild, d) {
@@ -3691,7 +3803,7 @@ function buildWrapped(main, guild, data) {
     if (WRAPPED_KINDS.some(k => body[k[0]]) && !chan.value) return msg.set('Pick a channel first.', 'bad');
     run(save, msg, () => send('PUT', guildPath(guild.id, '/wrapped'), body));
   });
-  main.appendChild(section('a-wrapped', 'Recaps', 'Nexus makes a picture card with the server\'s messages, voice time, new members, top chatters and highlights, and compares them with the time before. Days and hours are in UTC. Members can make their own any time with -wrapped week or -wrapped month.', [
+  main.appendChild(section('a-wrapped', 'Wrapped recaps', 'Nexus makes a picture card with the server\'s messages, voice time, new members, top chatters and highlights, and compares them with the time before. Days and hours are in UTC. Members can make their own any time with -wrapped week or -wrapped month.', [
     el('div', { class: 'split' }, [
       el('div', { class: 'form-col' }, [
         el('div', { class: 'dash-grid' }, [field('Channel', chan)]),
@@ -3710,9 +3822,408 @@ function buildWrapped(main, guild, data) {
     if (!w.channel && !chan.value) return postMsg.set('Pick a channel and save first.', 'bad');
     await run(post, postMsg, () => send('POST', guildPath(guild.id, '/wrapped/post'), { cadence: pick.value }), 'Posted. Check the Wrapped channel.');
   });
-  main.appendChild(section('a-wrapped-now', 'Post now', 'Post a recap to the saved channel right away, without waiting. You can do this once every 10 minutes.', [
+  main.appendChild(section('a-wrapped-now', 'Post a recap now', 'Post a recap to the saved channel right away, without waiting. You can do this once every 10 minutes.', [
     pick, el('div', { class: 'form-actions' }, [post]), postMsg
   ]));
+}
+
+const STAT_RANGES = [[7, '7 days'], [30, '30 days'], [90, '90 days']];
+const STAT_LINE = '#7b84f0';
+const STAT_JOIN = '#1f9fca';
+const STAT_LEAVE = '#d2871c';
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+let CHART_ID = 0;
+
+function svgNode(tag, attrs) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.keys(attrs || {}).forEach(k => n.setAttribute(k, attrs[k]));
+  return n;
+}
+
+function niceStep(max) {
+  const raw = Math.max(1, max / 4);
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+
+function shortNum(v) {
+  if (v >= 1e6) return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if (v >= 1e3) return (v / 1e3).toFixed(v >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K';
+  return String(Math.round(v * 10) / 10);
+}
+
+function axisMinutes(v) {
+  return v >= 60 ? shortNum(v / 60) + 'h' : Math.round(v) + 'm';
+}
+
+function dayLabel(iso, long) {
+  const d = new Date(iso + 'T00:00:00Z');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString(undefined, long ? { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+function hourName(h) {
+  return new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric' });
+}
+
+function lineChart(labels, series, opts) {
+  const id = 'chart' + (++CHART_ID);
+  const H = 220, L = 44, R = 12, T = 14, B = 28;
+  const n = labels.length;
+  const mirror = !!opts.mirror;
+  const fmt = opts.fmt || (v => v.toLocaleString());
+  const axis = opts.axis || shortNum;
+  const unit = opts.unit || 1;
+  const max = Math.max(1, Math.max.apply(null, series.map(s => Math.max.apply(null, s.values.concat([0])))));
+  const step = mirror ? niceStep(max * 2) : max >= unit ? Math.max(1, Math.ceil(niceStep(max / unit))) * unit : niceStep(max);
+  const top = Math.ceil(max / step) * step;
+  const svg = svgNode('svg', { class: 'chart-svg', height: String(H), 'aria-hidden': 'true' });
+  const tip = el('div', { class: 'chart-tip', hidden: '' });
+  const wrap = el('div', { class: 'chart', tabindex: '0', role: 'img', 'aria-label': opts.label || '' });
+  if (series.length > 1) {
+    wrap.appendChild(el('div', { class: 'chart-legend' }, series.map(s => el('span', {}, [el('i', { style: 'background:' + s.color }), s.name]))));
+  }
+  const plot = el('div', { class: 'chart-plot' }, [svg, tip]);
+  wrap.appendChild(plot);
+  let W = 0;
+  let hover = -1;
+  let drawn = 0;
+  let cross = null;
+  let dots = [];
+  let bars = [];
+  const band = () => (W - L - R) / Math.max(1, n);
+  const x = i => (mirror ? L + (i + 0.5) * band() : L + (n < 2 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)));
+  const mid = T + (H - T - B) / 2;
+  const y = v => (mirror ? mid - (H - T - B) / 2 * v / top : T + (H - T - B) * (1 - v / top));
+
+  function draw() {
+    const w = Math.round(plot.clientWidth);
+    if (!w || w === W) return;
+    W = w;
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.replaceChildren();
+    const defs = svgNode('defs');
+    svg.appendChild(defs);
+    for (let v = mirror ? -top : 0; v <= top + 1e-9; v += step) {
+      svg.appendChild(svgNode('line', { class: 'chart-rule' + (Math.abs(v) < 1e-9 ? ' base' : ''), x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      const t = svgNode('text', { class: 'chart-axis', x: L - 10, y: y(v) + 4, 'text-anchor': 'end' });
+      t.textContent = axis(Math.abs(v));
+      svg.appendChild(t);
+    }
+    const ticks = Math.max(2, Math.min(n, Math.floor((W - L - R) / 86)));
+    const every = Math.max(1, Math.ceil((n - 1) / (ticks - 1)));
+    for (let i = n - 1; i >= 0; i -= every) {
+      const t = svgNode('text', { class: 'chart-axis', x: Math.max(L + 22, Math.min(W - R - 22, x(i))), y: H - 8, 'text-anchor': 'middle' });
+      t.textContent = dayLabel(labels[i]);
+      svg.appendChild(t);
+    }
+    bars = [];
+    if (mirror) {
+      const bw = Math.max(2, Math.min(16, band() * 0.62));
+      series.slice(0, 2).forEach((s, si) => {
+        const g = svgNode('g', { class: 'chart-bars' + (drawn ? ' still' : ''), fill: s.color, style: '--i:' + si });
+        s.values.forEach((v, i) => {
+          if (!v) return;
+          const h = Math.max(2, Math.abs(y(v) - mid) - 1);
+          const r = Math.min(4, bw / 2, h / 2);
+          const x0 = x(i) - bw / 2;
+          const d = si === 0
+            ? 'M' + x0 + ',' + (mid - 1) + 'V' + (mid - 1 - h + r) + 'Q' + x0 + ',' + (mid - 1 - h) + ' ' + (x0 + r) + ',' + (mid - 1 - h) + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ',' + (mid - 1 - h) + ' ' + (x0 + bw) + ',' + (mid - 1 - h + r) + 'V' + (mid - 1) + 'Z'
+            : 'M' + x0 + ',' + (mid + 1) + 'V' + (mid + 1 + h - r) + 'Q' + x0 + ',' + (mid + 1 + h) + ' ' + (x0 + r) + ',' + (mid + 1 + h) + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ',' + (mid + 1 + h) + ' ' + (x0 + bw) + ',' + (mid + 1 + h - r) + 'V' + (mid + 1) + 'Z';
+          const p = svgNode('path', { class: 'chart-bar', d: d, 'data-i': String(i) });
+          g.appendChild(p);
+          bars.push(p);
+        });
+        svg.appendChild(g);
+      });
+    } else {
+      series.forEach((s, si) => {
+        const line = 'M' + s.values.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('L');
+        if (opts.area) {
+          const g = svgNode('linearGradient', { id: id + '-g' + si, x1: '0', x2: '0', y1: '0', y2: '1' });
+          g.append(svgNode('stop', { offset: '0', 'stop-color': s.color, 'stop-opacity': '.32' }), svgNode('stop', { offset: '1', 'stop-color': s.color, 'stop-opacity': '0' }));
+          defs.appendChild(g);
+          svg.appendChild(svgNode('path', { class: 'chart-area' + (drawn ? ' still' : ''), d: line + 'L' + x(n - 1).toFixed(1) + ',' + y(0) + 'L' + x(0).toFixed(1) + ',' + y(0) + 'Z', fill: 'url(#' + id + '-g' + si + ')' }));
+        }
+        svg.appendChild(svgNode('path', { class: 'chart-line' + (drawn ? ' still' : ''), d: line, stroke: s.color, pathLength: '1', style: '--i:' + si }));
+      });
+    }
+    cross = svgNode('line', { class: 'chart-cross', x1: '0', x2: '0', y1: T, y2: H - B, visibility: 'hidden' });
+    svg.insertBefore(cross, svg.firstChild.nextSibling);
+    dots = mirror ? [] : series.map(s => {
+      const c = svgNode('circle', { class: 'chart-dot', r: '4.5', fill: s.color, visibility: 'hidden' });
+      svg.appendChild(c);
+      return c;
+    });
+    drawn++;
+    if (hover >= 0) show(hover);
+  }
+
+  function show(i) {
+    hover = i;
+    if (!cross) return;
+    bars.forEach(b => b.classList.toggle('dim', i >= 0 && b.getAttribute('data-i') !== String(i)));
+    if (i < 0) {
+      tip.hidden = true;
+      cross.setAttribute('visibility', 'hidden');
+      dots.forEach(d => d.setAttribute('visibility', 'hidden'));
+      return;
+    }
+    const px = x(i);
+    cross.setAttribute('x1', px);
+    cross.setAttribute('x2', px);
+    cross.setAttribute('visibility', mirror ? 'hidden' : 'visible');
+    dots.forEach((d, si) => {
+      d.setAttribute('cx', px);
+      d.setAttribute('cy', y(series[si].values[i]));
+      d.setAttribute('visibility', 'visible');
+    });
+    tip.replaceChildren(el('b', { class: 'chart-tip-day', text: dayLabel(labels[i], true) }));
+    series.forEach(s => tip.appendChild(el('span', { class: 'chart-tip-row' }, [
+      el('i', { style: 'background:' + s.color }), el('span', { text: s.name }), el('b', { text: fmt(s.values[i]) })
+    ])));
+    tip.hidden = false;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(W - tw, px > W / 2 ? px - tw - 14 : px + 14)) + 'px';
+  }
+
+  const pickAt = clientX => {
+    const r = svg.getBoundingClientRect();
+    const rel = clientX - r.left - L;
+    const i = mirror ? Math.floor(rel / band()) : (n < 2 ? 0 : Math.round(rel / ((W - L - R) / (n - 1))));
+    return Math.max(0, Math.min(n - 1, i));
+  };
+  plot.addEventListener('pointermove', e => { if (n) show(pickAt(e.clientX)); });
+  plot.addEventListener('pointerdown', e => { if (n) show(pickAt(e.clientX)); });
+  plot.addEventListener('pointerleave', () => show(-1));
+  wrap.addEventListener('blur', () => show(-1));
+  wrap.addEventListener('keydown', e => {
+    if (!n) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const next = hover < 0 ? n - 1 : hover + (e.key === 'ArrowRight' ? 1 : -1);
+      show(Math.max(0, Math.min(n - 1, next)));
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      show(e.key === 'Home' ? 0 : n - 1);
+    } else if (e.key === 'Escape') {
+      show(-1);
+    }
+  });
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => { if (!wrap.isConnected && drawn) { ro.disconnect(); return; } draw(); });
+    ro.observe(plot);
+  } else {
+    window.addEventListener('resize', draw);
+  }
+  requestAnimationFrame(draw);
+  return wrap;
+}
+function busyGrid(heat) {
+  const shift = Math.round(-new Date().getTimezoneOffset() / 60);
+  const local = DAY_NAMES.map(() => new Array(24).fill(0));
+  (heat || []).forEach((row, wd) => (row || []).forEach((v, h) => {
+    const k = (((wd * 24 + h + shift) % 168) + 168) % 168;
+    local[Math.floor(k / 24)][k % 24] += v || 0;
+  }));
+  return { local: local, shift: shift };
+}
+
+function heatPanel(box, heat) {
+  const g = busyGrid(heat);
+  const local = g.local;
+  const all = [].concat.apply([], local);
+  const max = Math.max(1, Math.max.apply(null, all));
+  const total = all.reduce((a, b) => a + b, 0);
+  let best = [1, 0, -1];
+  local.forEach((row, d) => row.forEach((v, h) => { if (v > best[2]) best = [d, h, v]; }));
+  const dayTotals = local.map(r => r.reduce((a, b) => a + b, 0));
+  const hourTotals = new Array(24).fill(0).map((_, h) => local.reduce((a, r) => a + r[h], 0));
+  const bestDay = dayTotals.indexOf(Math.max.apply(null, dayTotals));
+  const bestHour = hourTotals.indexOf(Math.max.apply(null, hourTotals));
+  const zone = 'UTC' + (g.shift >= 0 ? '+' : '') + g.shift;
+  const readout = el('p', { class: 'heat-read', 'aria-live': 'polite' });
+  const say = (d, h) => readout.replaceChildren(
+    el('b', { text: DAY_NAMES[d] + ', ' + hourName(h) + ' to ' + hourName((h + 1) % 24) }),
+    el('span', { text: plural(local[d][h], 'message') })
+  );
+  const rest = () => (total ? say(best[0], best[1]) : readout.replaceChildren(el('span', { text: 'No messages in this range yet.' })));
+  const grid = el('div', { class: 'heat', role: 'img', 'aria-label': total ? 'Busiest time: ' + DAY_NAMES[best[0]] + ' around ' + hourName(best[1]) : 'No messages yet' });
+  DAY_ORDER.forEach((d, r) => {
+    grid.appendChild(el('span', { class: 'heat-day', text: DAY_NAMES[d].slice(0, 3) }));
+    local[d].forEach((v, h) => {
+      const a = v ? 0.16 + 0.84 * Math.pow(v / max, 0.7) : 0;
+      const cell = el('span', { class: 'heat-cell' + (v ? '' : ' zero') + (d === best[0] && h === best[1] && total ? ' best' : ''), style: '--a:' + a.toFixed(3) + ';--i:' + (r + h) });
+      cell.addEventListener('pointerenter', () => say(d, h));
+      grid.appendChild(cell);
+    });
+  });
+  grid.appendChild(el('span'));
+  for (let h = 0; h < 24; h++) grid.appendChild(el('span', { class: 'heat-hour', text: h % 6 === 0 ? hourName(h) : '' }));
+  grid.addEventListener('pointerleave', rest);
+  rest();
+  const facts = total ? [
+    ['Busiest day', DAY_NAMES[bestDay]],
+    ['Busiest hour', hourName(bestHour) + ' to ' + hourName((bestHour + 1) % 24)],
+    ['Quietest day', DAY_NAMES[dayTotals.indexOf(Math.min.apply(null, dayTotals))]]
+  ] : [];
+  box.replaceChildren(
+    el('h3', { text: 'Busiest hours' }),
+    el('p', { class: 'hint', text: 'When members send the most messages, shown in your time zone (' + zone + '). Point at a square to see its count.' }),
+    el('div', { class: 'heat-wrap' }, [
+      el('div', { class: 'heat-scroll' }, [grid]),
+      el('div', { class: 'heat-side' }, [
+        readout,
+        el('div', { class: 'heat-facts' }, facts.map(f => el('span', {}, [el('small', { text: f[0] }), el('b', { text: f[1] })]))),
+        el('div', { class: 'heat-legend', 'aria-hidden': 'true' }, [el('span', { text: 'Fewer' })].concat([0.16, 0.4, 0.62, 0.82, 1].map(a => el('i', { style: '--a:' + a }))).concat([el('span', { text: 'More' })]))
+      ])
+    ])
+  );
+}
+
+function rankList(items, fmt, empty, prefix) {
+  if (!items || !items.length) return el('p', { class: 'hint rank-empty', text: empty });
+  const max = Math.max(1, Math.max.apply(null, items.map(x => x.value)));
+  return el('ol', { class: 'rank-list' }, items.map((x, i) => el('li', { class: x.here === false ? 'gone' : '', style: '--i:' + i }, [
+    el('span', { class: 'rank-n', text: String(i + 1) }),
+    el('span', { class: 'rank-main' }, [
+      el('span', { class: 'rank-top' }, [el('span', { class: 'rank-name', text: (prefix || '') + x.name }), el('b', { text: fmt(x.value) })]),
+      el('span', { class: 'rank-track' }, [el('i', { style: 'width:' + Math.max(3, Math.round(x.value / max * 100)) + '%' })])
+    ])
+  ])));
+}
+
+function chartPanel(title, big, sub, chart) {
+  return el('div', { class: 'dash-panel chart-panel' }, [
+    el('div', { class: 'chart-head' }, [
+      el('div', { class: 'chart-title' }, [el('h3', { text: title }), el('p', { class: 'hint small', text: sub })]),
+      el('b', { class: 'chart-big', text: big })
+    ]),
+    chart
+  ]);
+}
+
+function busiestDay(labels, values, fmt) {
+  let i = 0;
+  values.forEach((v, k) => { if (v > values[i]) i = k; });
+  return values.length && values[i] ? 'Busiest day: ' + dayLabel(labels[i]) + ', ' + fmt(values[i]) : 'Nothing counted in this range yet';
+}
+
+function buildStatistics(main, guild, data) {
+  let days = data.days || 30;
+  const pick = segmented(STAT_RANGES, days, 'Time range');
+  const msg = status();
+  main.appendChild(el('div', { class: 'stat-bar' }, [
+    el('span', { class: 'stat-bar-label', text: 'Show the last' }), pick,
+    el('span', { class: 'hint small stat-bar-note', text: 'Graphs use UTC days. Nexus keeps 90 days of activity.' })
+  ]));
+  main.appendChild(msg);
+  const body = el('div', { class: 'stat-body' });
+  const glanceBox = el('div', { class: 'stat-block', id: 'a-st-glance' });
+  const graphBox = el('div', { class: 'stat-block', id: 'a-st-graphs' });
+  const hourBox = el('section', { class: 'dash-panel stat-block heat-panel', id: 'a-st-hours' });
+  const topBox = el('div', { class: 'stat-block', id: 'a-st-top' });
+  const serverBox = el('div', { class: 'stat-block', id: 'a-st-server' });
+  body.append(glanceBox, graphBox, hourBox, topBox, serverBox);
+  main.appendChild(body);
+
+  function fill(d) {
+    const t = d.totals;
+    const p = d.previous;
+    const S = d.series;
+    const L = d.labels;
+    const span = 'vs the ' + d.days + ' days before';
+    const vs = (k, flip) => {
+      if (!p) return null;
+      const tag = deltaTag(t[k], p[k]);
+      if (!tag) return null;
+      if (flip && tag.classList.contains('up')) tag.classList.replace('up', 'down');
+      else if (flip && tag.classList.contains('down')) tag.classList.replace('down', 'up');
+      return [tag, el('span', { text: span })];
+    };
+    const quiet = !(t.messages || t.voice_minutes || t.joins || t.leaves);
+    glanceBox.replaceChildren(
+      el('h2', { class: 'list-head ov-head', text: 'Last ' + d.days + ' days' }),
+      el('div', { class: 'ov-tiles six' }, [
+        ovTile('Messages', t.messages, '#b8bdf8', vs('messages')),
+        ovTile('Voice time', fmtMinutes(t.voice_minutes), '#8fd3ea', vs('voice_minutes')),
+        ovTile('Members who chatted', t.active_members, '#8fe0aa', vs('active_members')),
+        ovTile('Active channels', t.active_channels, '#c9a7f5', vs('active_channels')),
+        ovTile('Joined', t.joins, '#f5c76a', vs('joins')),
+        ovTile('Left', t.leaves, '#f0a8e0', vs('leaves', true))
+      ]),
+      quiet ? el('div', { class: 'callout', style: 'margin-top:14px', text: 'Nothing counted in the last ' + d.days + ' days yet. Nexus starts counting once it is in your server, so check back soon.' }) : el('span')
+    );
+
+    const net = t.joins - t.leaves;
+    graphBox.replaceChildren(
+      el('h2', { class: 'list-head ov-head', text: 'Graphs' }),
+      el('div', { class: 'chart-grid' }, [
+        chartPanel('Messages per day', shortNum(t.messages), busiestDay(L, S.messages, v => plural(v, 'message')),
+          lineChart(L, [{ name: 'Messages', values: S.messages, color: STAT_LINE }], { area: true, fmt: v => plural(v, 'message'), label: 'Messages per day, ' + t.messages + ' in total' })),
+        chartPanel('Voice time per day', fmtMinutes(t.voice_minutes), busiestDay(L, S.voice_minutes, fmtMinutes),
+          lineChart(L, [{ name: 'Voice time', values: S.voice_minutes, color: STAT_LINE }], { area: true, fmt: fmtMinutes, axis: axisMinutes, unit: 60, label: 'Voice time per day, ' + fmtMinutes(t.voice_minutes) + ' in total' })),
+        chartPanel('Joins and leaves', (net > 0 ? '+' : '') + net, plural(t.joins, 'join') + ' and ' + plural(t.leaves, 'leave') + ', so ' + (net >= 0 ? 'the server grew by ' + net : 'the server shrank by ' + Math.abs(net)),
+          lineChart(L, [{ name: 'Joined', values: S.joins, color: STAT_JOIN }, { name: 'Left', values: S.leaves, color: STAT_LEAVE }], { mirror: true, fmt: v => plural(v, 'member'), label: t.joins + ' joined and ' + t.leaves + ' left' })),
+        chartPanel('Members who chatted', shortNum(t.active_members), 'Different people each day, ' + plural(t.active_members, 'person', 'people') + ' in total',
+          lineChart(L, [{ name: 'Members', values: S.active_members, color: STAT_LINE }], { area: true, fmt: v => plural(v, 'member'), label: 'Members who chatted per day' }))
+      ])
+    );
+
+    heatPanel(hourBox, d.heat);
+
+    topBox.replaceChildren(
+      el('h2', { class: 'list-head ov-head', text: 'Top members and channels' }),
+      el('div', { class: 'rank-grid' }, [
+        el('div', { class: 'dash-panel rank-panel' }, [el('h3', { text: 'Top chatters' }), el('p', { class: 'hint small', text: 'Most messages sent' }),
+          rankList(d.top_members, v => plural(v, 'message'), 'Nobody has chatted in this range yet.')]),
+        el('div', { class: 'dash-panel rank-panel' }, [el('h3', { text: 'Busiest channels' }), el('p', { class: 'hint small', text: 'Most messages' }),
+          rankList(d.top_channels, v => plural(v, 'message'), 'No messages in this range yet.', '#')]),
+        el('div', { class: 'dash-panel rank-panel' }, [el('h3', { text: 'Voice champions' }), el('p', { class: 'hint small', text: 'Most time in voice' }),
+          rankList(d.top_voice, fmtMinutes, 'Nobody has been in voice in this range yet.')]),
+        el('div', { class: 'dash-panel rank-panel' }, [el('h3', { text: 'Busiest voice channels' }), el('p', { class: 'hint small', text: 'Most time spent' }),
+          rankList(d.top_voice_channels, fmtMinutes, 'No voice time in this range yet.')])
+      ])
+    );
+
+    const s = d.server;
+    serverBox.replaceChildren(
+      el('h2', { class: 'list-head ov-head', text: 'Your server' }),
+      el('div', { class: 'ov-tiles six' }, [
+        ovTile('Members', s.members, '#8fd3ea'), ovTile('People', s.humans, '#8fe0aa'), ovTile('Bots', s.bots, '#c9a7f5'),
+        ovTile('Channels', s.channels, '#f5c76a'), ovTile('Roles', s.roles, '#f0a8e0'), ovTile('Boosts', s.boosts, '#f3a3a4', [el('span', { text: 'Level ' + s.boost_level })])
+      ]),
+      el('p', { class: 'hint small ov-sub', text: [plural(s.text_channels, 'text channel'), plural(s.voice_channels, 'voice channel'), 'created ' + fmtDay(s.created), fmtSince(s.created) + ' old'].join(' · ') })
+    );
+  }
+
+  fill(data);
+  pick.onpick = async v => {
+    if (v === days) return;
+    const was = days;
+    days = v;
+    body.classList.add('busy');
+    pick.classList.add('busy');
+    msg.set('');
+    try {
+      const d = await dashFetch(guildPath(guild.id, '/statistics?days=' + encodeURIComponent(v)));
+      fill(d);
+    } catch (e) {
+      if (e.loggedOut) { showLogin(e.message, true); return; }
+      days = was;
+      pick.set(was, false);
+      msg.set(e.message, 'bad');
+    } finally {
+      body.classList.remove('busy');
+      pick.classList.remove('busy');
+    }
+  };
+
+  main.appendChild(el('h2', { class: 'list-head ov-head stat-wrap-head', text: 'Wrapped' }));
+  buildWrapped(main, guild, data);
 }
 
 function buildSubscriptions(main, guild) {
