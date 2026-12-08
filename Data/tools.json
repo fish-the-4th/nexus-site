@@ -10,19 +10,19 @@
       "name": "Github",
       "link": "https://github.com/",
       "what": "A cloud-based developer platform used to manage software code.",
-      "why": "Nexus needed a place it store it`s website, this website is currently hosted on a open source repository in Github."
+      "why": "Nexus needed a place to store its website. This website is currently hosted on an open source repository on GitHub."
     },
     {
       "name": "Claude",
       "link": "https://claude.ai",
-      "what": "A website with family of large language models and an AI assistant developed to help with writing, analysis, coding, research, and task automation.",
-      "why": "Due to the controversies of AI generated content, I decided not to go into this project with fully using AI. Myself isn`t the greatest coder due to how late I started practicing it, AI is NOT used for the entire project though I have used to assist with my poor skills of coding. I personally estimate the bot to be 15-25% AI generated the other part being from an actual human (Myself). The website is more AI generated which I estimate about 35%-45% to be generated."
+      "what": "A website with a family of large language models and an AI assistant developed to help with writing, analysis, coding, research, and task automation.",
+      "why": "Due to the controversies of AI generated content, I decided not to go into this project with fully using AI. I'm not the greatest coder due to how late I started practicing it, AI is NOT used for the entire project though I have used it to assist with my poor skills of coding. I personally estimate the bot to be 15-25% AI generated, the other part being from an actual human (Myself). The website is more AI generated which I estimate about 35%-45% to be generated."
     },
     {
       "name": "OpenAI",
       "link": "https://discord.com/developers/home",
-      "what": "A popular AI service know for their GPT models",
-      "why": "All AI features uses OpenAI`s API, since all Nexus AI features are ran on GPT-6 Luna/"
+      "what": "A popular AI service known for their GPT models",
+      "why": "All AI features use OpenAI's API, since all Nexus AI features run on GPT-6 Luna."
     }
   ],
   "libraries": [
@@ -66,7 +66,7 @@
       "name": "sqlite3",
       "link": "https://www.sqlite.org/",
       "what": "A file-based database.",
-      "why": "It stores cases, settings, tickets, giveaways and more; the database service used to store everything that isn`t in memory."
+      "why": "It stores cases, settings, tickets, giveaways and more; the database service used to store everything that isn't in memory."
     },
     {
       "name": "time",
