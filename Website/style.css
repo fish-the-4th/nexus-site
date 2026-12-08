@@ -93,13 +93,7 @@ img { max-width: 100%; }
   color: var(--muted); margin-bottom: 16px;
 }
 .eyebrow b { color: var(--cyan); font-weight: 600; }
-.gradient-text {
-  background: linear-gradient(100deg, #fff 0%, #c9cdff 30%, #7fd6ec 55%, #fff 80%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: sheen 8s linear infinite;
-}
-@keyframes sheen { to { background-position: -220% 0; } }
+.gradient-text { color: #8fd8ec; }
 
 nav.site-nav {
   position: fixed; top: 14px; left: 50%; z-index: 60;
@@ -282,6 +276,19 @@ nav.site-nav.scrolled { top: 8px; height: 56px; background: var(--glass-strong);
 }
 .orbit .core img { width: 92%; height: 92%; object-fit: cover; border-radius: 26%; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.hero-name { display: flex; align-items: center; gap: .28em; }
+.hero-name img { width: 1.05em; height: 1.05em; border-radius: 24%; flex: none; }
+.hero-points { margin-top: 18px; display: grid; gap: 6px; font-size: 21px; font-weight: 600; color: var(--soft); }
+.hex-field { position: relative; aspect-ratio: 1; width: min(100%, 440px); margin: 0 auto; }
+.hex-field i {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: calc(var(--s) * 1.1);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, var(--c, #19c6f5), #1576d8);
+  animation: hex-drift var(--t) ease-in-out infinite alternate;
+}
+.hex-field i.soft { filter: blur(7px); opacity: .7; }
+@keyframes hex-drift { to { transform: translateY(-18px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .hex-field i { animation: none; } }
 @keyframes float { 50% { transform: translateY(-12px) rotate(2deg); } }
 
 .page-hero { position: relative; padding: 150px 0 40px; }
@@ -746,7 +753,7 @@ button.copy.done { color: var(--green); border-color: rgba(59, 165, 93, .5); ani
 .cmp-col-head.win .cmp-col-name { background: linear-gradient(180deg, #6773f6, var(--blurple)); }
 .cmp-col-body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 10px 14px; }
 .cmp-logo { width: 80px; height: 80px; border-radius: 50%; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #7fc4cc; overflow: hidden; }
-.cmp-logo img { width: 60px; height: 60px; object-fit: contain; }
+.cmp-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .cmp-col-head.win .cmp-logo { background: rgba(88, 101, 242, .16); }
 .cmp-badge { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 99px; background: rgba(35, 112, 122, .22); color: #9fd8de; }
 .cmp-col-head.win .cmp-badge { background: rgba(88, 101, 242, .22); color: #d3d7ff; }
