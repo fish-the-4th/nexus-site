@@ -20,7 +20,7 @@
     <h1>Privacy Policy</h1>
     <div class="legal-meta">
       <span><b>Effective:</b> November 28, 2026.</span>
-      <span><b>Last updated:</b> December 8, 2026.</span>
+      <span><b>Last updated:</b> December 13, 2026.</span>
     </div>
     <div class="legal-rel">
       <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/terms.html</a></span>
@@ -62,6 +62,7 @@
       <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts, which are encrypted and deleted after 90 days.</li>
       <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models.</li>
       <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
+      <li>If a server turns on leveling, Nexus keeps each member's XP and how much they earned each day, so they can see their history. A member's XP is deleted when they leave, unless the server chooses to keep it.</li>
       <li>We do not sell personal information, and we do not use it for advertising.</li>
       <li>Payments for paid plans are processed by <strong>Stripe</strong>. We never see or store your full card details.</li>
       <li>Server owners can request a full wipe of their server's data, and anyone can ask what we hold about them.</li>
@@ -95,6 +96,9 @@
         <tr><td>AI reactions</td><td>Settings: channels, style, emojis, and the role and member IDs to skip. Messages are not stored.</td><td>Until a server wipe</td></tr>
         <tr><td>AI usage</td><td>How much of a server's daily AI budget was used each day. Contains no personal information.</td><td>7 days</td></tr>
         <tr><td>Role menus</td><td>Menu settings, the channel and message ID it lives on, its roles, emojis and labels. For menus where members pick once, the user ID of each member who picked and the role they chose.</td><td>Until deleted by staff, or a server wipe</td></tr>
+        <tr><td>Leveling settings</td><td>XP rates, level-up messages, reward roles, boosts, rank card design, leaderboard post settings and any XP event. Messages are not stored.</td><td>Until a server wipe</td></tr>
+        <tr><td>Leveling XP</td><td>User ID, total XP, how many messages and voice minutes earned it, and XP and voice minutes earned each day. Daily history older than a year is combined into weekly totals. The message content is not stored.</td><td>Deleted when the member leaves, unless the server keeps XP after leaving. Otherwise until reset by staff, or a server wipe</td></tr>
+        <tr><td>Rank card choice</td><td>User ID and the card design a member picked for themselves.</td><td>Until they change it, leave the server, or a server wipe</td></tr>
         <tr><td>Games</td><td>Per-user game results, streaks and best scores. Not tied to a server.</td><td>Until deletion is requested</td></tr>
         <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
         <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
@@ -138,7 +142,7 @@
 
     <h2 id="not-collect">4. Information we do not collect</h2>
     <ul>
-      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them.</li>
+      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them. Leveling reads messages as they arrive to give XP, and only keeps a short fingerprint in memory for about 5 minutes to spot the same message sent twice. It is never saved.</li>
       <li>Direct messages sent to the Bot.</li>
       <li>Voice audio, or files and attachments, other than small images inside ticket transcripts.</li>
       <li>Passwords, government identifiers or payment card details.</li>
