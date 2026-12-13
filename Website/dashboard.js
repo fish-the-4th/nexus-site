@@ -200,7 +200,8 @@ const DASH_ICONS = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
   snap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>',
   recap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>',
-  react: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 10h.01M15 10h.01M19 2.5v5M16.5 5h5"/></svg>'
+  react: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 10h.01M15 10h.01M19 2.5v5M16.5 5h5"/></svg>',
+  level: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 11.5 6-6 6 6"/><path d="m6 18.5 6-6 6 6"/></svg>'
 };
 
 function dIcon(name, cls) {
@@ -1022,6 +1023,15 @@ const ADMIN_PAGES = {
     { id: 'a-rx-ai', label: 'AI reactions' },
     { id: 'a-rx-roles', label: 'Role menus' }
   ] },
+  leveling: { title: 'Leveling', icon: 'level', group: 'Community', lead: 'XP for chatting and voice, levels, role rewards, rank cards and leaderboards.', keys: 'level levels leveling xp exp rank rank card leaderboard top rewards role rewards boost boosts double xp multiplier milestones', items: [
+    { id: 'a-lv-earning', label: 'Earning XP' },
+    { id: 'a-lv-boosts', label: 'Boosts and events' },
+    { id: 'a-lv-messages', label: 'Level-up messages' },
+    { id: 'a-lv-rewards', label: 'Role rewards' },
+    { id: 'a-lv-card', label: 'Rank card' },
+    { id: 'a-lv-board', label: 'Leaderboard posts' },
+    { id: 'a-lv-members', label: 'Members' }
+  ] },
   subscriptions: { title: 'Subscriptions', icon: 'card', local: true, lead: 'Premium for this server.', keys: 'premium billing plan', items: [] },
   privacy: { title: 'Privacy', icon: 'lock', lead: 'Keep this server off the website, or ask for its data to be deleted.', keys: 'data wipe delete listing', items: [
     { id: 'a-listing', label: 'Website listing' },
@@ -1041,6 +1051,7 @@ const ADMIN_BUILDERS = {
   roles: (m, g, d) => buildRoles(m, g, d),
   starboard: (m, g, d) => buildStarboard(m, g, d),
   reactor: (m, g, d) => buildReactor(m, g, d),
+  leveling: (m, g, d) => buildLeveling(m, g, d),
   statistics: (m, g, d) => buildStatistics(m, g, d),
   giveaways: (m, g, d) => buildGiveaways(m, g, d),
   subscriptions: (m, g, d) => buildSubscriptions(m, g, d),
@@ -1066,7 +1077,6 @@ async function showAdmin(user, guild, page, focus) {
     return failInto(main, e, [head]);
   }
   wait.remove();
-  glance(main, page, data);
   ADMIN_BUILDERS[page](main, guild, data);
   frame.sections(def.items);
   if (focus) requestAnimationFrame(() => jumpTo(focus));
@@ -3099,116 +3109,6 @@ function ovTile(label, value, color, foot) {
   return el('div', { class: 'ov-tile' }, kids);
 }
 
-const TILE_COLORS = ['#b8bdf8', '#8fd3ea', '#8fe0aa', '#f5c76a', '#c9a7f5', '#f0a8e0'];
-const onOff = v => (v ? 'On' : 'Off');
-const listCount = (list, test) => (Array.isArray(list) ? (test ? list.filter(test).length : list.length) : 0);
-
-const GLANCE = {
-  general: d => [
-    ['Prefixes', listCount(d.prefixes) || 1, (d.prefixes || [d.prefix]).join('  ')],
-    ['Time conversion', onOff(d.times_auto)],
-    ['Errors logged', listCount(d.errors), listCount(d.errors) ? 'See the error log below' : 'Everything is working'],
-    ['Commands', listCount(d.commands)]
-  ],
-  snapshots: d => d.locked ? null : [
-    ['Snapshots saved', listCount(d.snapshots)],
-    ['Your own', listCount(d.snapshots, s => s.kind === 'manual') + (d.limit ? ' of ' + d.limit : '')],
-    ['Automatic', d.auto && d.auto.on ? 'On' : 'Off', d.auto && d.auto.on && d.auto.every_hours ? 'Every ' + plural(d.auto.every_hours, 'hour') : null],
-    ['Last automatic', d.auto && d.auto.last ? fmtDay(d.auto.last) : 'Never']
-  ],
-  moderation: d => {
-    const ids = new Set();
-    Object.keys(d.immunity || {}).forEach(k => (d.immunity[k] || []).forEach(r => ids.add(r && r.id ? r.id : r)));
-    const st = d.settings || {};
-    return [
-      ['Member DMs', onOff(st.dm_members)],
-      ['Reasons required', st.require_reason ? 'Yes' : 'No'],
-      ['Unusual action check', onOff(st.unusual_check !== false)],
-      ['Immune roles', ids.size]
-    ];
-  },
-  automod: d => {
-    const levels = d.levels || {};
-    const types = Object.keys(levels);
-    const hp = d.honeypot || {};
-    return [
-      ['Filters on', types.filter(t => levels[t] > 0).length + ' of ' + types.length],
-      ['Honeypot', hp.channel && !hp.missing ? 'On' : 'Off'],
-      ['Whitelisted', listCount(d.whitelist)],
-      ['Blocked links', listCount(d.links)]
-    ];
-  },
-  tickets: d => [
-    ['Open right now', listCount(d.open)],
-    ['Categories', listCount(d.categories)],
-    ['Panels', listCount(d.panels)],
-    ['Blacklisted', listCount(d.blacklist)]
-  ],
-  logging: d => {
-    const types = d.types || [];
-    const gone = types.filter(t => t.channel && t.missing).length;
-    return [
-      ['Events logged', types.filter(t => t.channel && !t.missing).length + ' of ' + types.length],
-      ['Log channels', new Set(types.filter(t => t.channel && !t.missing).map(t => t.channel)).size],
-      ['Ignored members', listCount(d.ignored)],
-      ['Deleted channels', gone, gone ? 'Pick new ones below' : 'None']
-    ];
-  },
-  roles: d => [
-    ['Join roles', listCount(d.join)],
-    ['Persistent roles', listCount(d.persists)],
-    ['Timed roles running', listCount(d.timed)],
-    ['Roles Nexus can give', listCount(d.roles, r => r.assignable)]
-  ],
-  giveaways: d => [
-    ['Running', listCount(d.giveaways, g => g.status === 'running')],
-    ['Paused', listCount(d.giveaways, g => g.status === 'paused')],
-    ['Scheduled', listCount(d.giveaways, g => g.status === 'scheduled')],
-    ['Ended', listCount(d.giveaways, g => ['running', 'paused', 'scheduled'].indexOf(g.status) < 0)]
-  ],
-  polls: d => [
-    ['Running', listCount(d.polls, p => p.status === 'running')],
-    ['Repeating', listCount(d.schedules)],
-    ['Ended', listCount(d.polls, p => p.status !== 'running')],
-    ['All polls', listCount(d.polls)]
-  ],
-  starboard: d => {
-    const sb = d.starboard || {};
-    const hof = d.hof || {};
-    const top = (hof.recent || [])[0];
-    return [
-      ['Starboard', sb.set_up ? 'On' : 'Off'],
-      ['Emoji', sb.emoji || '⭐'],
-      ['Hall of Fame', onOff(hof.enabled)],
-      ['Top this month', top ? top.name : 'Nobody yet', top ? plural(top.stars, 'star') : null]
-    ];
-  },
-  reactor: d => {
-    const ai = d.ai || {};
-    const s = ai.settings || {};
-    const L = d.limits || {};
-    const broken = listCount(d.menus, m => m.problems && m.problems.length);
-    return [
-      ['Rules on', listCount(d.rules, r => r.enabled && r.active), 'Up to ' + L.rules + ' on your plan'],
-      ['AI reactions', ai.locked ? 'Plus' : onOff(s.enabled), ai.locked ? 'Needs Plus or Pro' : (s.enabled ? 'In ' + plural(listCount(s.channels), 'channel') : null)],
-      ['Role menus', listCount(d.menus), 'Up to ' + L.menus + ' on your plan'],
-      ['Menus to fix', broken, broken ? 'See Role menus below' : 'All working']
-    ];
-  }
-};
-
-function glance(main, page, data) {
-  if (!GLANCE[page] || !data) return;
-  let rows = null;
-  try { rows = GLANCE[page](data); } catch (e) { rows = null; }
-  if (!rows) return;
-  main.appendChild(el('div', { class: 'ov-tiles four glance', id: 'a-glance' }, rows.map((r, i) => {
-    const t = ovTile(r[0], r[1], TILE_COLORS[i % TILE_COLORS.length], r[2] ? [el('span', { text: String(r[2]) })] : null);
-    t.style.setProperty('--i', i);
-    return t;
-  })));
-}
-
 function buildOverview(main, guild, d) {
   const done = SETUP_AREAS.filter(k => d.areas[k]);
   const todo = SETUP_AREAS.filter(k => !d.areas[k]);
@@ -4993,6 +4893,831 @@ function buildPrivacy(main, guild, data) {
     );
   }
   main.appendChild(panel);
+}
+
+const LV_LEVELS = [1, 5, 10, 20, 50, 100];
+const LV_MARK = { text: '#', voice: '🔊 ', stage: '🎙️ ', forum: '💬 ', category: '📁 ' };
+const LV_TAGS = ['{member}', '{member_name}', '{level}', '{old_level}', '{server}', '{next_role}', '{reward_roles}'];
+const LV_IMPORT_BYTES = 2 * 1024 * 1024;
+
+function lvTotals(curve, linear, upTo) {
+  const out = [0];
+  for (let l = 0; l < upTo; l++) out.push(out[l] + (curve === 'linear' ? linear : 75 + 35 * l + 5 * l * l));
+  return out;
+}
+
+function lvSpan(min) {
+  if (min < 60) return Math.max(1, min) + ' min';
+  if (min < 2880) return fmtMinutes(min);
+  return plural(Math.round(min / 1440), 'day');
+}
+
+function lvCount(n, one, many) {
+  return n.toLocaleString() + ' ' + (n === 1 ? one : (many || one + 's'));
+}
+
+function lvTimes(m) {
+  return 'x' + m + (m < 1 ? ' (less XP)' : m === 1 ? ' (normal)' : '');
+}
+
+function lvPlaces(data) {
+  return data.places.map(p => ({ id: p.id, name: (LV_MARK[p.kind] || '#') + p.name }));
+}
+
+function lvPut(guild, body) {
+  return send('PUT', guildPath(guild.id, '/leveling'), body);
+}
+
+function lvSaveBtn(text) {
+  return el('button', { class: 'btn btn-primary', type: 'button', text: text });
+}
+
+function lvHead(labels) {
+  return el('thead', {}, [el('tr', {}, labels.map(t => el('th', { text: t })))]);
+}
+
+async function lvDo(button, msg, busy, work, okText) {
+  if (button) button.disabled = true;
+  msg.set(busy);
+  try {
+    const out = await work();
+    msg.set(okText || '', okText ? 'ok' : '');
+    return out;
+  } catch (e) {
+    if (e.loggedOut) { showLogin(e.message, true); return undefined; }
+    msg.set(e.message, 'bad');
+    return undefined;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function buildLeveling(main, guild, data) {
+  lvSwitch(main, guild, data);
+  lvEarning(main, guild, data);
+  lvBoosts(main, guild, data);
+  lvMessages(main, guild, data);
+  lvRewards(main, guild, data);
+  lvCard(main, guild, data);
+  lvBoard(main, guild, data);
+  lvMembers(main, guild, data);
+}
+
+function lvSwitch(main, guild, data) {
+  const S = data.settings;
+  const on = toggle('Turn on leveling', S.enabled);
+  const msg = status();
+  const note = el('p', { class: 'hint small' });
+  function sync() {
+    if (!S.enabled) note.textContent = 'Members do not earn XP while leveling is off. XP they already have is kept.';
+    else if (!data.stats.members) note.textContent = 'Leveling is on. Nobody has earned XP yet.';
+    else note.textContent = 'Leveling is on. ' + lvCount(data.stats.members, 'member has', 'members have') + ' earned ' + data.stats.xp.toLocaleString() + ' XP so far.';
+  }
+  on.input.addEventListener('change', async () => {
+    const want = on.input.checked;
+    on.input.disabled = true;
+    const out = await run(null, msg, () => lvPut(guild, { enabled: want }), want ? 'Leveling is on.' : 'Leveling is off.');
+    if (out) S.enabled = want;
+    else on.input.checked = !want;
+    on.input.disabled = false;
+    sync();
+  });
+  sync();
+  main.appendChild(section('a-lv-on', 'On or off', 'Members earn XP for chatting and time in voice, level up, and unlock roles. They can see their rank card with -rank and the top 10 with -leaderboard.', [on, note, msg]));
+}
+
+function lvEarning(main, guild, data) {
+  const S = data.settings;
+  const L = data.limits;
+  const perMsg = numInput(S.xp_per_message, 5, 50, 'XP for each message');
+  const perMin = numInput(S.xp_per_minute, 15, 150, 'Most XP a minute');
+  const minLen = numInput(S.min_length, 0, 200, 'Shortest message');
+  const voiceOn = toggle('Give XP for time in voice channels', S.voice_enabled);
+  const voiceXp = numInput(S.voice_xp, 1, 20, 'Voice XP a minute');
+  const voiceField = field('Voice XP a minute (1 to 20)', voiceXp);
+  const curve = segmented([['exponential', 'Harder each level'], ['linear', 'Same every level']], S.curve, 'How levels grow');
+  const curveHint = el('p', { class: 'hint small' });
+  const linear = numInput(S.linear_xp, 100, 10000, 'XP for each level');
+  const linearField = field('XP for each level (100 to 10,000)', linear);
+  const table = el('div', { class: 'tk-table-wrap' });
+  const noChans = listPicker(lvPlaces(data), L.max_ids, 'Add a channel or category...', 'channel', S.no_xp_channels);
+  const noRoles = listPicker(data.roles.map(r => ({ id: r.id, name: '@' + r.name })), L.max_ids, 'Add a role...', 'role', S.no_xp_roles);
+  const keep = toggle('Keep XP when a member leaves the server', S.keep_on_leave);
+  const save = lvSaveBtn('Save earning XP');
+  const msg = status();
+  function draw() {
+    voiceField.hidden = !voiceOn.input.checked;
+    linearField.hidden = curve.value !== 'linear';
+    curveHint.textContent = curve.value === 'linear' ? 'Every level needs the same amount of XP.' : 'Each level needs a bit more XP than the last, so high levels take real time.';
+    const per = Math.min(50, Math.max(5, wholeOf(perMsg, S.xp_per_message)));
+    const cap = Math.max(per, Math.min(150, wholeOf(perMin, S.xp_per_minute)));
+    const step = Math.min(10000, Math.max(100, wholeOf(linear, S.linear_xp)));
+    const totals = lvTotals(curve.value, step, LV_LEVELS[LV_LEVELS.length - 1]);
+    table.replaceChildren(el('table', { class: 'tk-table' }, [
+      lvHead(['Level', 'Total XP', 'Messages', 'Fastest, chatting nonstop']),
+      el('tbody', {}, LV_LEVELS.map(l => el('tr', {}, [
+        el('td', { text: String(l) }),
+        el('td', { text: totals[l].toLocaleString() }),
+        el('td', { text: 'About ' + Math.ceil(totals[l] / per).toLocaleString() }),
+        el('td', { text: lvSpan(Math.ceil(totals[l] / cap)) })
+      ])))
+    ]));
+  }
+  voiceOn.input.addEventListener('change', draw);
+  curve.onpick = draw;
+  [perMsg, perMin, linear].forEach(i => i.addEventListener('input', draw));
+  draw();
+  save.addEventListener('click', async () => {
+    const body = {
+      xp_per_message: wholeOf(perMsg, -1), xp_per_minute: wholeOf(perMin, -1), min_length: wholeOf(minLen, -1),
+      voice_enabled: voiceOn.input.checked, voice_xp: wholeOf(voiceXp, S.voice_xp), curve: curve.value,
+      linear_xp: wholeOf(linear, S.linear_xp), no_xp_channels: noChans.get(), no_xp_roles: noRoles.get(),
+      keep_on_leave: keep.input.checked
+    };
+    if (body.xp_per_minute > 0 && body.xp_per_minute < body.xp_per_message) return msg.set('The most XP a minute can not be lower than the XP for one message.', 'bad');
+    const moved = body.curve !== S.curve || (body.curve === 'linear' && body.linear_xp !== S.linear_xp);
+    const out = await run(save, msg, () => lvPut(guild, body), moved && data.rewards.length ? 'Saved. Nexus is updating reward roles for the new levels.' : 'Saved.');
+    if (out) Object.assign(S, out.settings);
+  });
+  main.appendChild(section('a-lv-earning', 'Earning XP', 'How fast members level up. Nexus gives XP for each message, up to a limit each minute, so spamming does not help.', [
+    el('h4', { class: 'sub-head', text: 'Messages' }),
+    el('div', { class: 'dash-grid' }, [field('XP for each message (5 to 50)', perMsg), field('Most XP a minute (15 to 150)', perMin), field('Shortest message (characters)', minLen)]),
+    el('p', { class: 'hint small', text: 'Bots, commands, and the same message sent again within 5 minutes never earn XP. Messages AutoMod removes do not count either.' }),
+    el('h4', { class: 'sub-head', text: 'Voice' }),
+    voiceOn,
+    el('div', { class: 'dash-grid' }, [voiceField]),
+    el('p', { class: 'hint small', text: 'Nobody earns voice XP alone or with only bots, while muted or deafened, or in the AFK channel. In stage channels only speakers earn it.' }),
+    el('h4', { class: 'sub-head', text: 'Levels' }),
+    curve, curveHint,
+    el('div', { class: 'dash-grid' }, [linearField]),
+    table,
+    el('p', { class: 'hint small', text: 'The highest level is ' + L.max_level + '. Changing this keeps everyone\'s XP, so their level can move up or down.' }),
+    el('h4', { class: 'sub-head', text: 'Where XP is off' }),
+    el('div', { class: 'dash-grid' }, [field('No XP in these channels', noChans), field('No XP for members with these roles', noRoles)]),
+    el('p', { class: 'hint small', text: 'Threads follow their channel, and channels follow their category, so picking a category covers every channel in it.' }),
+    keep,
+    el('p', { class: 'hint small', text: 'When this is off, a member\'s XP is deleted when they leave.' }),
+    el('div', { class: 'form-actions' }, [save]), msg
+  ]));
+}
+
+function lvBoosts(main, guild, data) {
+  const L = data.limits;
+  let boosts = data.boosts.map(b => Object.assign({}, b));
+  const placeKind = {};
+  data.places.forEach(p => { placeKind[p.id] = p.kind; });
+  const label = b => (b.kind === 'role' ? '@' : (LV_MARK[placeKind[b.id]] || '#')) + b.name;
+  const panel = section('a-lv-boosts', 'Boosts and events', 'Give some roles or channels more XP, or less. A member with more than one boosted role gets the biggest boost, and a channel boost multiplies on top.');
+  const meterBox = el('div');
+  const paused = el('div');
+  const list = el('div', { class: 'lv-list' });
+  const kind = segmented([['role', 'Role'], ['channel', 'Channel']], 'role', 'Boost a');
+  const target = select([], '');
+  target.setAttribute('aria-label', 'What to boost');
+  const multOpts = data.multipliers.map(m => ({ id: String(m), name: lvTimes(m) }));
+  const mult = select(multOpts);
+  mult.value = '2';
+  mult.setAttribute('aria-label', 'Boost');
+  const add = smallBtn('Add boost');
+  const save = lvSaveBtn('Save boosts');
+  const msg = status();
+  const roleOpts = data.roles.map(r => ({ id: r.id, name: '@' + r.name }));
+  const placeOpts = lvPlaces(data);
+  function fillTargets() {
+    const taken = boosts.filter(b => b.kind === kind.value).map(b => b.id);
+    target.replaceChildren(el('option', { value: '', text: kind.value === 'role' ? 'Pick a role...' : 'Pick a channel or category...' }));
+    (kind.value === 'role' ? roleOpts : placeOpts).filter(o => taken.indexOf(o.id) < 0).forEach(o => target.appendChild(el('option', { value: o.id, text: o.name })));
+  }
+  function draw() {
+    list.replaceChildren();
+    if (!boosts.length) list.appendChild(emptyRow('No boosts yet. Everyone earns the normal amount.'));
+    boosts.forEach((b, i) => {
+      const pick = select(multOpts);
+      pick.value = String(b.multiplier);
+      pick.setAttribute('aria-label', 'Boost for ' + label(b));
+      pick.addEventListener('change', () => { b.multiplier = parseFloat(pick.value); });
+      const del = smallBtn('Remove', 'danger');
+      del.addEventListener('click', () => { boosts.splice(i, 1); draw(); });
+      const kids = [el('span', { class: 'lv-row-name', text: label(b) })];
+      if (b.broken) kids.push(el('span', { class: 'gtag no', text: 'Deleted' }));
+      if (b.active === false) kids.push(el('span', { class: 'gtag off', text: 'Paused' }));
+      kids.push(pick, del);
+      list.appendChild(el('div', { class: 'lv-row' }, kids));
+    });
+    const full = boosts.length >= L.boosts;
+    meterBox.replaceChildren(rxMeter(boosts.length, L.boosts, 'boosts', full ? 'Remove a boost to add another.' : 'Changes are kept when you press Save boosts.'));
+    const over = boosts.filter(b => b.active === false).length;
+    paused.replaceChildren();
+    if (over) paused.appendChild(el('div', { class: 'callout warn', text: plural(over, 'boost is', 'boosts are') + ' paused because this server\'s plan allows ' + L.boosts + '. Remove some, or upgrade to turn them back on.' }));
+    add.disabled = full;
+    fillTargets();
+  }
+  kind.onpick = fillTargets;
+  add.addEventListener('click', () => {
+    if (!target.value) return msg.set(kind.value === 'role' ? 'Pick a role to boost.' : 'Pick a channel to boost.', 'bad');
+    const src = kind.value === 'role' ? data.roles.find(r => r.id === target.value) : data.places.find(p => p.id === target.value);
+    boosts.push({ kind: kind.value, id: target.value, multiplier: parseFloat(mult.value), name: src ? src.name : 'Unknown', broken: false, active: true });
+    msg.set('');
+    draw();
+  });
+  save.addEventListener('click', async () => {
+    const body = { boosts: boosts.map(b => ({ kind: b.kind, id: b.id, multiplier: b.multiplier })) };
+    const out = await run(save, msg, () => lvPut(guild, body), 'Saved.');
+    if (out) { boosts = out.boosts.map(b => Object.assign({}, b)); Object.assign(data.settings, out.settings); draw(); }
+  });
+  draw();
+  panel.append(
+    el('h4', { class: 'sub-head', text: 'XP boosts' }),
+    meterBox, paused, list,
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Add a boost for a' }), kind]),
+    el('div', { class: 'dash-row lv-add' }, [target, mult, add]),
+    el('div', { class: 'form-actions' }, [save]), msg,
+    el('h4', { class: 'sub-head', text: 'Double XP events' }),
+    el('p', { class: 'hint small', text: 'Boost XP for everyone for a set time, like a Double XP weekend.' }),
+    lvEventBox(guild, data)
+  );
+  main.appendChild(panel);
+}
+
+function lvEventBox(guild, data) {
+  const box = el('div');
+  if (data.event_plan && data.event_plan.locked) {
+    box.appendChild(planLock('Double XP events', data.event_plan, 'Run a Double XP weekend, or any event that boosts XP for everyone for a set time.'));
+    return box;
+  }
+  let ev = data.event;
+  const now = Date.now();
+  const start = el('input', { class: 'search', type: 'datetime-local', 'aria-label': 'Event start' });
+  const end = el('input', { class: 'search', type: 'datetime-local', 'aria-label': 'Event end' });
+  start.value = localInput(new Date(ev ? ev.start * 1000 : now));
+  end.value = localInput(new Date(ev ? ev.end * 1000 : now + 2 * 86400000));
+  const mult = segmented(data.event_multipliers.map(m => [String(m), 'x' + m]), String(ev ? ev.multiplier : 2), 'Event boost');
+  const announce = toggle('Post when the event starts and ends', ev ? ev.announce : false);
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  chan.value = ev && ev.channel_id ? ev.channel_id : '';
+  const chanField = field('Announcement channel', chan);
+  const card = el('div');
+  const save = lvSaveBtn('Set up event');
+  const stop = smallBtn('End event', 'danger');
+  const msg = status();
+  function draw() {
+    chanField.hidden = !announce.input.checked;
+    stop.hidden = !ev;
+    save.textContent = ev ? 'Save event' : 'Set up event';
+    card.replaceChildren();
+    if (!ev) return;
+    const live = ev.active || ev.start * 1000 <= Date.now();
+    card.appendChild(el('div', { class: 'gw-card lv-event' }, [
+      el('div', { class: 'gw-head' }, [
+        el('span', { class: 'gw-ico', 'aria-hidden': 'true', text: '⚡' }),
+        el('div', { class: 'gw-title' }, [
+          el('b', { text: 'x' + ev.multiplier + ' XP for everyone' }),
+          el('small', { text: live ? 'Ends ' + fmtWhen(ev.end) : 'Starts ' + fmtWhen(ev.start) + ' · ends ' + fmtWhen(ev.end) })
+        ]),
+        el('span', { class: 'pill ' + (live ? 'run' : 'sched'), text: live ? 'Running' : 'Scheduled' })
+      ]),
+      ev.announce ? el('p', { class: 'gw-facts', text: 'Posts in #' + (ev.channel || 'deleted-channel') + ' when it starts and ends.' }) : null
+    ].filter(Boolean)));
+  }
+  announce.input.addEventListener('change', draw);
+  save.addEventListener('click', async () => {
+    const s = Math.floor(new Date(start.value).getTime() / 1000);
+    const e = Math.floor(new Date(end.value).getTime() / 1000);
+    if (!isFinite(s) || !isFinite(e)) return msg.set('Pick a start and an end time.', 'bad');
+    if (e <= s) return msg.set('The event has to end after it starts.', 'bad');
+    if (announce.input.checked && !chan.value) return msg.set('Pick a channel for the announcements.', 'bad');
+    const body = { start: s, end: e, multiplier: parseFloat(mult.value), announce: announce.input.checked, channel_id: chan.value };
+    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/leveling/event'), body), 'Saved.');
+    if (out) { ev = out.event; draw(); }
+  });
+  stop.addEventListener('click', async () => {
+    if (!confirm('End the XP event now?')) return;
+    const out = await run(stop, msg, () => send('DELETE', guildPath(guild.id, '/leveling/event')), 'The event is over.');
+    if (out) { ev = null; draw(); }
+  });
+  draw();
+  box.append(card,
+    el('div', { class: 'dash-grid' }, [field('Starts (your time zone)', start), field('Ends (your time zone)', end)]),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Boost' }), mult]),
+    announce,
+    el('div', { class: 'dash-grid' }, [chanField]),
+    el('p', { class: 'hint small', text: 'An event can last up to ' + data.limits.max_event_days + ' days, and multiplies on top of role and channel boosts.' }),
+    el('div', { class: 'form-actions' }, [save, stop]), msg
+  );
+  return box;
+}
+
+function lvMessages(main, guild, data) {
+  const S = data.settings;
+  const L = data.limits;
+  const mode = segmented([['same', 'Where they leveled up'], ['channel', 'In one channel'], ['off', 'Don\'t post']], S.announce_mode, 'Where level-up messages go');
+  const modeHint = el('p', { class: 'hint small' });
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  chan.value = S.announce_channel_id || '';
+  const chanField = field('Level-up channel', chan);
+  const area = (value, label) => {
+    const t = el('textarea', { class: 'search', rows: '3', maxlength: String(L.max_template), 'aria-label': label });
+    t.value = value || '';
+    return t;
+  };
+  const text = area(S.announce_text, 'Level-up message');
+  const reward = area(S.reward_text, 'Reward message');
+  const milestone = area(S.milestone_text, 'Milestone message');
+  const levels = textInput(S.milestone_levels.join(', '), { maxlength: '400', placeholder: '10, 25, 50, 100', inputmode: 'numeric', 'aria-label': 'Milestone levels' });
+  const embed = toggle('Send as an embed', S.announce_embed);
+  const ping = toggle('Ping the member', S.announce_ping);
+  const only = toggle('Only rewards and milestones', S.announce_only_rewards);
+  const which = segmented([['text', 'Level up'], ['reward', 'Reward'], ['milestone', 'Milestone']], 'text', 'Which message to preview');
+  const preview = el('div', { class: 'lv-pv' });
+  const save = lvSaveBtn('Save level-up messages');
+  const msg = status();
+  let focused = text;
+  [text, reward, milestone].forEach(t => {
+    t.addEventListener('focus', () => { focused = t; });
+    t.addEventListener('input', draw);
+  });
+  const tags = el('div', { class: 'chips' }, LV_TAGS.map(tag => {
+    const b = el('button', { type: 'button', class: 'gtag lv-tag', text: tag, 'aria-label': 'Add ' + tag });
+    b.addEventListener('click', () => {
+      const t = focused;
+      if (t.value.length + tag.length > L.max_template) return;
+      t.setRangeText(tag, t.selectionStart, t.selectionEnd, 'end');
+      t.focus();
+      draw();
+    });
+    return b;
+  }));
+  const me = (main.user && main.user.name) || 'member';
+  const firstReward = data.rewards.find(r => !r.broken);
+  function sample(tpl, kind) {
+    const lvl = kind === 'reward' && firstReward ? firstReward.level : kind === 'milestone' ? (S.milestone_levels[0] || 10) : 5;
+    const next = data.rewards.find(r => r.level > lvl && !r.broken);
+    const values = {
+      member: '@' + me, member_name: me, level: String(lvl), old_level: String(Math.max(0, lvl - 1)), server: guild.name,
+      next_role: next ? '@' + next.role_name + ' (level ' + next.level + ')' : 'nothing left',
+      reward_roles: kind === 'reward' ? '@' + (firstReward ? firstReward.role_name : 'Reward role') : 'nothing new'
+    };
+    return String(tpl || '').replace(/\{(\w+)\}/g, (all, key) => (Object.prototype.hasOwnProperty.call(values, key) ? values[key] : all));
+  }
+  function draw() {
+    chanField.hidden = mode.value === 'off';
+    chanField.querySelector('.field-label').textContent = mode.value === 'channel' ? 'Level-up channel' : 'Backup channel (optional)';
+    modeHint.textContent = {
+      same: 'Nexus posts where the member leveled up. If it can\'t post there, it uses the backup channel.',
+      channel: 'Every level-up message goes to one channel.',
+      off: 'Members still level up and get their rewards. Nexus just doesn\'t post about it.'
+    }[mode.value];
+    const pick = which.value === 'reward' ? reward.value : which.value === 'milestone' ? milestone.value : text.value;
+    const body = sample(pick.trim() ? pick : text.value, which.value);
+    preview.replaceChildren();
+    if (mode.value === 'off') { preview.appendChild(el('p', { class: 'lv-pv-off', text: 'Nexus won\'t post level-up messages.' })); return; }
+    if (embed.input.checked) {
+      if (ping.input.checked) preview.appendChild(el('span', { class: 'pv-ping', text: '@' + me }));
+      preview.appendChild(el('div', { class: 'pv-embed', style: 'border-left-color:' + safeColor(S.card_accent) }, [el('p', { class: 'tk-pre', text: body })]));
+    } else {
+      preview.appendChild(el('p', { class: 'lv-pv-text tk-pre', text: body }));
+    }
+  }
+  mode.onpick = draw;
+  which.onpick = draw;
+  [embed, ping].forEach(t => t.input.addEventListener('change', draw));
+  draw();
+  save.addEventListener('click', async () => {
+    const nums = levels.value.split(/[\s,]+/).filter(Boolean).map(Number);
+    if (nums.some(n => !Number.isInteger(n) || n < 1 || n > L.max_level)) return msg.set('Milestone levels have to be whole numbers from 1 to ' + L.max_level + '.', 'bad');
+    if (nums.length > L.max_milestones) return msg.set('You can pick up to ' + L.max_milestones + ' milestone levels.', 'bad');
+    if (mode.value === 'channel' && !chan.value) return msg.set('Pick a channel for level-up messages.', 'bad');
+    if (!text.value.trim()) return msg.set('Write a level-up message.', 'bad');
+    const body = {
+      announce_mode: mode.value, announce_channel_id: chan.value, announce_text: text.value, reward_text: reward.value,
+      milestone_text: milestone.value, milestone_levels: nums, announce_embed: embed.input.checked,
+      announce_ping: ping.input.checked, announce_only_rewards: only.input.checked
+    };
+    const out = await run(save, msg, () => lvPut(guild, body), 'Saved.');
+    if (out) { Object.assign(S, out.settings); levels.value = S.milestone_levels.join(', '); draw(); }
+  });
+  main.appendChild(section('a-lv-messages', 'Level-up messages', 'What Nexus posts when someone levels up. The reward and milestone messages are used instead of the normal one when they fit. Leave them empty to always use the normal one.', [
+    el('div', { class: 'split' }, [
+      el('div', {}, [
+        el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'Where they go' }), mode, modeHint]),
+        el('div', { class: 'dash-grid' }, [chanField]),
+        field('Level-up message', text),
+        field('When they get a reward role', reward),
+        field('When they reach a milestone level', milestone),
+        field('Milestone levels', levels),
+        el('span', { class: 'field-label', text: 'Placeholders (click to add one)' }), tags,
+        el('p', { class: 'hint small', text: '{member} pings them and {member_name} is their name. {level} and {old_level} are the new and old level. {next_role} is the next reward, and {reward_roles} lists the roles they just got.' }),
+        el('div', { class: 'poll-flags' }, [
+          flagRow(embed, 'Puts the message in an embed with their avatar.'),
+          flagRow(ping, 'Sends them a notification. Turn off to show their name without a ping.'),
+          flagRow(only, 'Skips normal level-ups and only posts for rewards and milestones.')
+        ]),
+        el('div', { class: 'form-actions' }, [save]), msg
+      ]),
+      el('div', { class: 'preview-box' }, [el('p', { class: 'preview-label', text: 'Preview' }), which, preview])
+    ])
+  ]));
+}
+
+function lvRewards(main, guild, data) {
+  const S = data.settings;
+  const L = data.limits;
+  let rewards = data.rewards.map(r => Object.assign({}, r));
+  const panel = section('a-lv-rewards', 'Role rewards', 'Give members a role when they reach a level. Nexus adds it the moment they level up.');
+  if (!data.can_manage_roles) panel.appendChild(el('div', { class: 'callout warn', text: 'Nexus needs the Manage Roles permission to give rewards.' }));
+  const meterBox = el('div');
+  const paused = el('div');
+  const list = el('div', { class: 'lv-list' });
+  const level = numInput(5, 1, L.max_level, 'Reward level');
+  const role = select(data.roles.filter(r => r.assignable).map(r => ({ id: r.id, name: '@' + r.name })), 'Pick a role...');
+  role.setAttribute('aria-label', 'Reward role');
+  const add = smallBtn('Add reward');
+  const stack = segmented([['stack', 'Keep every reward'], ['replace', 'Only keep the highest']], S.stack_rewards ? 'stack' : 'replace', 'Reward roles');
+  const stackHint = el('p', { class: 'hint small' });
+  const remove = toggle('Take reward roles away if a member drops below their level', S.remove_below);
+  const save = lvSaveBtn('Save rewards');
+  const msg = status();
+  const syncBtn = smallBtn('Sync everyone now');
+  const syncMsg = status();
+  function draw() {
+    rewards.sort((a, b) => a.level - b.level);
+    list.replaceChildren();
+    if (!rewards.length) list.appendChild(emptyRow('No rewards yet.'));
+    rewards.forEach((r, i) => {
+      const del = smallBtn('Remove', 'danger');
+      del.addEventListener('click', () => { rewards.splice(i, 1); draw(); });
+      const kids = [el('span', { class: 'lv-lvl', text: 'Level ' + r.level }), el('span', { class: 'lv-row-name', text: '@' + r.role_name })];
+      if (r.broken) kids.push(el('span', { class: 'gtag no', text: 'Deleted' }));
+      else if (r.too_high) kids.push(el('span', { class: 'gtag no', text: 'Above Nexus' }));
+      if (r.active === false) kids.push(el('span', { class: 'gtag off', text: 'Paused' }));
+      kids.push(del);
+      list.appendChild(el('div', { class: 'lv-row' }, kids));
+    });
+    const full = rewards.length >= L.rewards;
+    meterBox.replaceChildren(rxMeter(rewards.length, L.rewards, 'rewards', full ? 'Remove a reward to add another.' : 'Changes are kept when you press Save rewards.'));
+    const over = rewards.filter(r => r.active === false).length;
+    paused.replaceChildren();
+    if (over) paused.appendChild(el('div', { class: 'callout warn', text: plural(over, 'reward is', 'rewards are') + ' paused because this server\'s plan allows ' + L.rewards + '. Remove some, or upgrade to turn them back on.' }));
+    add.disabled = full;
+    stackHint.textContent = stack.value === 'stack' ? 'Members keep every reward role they have reached.' : 'Members only keep the role for their highest reward. Lower ones are taken away.';
+  }
+  stack.onpick = draw;
+  add.addEventListener('click', () => {
+    const lv = wholeOf(level, 0);
+    if (lv < 1 || lv > L.max_level) return msg.set('Pick a level from 1 to ' + L.max_level + '.', 'bad');
+    if (!role.value) return msg.set('Pick a role for the reward.', 'bad');
+    if (rewards.some(r => r.level === lv)) return msg.set('Level ' + lv + ' already has a reward.', 'bad');
+    if (rewards.some(r => r.role === role.value)) return msg.set('That role is already a reward.', 'bad');
+    const found = data.roles.find(x => x.id === role.value);
+    rewards.push({ level: lv, role: role.value, role_name: found ? found.name : 'Role', broken: false, too_high: false, active: true });
+    role.value = '';
+    msg.set('');
+    draw();
+  });
+  save.addEventListener('click', async () => {
+    const body = { rewards: rewards.map(r => ({ level: r.level, role: r.role })), stack_rewards: stack.value === 'stack', remove_below: remove.input.checked };
+    const out = await run(save, msg, () => lvPut(guild, body), 'Saved.');
+    if (out) {
+      rewards = out.rewards.map(r => Object.assign({}, r));
+      data.rewards = out.rewards;
+      Object.assign(S, out.settings);
+      draw();
+      if (out.syncing) { showSync(out.syncing); watch(0); }
+    }
+  });
+  let watching = false;
+  function showSync(p) {
+    syncBtn.disabled = true;
+    syncMsg.set(p && p.total ? 'Syncing roles: ' + p.done.toLocaleString() + ' of ' + p.total.toLocaleString() + ' members done.' : 'Syncing roles...');
+  }
+  async function watch(n) {
+    if (watching && n === 0) return;
+    watching = true;
+    await new Promise(r => setTimeout(r, 5000));
+    if (!panel.isConnected || n > 60) { watching = false; return; }
+    try {
+      const d = await dashFetch(guildPath(guild.id, '/leveling'));
+      if (d.syncing) { showSync(d.syncing); watch(n + 1); return; }
+      syncMsg.set('Everyone\'s reward roles are up to date.', 'ok');
+    } catch (e) {
+      syncMsg.set('');
+    }
+    watching = false;
+    syncBtn.disabled = false;
+  }
+  syncBtn.addEventListener('click', async () => {
+    const out = await lvDo(syncBtn, syncMsg, 'Starting...', () => send('POST', guildPath(guild.id, '/leveling/sync')), '');
+    if (out) { showSync(out.syncing); watch(0); }
+  });
+  draw();
+  if (data.syncing) { showSync(data.syncing); watch(0); }
+  panel.append(
+    meterBox, paused, list,
+    el('div', { class: 'dash-row lv-add' }, [level, role, add]),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'When a member has more than one' }), stack, stackHint]),
+    remove,
+    el('p', { class: 'hint small', text: 'Nexus can only give roles below its own highest role. Server Booster and app roles can not be rewards.' }),
+    el('div', { class: 'form-actions' }, [save]), msg,
+    el('h4', { class: 'sub-head', text: 'Sync roles' }),
+    el('p', { class: 'hint small', text: 'Added rewards after people already leveled up? Syncing gives everyone the roles that match their level now. It runs in the background.' }),
+    el('div', {}, [syncBtn]), syncMsg
+  );
+  main.appendChild(panel);
+}
+
+function lvCard(main, guild, data) {
+  const S = data.settings;
+  const L = data.limits;
+  let design = S.card_design;
+  const grid = el('div', { class: 'lv-designs', role: 'radiogroup', 'aria-label': 'Card design' });
+  const btns = data.designs.map(d => {
+    const kids = [
+      el('span', { class: 'lv-swatch', style: 'background:linear-gradient(135deg,' + safeColor(d.bg1) + ',' + safeColor(d.bg2) + ')' }, [
+        el('b', { style: 'background:' + safeColor(d.text) }), el('i', { style: 'background:' + safeColor(d.accent) })
+      ]),
+      el('span', { text: d.name })
+    ];
+    if (d.locked) kids.push(dIcon('lock', 'lv-design-lock'));
+    const b = el('button', { type: 'button', class: 'lv-design' + (d.locked ? ' locked' : ''), role: 'radio', title: d.locked ? d.name + ' needs a higher plan' : d.name }, kids);
+    b.disabled = d.locked && d.key !== design;
+    b.addEventListener('click', () => { design = d.key; mark(); });
+    grid.appendChild(b);
+    return [d.key, b];
+  });
+  function mark() {
+    btns.forEach(x => { x[1].classList.toggle('on', x[0] === design); x[1].setAttribute('aria-checked', x[0] === design ? 'true' : 'false'); });
+  }
+  mark();
+  const own = toggle('Use my own colour', !!S.card_accent);
+  const color = el('input', { type: 'color', class: 'tk-color', 'aria-label': 'Card colour' });
+  color.value = /^#[0-9a-fA-F]{6}$/.test(S.card_accent || '') ? S.card_accent : '#5865F2';
+  const colorField = field('Card colour', color);
+  const members = toggle('Let members pick their own design with -rank design', S.member_designs);
+  const save = lvSaveBtn('Save rank card');
+  const msg = status();
+  const show = smallBtn('Show preview');
+  const pvMsg = status();
+  const pvBox = el('div', { class: 'lv-card-box' }, [el('p', { class: 'hint small', text: 'Press Show preview to see your own rank card with these settings.' })]);
+  function sync() { colorField.hidden = !own.input.checked; }
+  own.input.addEventListener('change', sync);
+  sync();
+  show.addEventListener('click', async () => {
+    const body = { design: design, accent: own.input.checked ? color.value : '' };
+    const out = await lvDo(show, pvMsg, 'Drawing your card...', () => send('POST', guildPath(guild.id, '/leveling/preview'), body), '');
+    if (out && typeof out.image === 'string' && out.image.indexOf('data:image/png;base64,') === 0) {
+      pvBox.replaceChildren(el('img', { class: 'lv-card-img', src: out.image, alt: 'Your rank card', width: '1000', height: '300' }));
+    }
+  });
+  save.addEventListener('click', async () => {
+    const body = { card_design: design, card_accent: own.input.checked ? color.value : '', member_designs: members.input.checked };
+    const out = await run(save, msg, () => lvPut(guild, body), 'Saved.');
+    if (out) Object.assign(S, out.settings);
+  });
+  const locked = data.designs.filter(d => d.locked).length;
+  const count = el('p', { class: 'hint small' }, [L.designs + ' of ' + data.designs.length + ' designs on this server\'s plan.']);
+  if (locked) count.append(' ', el('a', { class: 'inline', href: 'premium.html', text: 'Get more designs' }));
+  main.appendChild(section('a-lv-card', 'Rank card', 'The card members see when they use -rank. Pick the design the server uses.', [
+    count, grid,
+    own, el('div', { class: 'dash-grid' }, [colorField]),
+    el('p', { class: 'hint small', text: 'The colour is used for the XP bar, and for level-up and leaderboard embeds.' }),
+    members,
+    el('p', { class: 'hint small', text: 'Members can only pick from the designs this server\'s plan has.' }),
+    el('div', { class: 'form-actions' }, [save, show]), msg,
+    pvBox, pvMsg
+  ]));
+}
+
+function lvBoard(main, guild, data) {
+  const S = data.settings;
+  const chan = select(chanOptions(data.channels), 'Pick a channel...');
+  chan.value = S.board_channel_id || '';
+  const daily = toggle('Every day', S.board_daily);
+  const weekly = toggle('Every week', S.board_weekly);
+  const monthly = toggle('Every month', S.board_monthly);
+  const size = segmented([['3', 'Top 3'], ['5', 'Top 5'], ['10', 'Top 10']], String(S.board_size), 'How many people');
+  const climber = toggle('Biggest climber', S.board_climber);
+  const voice = toggle('Most time in voice', S.board_voice);
+  const fresh = toggle('New on the board', S.board_new);
+  const ping = toggle('Ping the winners', S.board_ping);
+  const save = lvSaveBtn('Save leaderboard posts');
+  const msg = status();
+  const postMsg = status();
+  const postBtns = [['daily', 'Post today so far'], ['weekly', 'Post this week so far'], ['monthly', 'Post this month so far']].map(p => {
+    const b = smallBtn(p[1]);
+    b.dataset.period = p[0];
+    return b;
+  });
+  let waitUntil = Date.now() + (data.post_wait || 0) * 1000;
+  let timer = null;
+  let panel = null;
+  function tick(quiet) {
+    clearTimeout(timer);
+    const left = Math.ceil((waitUntil - Date.now()) / 1000);
+    postBtns.forEach(b => { b.disabled = left > 0; });
+    if (left <= 0) { if (!quiet) postMsg.set(''); return; }
+    if (!quiet) postMsg.set('You can post again in ' + Math.ceil(left / 60) + ' min.');
+    timer = setTimeout(() => { if (panel && panel.isConnected) tick(false); }, Math.min(left * 1000, 15000));
+  }
+  postBtns.forEach(b => b.addEventListener('click', async () => {
+    if (!S.board_channel_id) return postMsg.set('Pick a channel and save first.', 'bad');
+    const out = await lvDo(b, postMsg, 'Posting...', () => send('POST', guildPath(guild.id, '/leveling/post'), { period: b.dataset.period }), 'Posted.');
+    if (out) { waitUntil = Date.now() + (out.post_wait || 600) * 1000; tick(true); }
+  }));
+  save.addEventListener('click', async () => {
+    const body = {
+      board_channel_id: chan.value, board_daily: daily.input.checked, board_weekly: weekly.input.checked,
+      board_monthly: monthly.input.checked, board_size: parseInt(size.value, 10), board_climber: climber.input.checked,
+      board_voice: voice.input.checked, board_new: fresh.input.checked, board_ping: ping.input.checked
+    };
+    if ((body.board_daily || body.board_weekly || body.board_monthly) && !body.board_channel_id) return msg.set('Pick a channel for the leaderboard posts.', 'bad');
+    const out = await run(save, msg, () => lvPut(guild, body), 'Saved.');
+    if (out) Object.assign(S, out.settings);
+  });
+  panel = section('a-lv-board', 'Leaderboard posts', 'Nexus can post the top members of the day, week or month in a channel. Members can check the top 10 any time with -leaderboard.', [
+    el('div', { class: 'dash-grid' }, [field('Post in', chan)]),
+    el('div', { class: 'poll-flags' }, [
+      flagRow(daily, 'Posts yesterday\'s top members each day.'),
+      flagRow(weekly, 'Posts last week\'s top members each Monday.'),
+      flagRow(monthly, 'Posts last month\'s top members on the 1st.')
+    ]),
+    el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'How many people' }), size]),
+    el('div', { class: 'poll-flags' }, [
+      flagRow(climber, 'Who moved up the most places since the last board.'),
+      flagRow(voice, 'Who spent the most time in voice.'),
+      flagRow(fresh, 'Who was not on the last board.'),
+      flagRow(ping, 'Mentions the people on the board.')
+    ]),
+    el('p', { class: 'hint small', text: 'Days, weeks and months end at midnight UTC. Posts go out within a few hours after that.' }),
+    el('div', { class: 'form-actions' }, [save]), msg,
+    el('h4', { class: 'sub-head', text: 'Post now' }),
+    el('p', { class: 'hint small', text: 'Post the board so far in the channel above. You can do this once every 10 minutes.' }),
+    el('div', { class: 'gw-actions' }, postBtns), postMsg
+  ]);
+  main.appendChild(panel);
+  tick(false);
+}
+
+function lvMembers(main, guild, data) {
+  const panel = section('a-lv-members', 'Members', 'Look up anyone\'s XP and change it. Every change shows in the dashboard log.');
+  const q = textInput('', { maxlength: '100', placeholder: 'Search by name or ID', 'aria-label': 'Search members' });
+  const go = smallBtn('Search');
+  const tableBox = el('div', { class: 'tk-table-wrap' });
+  const pager = el('div', { class: 'gw-actions' });
+  const editor = el('div');
+  let page = 0;
+  let query = '';
+  async function load() {
+    tableBox.replaceChildren(emptyRow('Loading...'));
+    pager.replaceChildren();
+    let d;
+    try {
+      d = await dashFetch(guildPath(guild.id, '/leveling/members?page=' + page + (query ? '&q=' + encodeURIComponent(query) : '')));
+    } catch (e) {
+      if (e.loggedOut) { showLogin(e.message, true); return; }
+      tableBox.replaceChildren(emptyRow(e.message));
+      return;
+    }
+    if (!d.members.length) { tableBox.replaceChildren(emptyRow(query ? 'Nobody matches that search.' : 'Nobody has XP yet.')); return; }
+    const rows = d.members.map(m => {
+      const edit = smallBtn('Change XP');
+      edit.addEventListener('click', () => openEditor(m));
+      const who = [];
+      const ava = safeIcon(m.avatar);
+      if (ava) who.push(el('img', { class: 'lv-ava', src: ava, alt: '', width: '24', height: '24', loading: 'lazy' }));
+      who.push(el('span', { text: m.in_server ? m.name : 'Left the server (' + m.id + ')' }));
+      return el('tr', {}, [
+        el('td', { text: m.rank ? '#' + m.rank : '-' }),
+        el('td', {}, [el('span', { class: 'lv-who' }, who)]),
+        el('td', { text: String(m.level) }),
+        el('td', { text: m.xp.toLocaleString() }),
+        el('td', { text: m.messages.toLocaleString() }),
+        el('td', { text: fmtMinutes(m.voice) }),
+        el('td', {}, [edit])
+      ]);
+    });
+    tableBox.replaceChildren(el('table', { class: 'tk-table' }, [lvHead(['Rank', 'Member', 'Level', 'XP', 'Messages', 'Voice', '']), el('tbody', {}, rows)]));
+    if (d.pages > 1) {
+      const prev = smallBtn('Previous');
+      const next = smallBtn('Next');
+      prev.disabled = d.page <= 0;
+      next.disabled = d.page >= d.pages - 1;
+      prev.addEventListener('click', () => { page = Math.max(0, d.page - 1); load(); });
+      next.addEventListener('click', () => { page = d.page + 1; load(); });
+      pager.append(prev, next, el('span', { class: 'hint small', text: 'Page ' + (d.page + 1) + ' of ' + d.pages + ' · ' + lvCount(d.total, 'member') }));
+    }
+  }
+  function openEditor(m) {
+    const name = m.in_server ? m.name : m.id;
+    const action = segmented([['give', 'Give'], ['take', 'Take'], ['set', 'Set to'], ['reset', 'Reset']], 'give', 'What to do');
+    const amount = numInput(100, 0, 1000000000, 'Amount of XP');
+    const amountField = field('XP', amount);
+    const apply = el('button', { class: 'btn btn-primary btn-small', type: 'button', text: 'Apply' });
+    const close = smallBtn('Close');
+    const emsg = status();
+    const now = el('p', { class: 'hint small', text: 'Now ' + m.xp.toLocaleString() + ' XP, level ' + m.level + '.' });
+    function sync() { amountField.hidden = action.value === 'reset'; }
+    action.onpick = sync;
+    sync();
+    apply.addEventListener('click', async () => {
+      const body = { action: action.value };
+      if (action.value !== 'reset') {
+        body.amount = wholeOf(amount, -1);
+        if (body.amount < (action.value === 'set' ? 0 : 1)) return emsg.set('Pick how much XP.', 'bad');
+      } else if (!confirm('Reset all of ' + name + '\'s XP? This can not be undone.')) {
+        return;
+      }
+      const out = await run(apply, emsg, () => send('POST', guildPath(guild.id, '/leveling/members/' + encodeURIComponent(m.id)), body), 'Done.');
+      if (out) {
+        m.xp = out.xp;
+        m.level = out.level;
+        now.textContent = 'Now ' + out.xp.toLocaleString() + ' XP, level ' + out.level + '.';
+        emsg.set(name + ' now has ' + out.xp.toLocaleString() + ' XP.', 'ok');
+        load();
+      }
+    });
+    close.addEventListener('click', () => editor.replaceChildren());
+    editor.replaceChildren(el('div', { class: 'gw-card lv-edit' }, [
+      el('div', { class: 'gw-title' }, [el('b', { text: 'Change XP for ' + name })]), now,
+      el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'What to do' }), action]),
+      el('div', { class: 'dash-grid' }, [amountField]),
+      el('div', { class: 'gw-actions' }, [apply, close]), emsg
+    ]));
+    editor.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest' });
+  }
+  go.addEventListener('click', () => { query = q.value.trim(); page = 0; load(); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+
+  const file = el('input', { type: 'file', accept: '.csv,.txt,text/csv,text/plain', class: 'lv-file', 'aria-label': 'CSV file' });
+  const check = smallBtn('Check file');
+  const importMsg = status();
+  const importBox = el('div');
+  check.addEventListener('click', async () => {
+    const f = file.files && file.files[0];
+    importBox.replaceChildren();
+    if (!f) return importMsg.set('Pick a file first.', 'bad');
+    if (f.size > LV_IMPORT_BYTES) return importMsg.set('The file is too big. It can be up to 2 MB.', 'bad');
+    let text;
+    try { text = await f.text(); } catch (e) { return importMsg.set('That file could not be read.', 'bad'); }
+    if (new Blob([JSON.stringify({ text: text, apply: true })]).size > LV_IMPORT_BYTES) return importMsg.set('The file is too big. It can be up to 2 MB.', 'bad');
+    const path = guildPath(guild.id, '/leveling/import');
+    const out = await lvDo(check, importMsg, 'Reading the file...', () => send('POST', path, { text: text, apply: false }), '');
+    if (!out) return;
+    importMsg.set(lvCount(out.rows, 'member') + ' found' + (out.skipped ? ', ' + lvCount(out.skipped, 'row') + ' skipped' : '') + '.', 'ok');
+    if (!out.rows) return;
+    const apply = lvSaveBtn('Import ' + lvCount(out.rows, 'member'));
+    apply.addEventListener('click', async () => {
+      if (!confirm('Replace the XP of ' + lvCount(out.rows, 'member') + ' with the XP in the file?')) return;
+      const done = await lvDo(apply, importMsg, 'Importing...', () => send('POST', path, { text: text, apply: true }), 'Imported XP for ' + lvCount(out.rows, 'member') + '.');
+      if (done) { importBox.replaceChildren(); file.value = ''; page = 0; query = ''; q.value = ''; load(); }
+    });
+    importBox.append(
+      el('p', { class: 'hint small', text: 'The first ' + plural(out.sample.length, 'row') + ':' }),
+      el('div', { class: 'tk-table-wrap' }, [el('table', { class: 'tk-table' }, [
+        lvHead(['Member', 'XP', 'Level']),
+        el('tbody', {}, out.sample.map(s => el('tr', {}, [el('td', { text: s.name }), el('td', { text: s.xp.toLocaleString() }), el('td', { text: String(s.level) })])))
+      ])]),
+      el('div', { class: 'form-actions' }, [apply])
+    );
+  });
+
+  const confirmBox = textInput('', { placeholder: guild.name, 'aria-label': 'Type the server name to confirm', spellcheck: 'false' });
+  const wipe = el('button', { class: 'btn btn-danger', type: 'button', text: 'Reset everyone\'s XP' });
+  const wipeMsg = status();
+  wipe.disabled = true;
+  confirmBox.addEventListener('input', () => { wipe.disabled = confirmBox.value.trim().toLowerCase() !== guild.name.trim().toLowerCase(); });
+  wipe.addEventListener('click', async () => {
+    if (!confirm('Reset XP for everyone in ' + guild.name + '? Everyone goes back to level 0 and their XP history is deleted. This can not be undone.')) return;
+    const out = await run(wipe, wipeMsg, () => send('POST', guildPath(guild.id, '/leveling/reset'), { confirm: confirmBox.value.trim() }), 'Done.');
+    if (out) {
+      wipeMsg.set('Reset XP for ' + lvCount(out.count, 'member') + '.', 'ok');
+      confirmBox.value = '';
+      wipe.disabled = true;
+      editor.replaceChildren();
+      page = 0;
+      load();
+    }
+  });
+
+  panel.append(
+    el('div', { class: 'dash-row' }, [q, go]),
+    tableBox, pager, editor,
+    el('details', { class: 'fold' }, [
+      el('summary', {}, [el('span', { text: 'Import XP from a file' }), el('small', { text: 'Bring levels over from another bot with a CSV file.' })]),
+      el('div', { class: 'fold-body' }, [
+        el('p', { class: 'hint small', text: 'Each row needs a member\'s user ID, then their XP, like 123456789012345678,1500. Members who are not in the server are skipped. Imported XP replaces what they have now. Up to ' + data.limits.max_import.toLocaleString() + ' rows and 2 MB.' }),
+        el('div', { class: 'dash-row' }, [file, check]), importMsg, importBox
+      ])
+    ]),
+    el('details', { class: 'fold' }, [
+      el('summary', {}, [el('span', { text: 'Reset everyone\'s XP' }), el('small', { text: 'Start the whole server over from level 0.' })]),
+      el('div', { class: 'fold-body' }, [
+        field('Type the server name, ' + guild.name + ', to confirm', confirmBox),
+        el('div', { style: 'margin-top:14px' }, [wipe]), wipeMsg
+      ])
+    ])
+  );
+  main.appendChild(panel);
+  load();
 }
 
 function showOffline() {
