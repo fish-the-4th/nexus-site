@@ -65,6 +65,7 @@
         <a href="#/command-access" data-doc="command-access">Command access</a>
         <a href="#/starboard" data-doc="starboard">Starboard</a>
         <a href="#/reactor" data-doc="reactor">Reactor</a>
+        <a href="#/leveling" data-doc="leveling">Leveling</a>
         <a href="#/giveaways" data-doc="giveaways">Giveaways</a>
       </div>
     </div>
@@ -125,6 +126,7 @@
     <a class="card" href="#/stats"><h4>Stats</h4><p>Up to 90 days of activity, turned into graphs.</p></a>
     <a class="card" href="#/giveaways"><h4>Giveaways</h4><p>Entry rules, scheduling and role pings, all from the dashboard.</p></a>
     <a class="card" href="#/reactor"><h4>Reactor</h4><p>Automatic emoji reactions, AI reactions and role menus.</p></a>
+    <a class="card" href="#/leveling"><h4>Leveling</h4><p>XP for chatting and voice, role rewards, rank cards and leaderboards.</p></a>
     <a class="card" href="#/games"><h4>Games</h4><p>Play against Nexus or a friend, right in the chat.</p></a>
     <a class="card" href="#/utilities"><h4>Everyday tools</h4><p>Reminders, translation, lookups and server info.</p></a>
   </div>
@@ -206,7 +208,8 @@
       <tr><td>Moderate Members</td><td>Mutes (Discord timeouts)</td></tr>
       <tr><td>Manage Messages</td><td>Purging, and AutoMod deleting spam and scam links</td></tr>
       <tr><td>Manage Channels</td><td>Slowmode and ticket channels</td></tr>
-      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, role menus, locking channels, tickets and raid lockdown</td></tr>
+      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, role menus, level rewards, locking channels, tickets and raid lockdown</td></tr>
+      <tr><td>Attach Files</td><td>Rank cards and XP history graphs</td></tr>
       <tr><td>Manage Server</td><td>Reading invites for invite stats and invite logs</td></tr>
       <tr><td>View Audit Log</td><td>Telling kicks and bans apart in logs</td></tr>
       <tr><td>Add Reactions, Read Message History</td><td>Giveaways, the starboard and Reactor</td></tr>
@@ -1436,6 +1439,107 @@ Roles that can always use it: @Helpers</div></div>
 
   <h2>Permissions</h2>
   <p>Nexus needs to view channels, read message history and add reactions where Reactor works, and to send messages and embeds where it posts a role menu. Role menus also need Manage Roles, with the Nexus role above every role in your menus.</p>
+</article>
+
+<article class="doc-page" data-doc="leveling" data-title="Leveling" data-keywords="level levels leveling xp exp rank rank card leaderboard top rewards role rewards boost boosts double xp event milestones import">
+  <div class="doc-crumb">Server tools</div>
+  <h1>Leveling</h1>
+  <p class="lead">Members earn XP for chatting and spending time in voice, level up, and unlock roles as they go. Leveling is off until you turn it on, on the <a class="inline" href="dashboard.html">dashboard</a>'s <strong>Leveling</strong> page under Community.</p>
+
+  <h2>How members earn XP</h2>
+  <ul>
+    <li><strong>Messages.</strong> 15 XP for each message, up to 45 XP a minute, so spamming does not help. You can set 5 to 50 XP a message and 15 to 150 XP a minute.</li>
+    <li><strong>Voice.</strong> 5 XP for every minute in a voice channel. You can set 1 to 20 XP a minute, or turn voice XP off.</li>
+  </ul>
+  <p>Some things never earn XP:</p>
+  <ul>
+    <li>Bots, webhooks and DMs</li>
+    <li>Commands, which are messages that start with the prefix</li>
+    <li>Messages shorter than the shortest length you set, which is 3 characters by default</li>
+    <li>The same message sent again within 5 minutes</li>
+    <li>Messages AutoMod removes</li>
+    <li>Channels and roles you turn XP off for. Threads follow their channel, and channels follow their category.</li>
+  </ul>
+  <p>Nobody earns voice XP alone or with only bots, while muted or deafened, or in the AFK channel. In stage channels, only speakers earn it.</p>
+
+  <h2>Levels</h2>
+  <p>You pick how levels grow:</p>
+  <ul>
+    <li><strong>Harder each level.</strong> Each level needs a bit more XP than the last. Level 1 takes 75 XP, level 10 takes 3,750 XP, and level 50 takes 248,750 XP in total.</li>
+    <li><strong>Same every level.</strong> Every level needs the same amount of XP, 500 by default.</li>
+  </ul>
+  <p>The highest level is 500. The dashboard shows how many messages each level takes with your settings. If you change how levels grow later, everyone keeps their XP and their level is worked out again.</p>
+
+  <h2>Commands for members</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>-rank [member]</code></td><td>Shows a rank card with level, rank and progress to the next level.</td></tr>
+      <tr><td><code>-rank design [name]</code></td><td>Shows every card design, or picks your own if the server allows it.</td></tr>
+      <tr><td><code>-rank history [member] [days]</code></td><td>A graph of XP earned over the last 7, 30, 90 or 365 days, or all time.</td></tr>
+      <tr><td><code>-rank compare [member] [days]</code></td><td>Puts your XP history next to someone else's.</td></tr>
+      <tr><td><code>-leaderboard</code></td><td>The top 10 members by XP. Pick all time, this month or this week from the menu.</td></tr>
+      <tr><td><code>-rewards</code></td><td>The roles you get for reaching each level.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Level-up messages</h2>
+  <p>Nexus can post where the member leveled up, always post in one channel, or not post at all. When it posts where they leveled up and can't, it uses the backup channel if you picked one.</p>
+  <p>You can write three messages. The normal one is used for most level-ups. The reward message is used when someone gets a reward role, and the milestone message is used for the milestone levels you pick. Leave the reward or milestone message empty to use the normal one. These placeholders work in all three:</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Placeholder</th><th>Becomes</th></tr></thead>
+    <tbody>
+      <tr><td><code>{member}</code></td><td>A mention of the member</td></tr>
+      <tr><td><code>{member_name}</code></td><td>Their name, without a ping</td></tr>
+      <tr><td><code>{level}</code> and <code>{old_level}</code></td><td>Their new level and the one before</td></tr>
+      <tr><td><code>{server}</code></td><td>The server name</td></tr>
+      <tr><td><code>{next_role}</code></td><td>The next reward role and its level</td></tr>
+      <tr><td><code>{reward_roles}</code></td><td>The reward roles they just got</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>You can also send level-ups as an embed, turn the ping off, or only post for rewards and milestones.</p>
+
+  <h2>Role rewards</h2>
+  <p>Give members a role when they reach a level. Each level can give one role. You choose whether members keep every reward role they reach or only the one for their highest level, and whether Nexus takes reward roles away if a member drops below their level, like after XP is taken.</p>
+  <p>Nexus can only give roles below its own highest role, and you can only add roles below your own highest role. Server Booster roles, roles from apps and @everyone can not be rewards. If you add rewards after people already leveled up, press <strong>Sync everyone now</strong> to give everyone the roles that match their level. Role changes show in your audit log as <em>Level reward: level 10</em>.</p>
+
+  <h2>Boosts and Double XP events</h2>
+  <p>XP boosts give some roles or channels more XP, or less, from x0.25 to x3. A member with more than one boosted role gets the biggest boost, and a channel boost multiplies on top.</p>
+  <p>Double XP events boost XP for everyone for a set time, like a weekend. Pick x1.5, x2 or x3, a start and an end up to 30 days apart, and Nexus can post when the event starts and ends. Events need Plus or Pro.</p>
+
+  <h2>Rank cards</h2>
+  <p>Pick the design your server uses, and your own colour if you like. The colour is used for the XP bar, and for level-up and leaderboard embeds. You can let members pick their own design with <code>-rank design</code>, from the designs your server's plan has.</p>
+
+  <h2>Leaderboard posts</h2>
+  <p>Nexus can post the top members of the day, week or month in a channel you pick. Choose the top 3, 5 or 10, and add extras: the biggest climber, who spent the most time in voice, and who is new on the board. You can also post the board so far from the dashboard, once every 10 minutes.</p>
+  <div class="callout">Days, weeks and months end at midnight UTC. Posts go out within a few hours after that.</div>
+
+  <h2>Changing XP</h2>
+  <p>Anyone with Manage Server can change XP with <code>-xp give</code>, <code>-xp take</code>, <code>-xp set</code> and <code>-xp reset</code>, or reset everyone with <code>-xp resetall</code> after confirming. The dashboard's <strong>Members</strong> section does the same, and every change shows in the dashboard log.</p>
+  <p>Moving from another bot? On the dashboard you can import XP from a CSV file, with a user ID and their XP on each row. Imported XP replaces what members have now. A file can have up to 50,000 rows and be up to 2 MB.</p>
+  <p>By default, a member's XP is deleted when they leave. Turn on <strong>Keep XP when a member leaves</strong> to keep it, and they get their reward roles back if they rejoin.</p>
+
+  <h2>Limits</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th></th><th>Free</th><th>Plus</th><th>Pro</th></tr></thead>
+    <tbody>
+      <tr><td>Role rewards</td><td>10</td><td>25</td><td>100</td></tr>
+      <tr><td>XP boosts</td><td>10</td><td>25</td><td>50</td></tr>
+      <tr><td>Rank card designs</td><td>4</td><td>16</td><td>32</td></tr>
+      <tr><td>Double XP events</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Permissions</h2>
+  <p>Nexus needs to send messages and embed links where it posts level-ups and leaderboards, and attach files for rank cards and graphs. Role rewards need Manage Roles, with the Nexus role above every reward role.</p>
+
+  <div class="callout"><strong>What Nexus stores.</strong> Each member's XP, how many messages and voice minutes earned it, and XP earned each day. It never stores what anyone says. More in the <a class="inline" href="privacy.html">Privacy Policy</a>.</div>
 </article>
 
 <article class="doc-page" data-doc="giveaways" data-title="Giveaways">
