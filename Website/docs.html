@@ -1003,7 +1003,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
     <div class="step"><div><h4>A member picks an option</h4><p>If the category has questions, a short form pops up first. Then Nexus opens the ticket and sends them a private link to it.</p></div></div>
     <div class="step"><div><h4>The team gets pinged</h4><p>Nexus posts a welcome message with the member's answers, pings the roles you picked, and adds <strong>Close</strong> and <strong>Claim</strong> buttons.</p></div></div>
     <div class="step"><div><h4>Someone takes it</h4><p>A staff member claims it, so the member knows who's helping. They can add people, change the priority or hand it to someone else.</p></div></div>
-    <div class="step"><div><h4>It gets closed</h4><p>Nexus saves an encrypted transcript, logs it, and DMs the member a copy. Then it either keeps the ticket closed or deletes it, depending on your settings.</p></div></div>
+    <div class="step"><div><h4>It gets closed</h4><p>Nexus saves an encrypted transcript, logs it, and DMs the member a link to it. Then it either keeps the ticket closed or deletes it, depending on your settings.</p></div></div>
   </div>
 
   <h2>Setting it up</h2>
@@ -1053,13 +1053,25 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
 
   <h2>Closing and transcripts</h2>
   <p>When a ticket closes, Nexus saves the whole conversation, including most images, as a transcript. It posts the transcript link in your log channel (or a separate transcript channel) and DMs it to the member who opened the ticket.</p>
-  <p>Transcripts are encrypted. The key is only in the link itself, so nobody can read one without the full link, not even on the site that hosts it. Treat the link like the conversation itself and only share it with people who should see it.</p>
+  <p>You log in with Discord to open a transcript. These people can read it:</p>
+  <ul>
+    <li>the member who opened the ticket, even if they left the server;</li>
+    <li>anyone who was still added to the ticket when it closed;</li>
+    <li>the support roles for that ticket's category;</li>
+    <li>members with Manage Server or Administrator.</li>
+  </ul>
+  <p>Nexus checks this every time the page is opened, so someone who loses their support role can't read it any more. Transcripts are stored encrypted, and having the link isn't enough to read one.</p>
   <p>After closing, Nexus does one of two things, which you pick in Settings:</p>
   <ul>
     <li><strong>Close and keep</strong> (the default). The member loses access, and staff get <strong>Reopen</strong> and <strong>Delete</strong> buttons.</li>
     <li><strong>Close and delete.</strong> The ticket is deleted five seconds after closing.</li>
   </ul>
   <p>You can also close or delete tickets from the dashboard. Closed ticket records and their transcripts are removed after 90 days.</p>
+
+  <h2>Ticket summaries</h2>
+  <p>With Plus or Pro, a transcript page can have a <strong>Summarise</strong> button. It writes what the member needed, what staff did, and whether it was solved. Turn it on in the ticket <strong>Settings</strong>. You can turn it off for a category in that category's settings.</p>
+  <p>Anyone who can open the transcript can press the button. Each ticket gets one summary, and everyone after that sees the same one. The page shows which AI model wrote it and how many tokens are left today. Tickets with fewer than 4 messages can't be summed up, and very long tickets are shortened first. AI can be wrong, so check the messages for anything important.</p>
+  <div class="callout">A ticket is only sent to OpenAI when someone presses the button. Names, user IDs, links, email addresses and long numbers are taken out first, and files are never sent. OpenAI does not use it to train its models.</div>
 
   <h2>Limits, cooldowns and auto-close</h2>
   <ul>
@@ -1396,8 +1408,8 @@ Roles that can always use it: @Helpers</div></div>
     <li><strong>Who to skip.</strong> Roles and members whose messages are never sent to the AI.</li>
   </ul>
   <p>Messages from bots and messages with no text are always skipped. Messages that look like they are about something serious, like grief or self harm, are skipped too, and a note with a link to the message goes in your server's error log. The note never includes what the message said.</p>
-  <p>AI reactions need Plus or Pro. They use your server's daily AI budget, which every AI feature shares. If the budget runs out, AI reactions pause until it resets the next day.</p>
-  <p>AI reactions use GPT-6 Luna unless you pick another model on the <strong>AI</strong> page of the dashboard. There you can pick from GPT-4, GPT-5 and GPT-6 models and set how hard the model thinks. Bigger models and higher effort use up the daily budget faster. If OpenAI turns down the model you picked, Nexus uses GPT-6 Luna instead.</p>
+  <p>AI reactions need Plus or Pro. They use your server's daily AI tokens, which every AI feature shares. If the tokens run out, AI reactions pause until they reset at midnight UTC.</p>
+  <p>AI reactions use GPT-6 Luna unless you pick another model on the <strong>AI</strong> page of the dashboard. There you can pick from GPT-4, GPT-5 and GPT-6 models and set how hard the model thinks. Bigger models and higher effort use up the daily tokens faster. If OpenAI turns down the model you picked, Nexus uses GPT-6 Luna instead.</p>
   <div class="callout"><strong>Your messages stay private.</strong> Nexus never stores these messages. The text of a message picked for a reaction is sent to OpenAI, with mentions removed and no usernames or IDs, only to choose an emoji. OpenAI does not use it to train its models. More in the <a class="inline" href="privacy.html">Privacy Policy</a>.</div>
 
   <h2>Role menus</h2>
@@ -1967,8 +1979,12 @@ Channel: #general</div></div>
   <p class="lead">The everyday tools that don't belong to a bigger feature: translation, speaking as the bot, the prefix, a latency check and the built-in help.</p>
 
   <h2>Ask Nexus AI</h2>
-  <p>Anyone can ask a question with <code>-ask</code>, like <code>-ask why is the sky blue?</code>. Everyone gets 10 questions a day, and each server gets 100 a day in total. Both reset at midnight UTC. Questions can be up to 1,000 characters. It works on every plan and does not use the server's AI budget.</p>
+  <p>Anyone can ask a question with <code>-ask</code>, like <code>-ask why is the sky blue?</code>. Everyone gets 10 questions a day, and each server gets 100 a day in total. Both reset at midnight UTC. Questions can be up to 1,000 characters. It works on every plan and uses your server's daily AI tokens. Every answer says which model wrote it and how many tokens are left today.</p>
   <p>A safety filter checks every question and every answer. Inappropriate ones are blocked, and a blocked question still counts towards your 10. Admins can choose who can use <code>-ask</code> under Command access on the dashboard. AI can be wrong, so check anything important.</p>
+
+  <h3>AI tokens and limits</h3>
+  <p>Tokens measure how much AI gets used. Longer questions and answers use more. Each server gets 40,000 a day on Free, 150,000 on Plus and 400,000 on Pro, and they reset at midnight UTC. Bigger models use them up faster.</p>
+  <p>On the <strong>AI</strong> page of the dashboard, admins can see what was used today and set a daily limit for everyone, a role or a member. A member's own limit comes first, then their highest role limit, then the limit for everyone. A limit of 0 stops them using AI. Limits cover <code>-ask</code> and ticket summaries.</p>
 
   <h2>Translate</h2>
   <p>Anyone can translate text between languages, with the language names written out in full.</p>
