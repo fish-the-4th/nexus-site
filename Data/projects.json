@@ -147,6 +147,26 @@
       "name": "New Member Checkpoint",
       "description": "Create rules, these rules are checked once a new member joins the server. Members who break a rule trigger your set response.",
       "status": "planned"
+    },
+    {
+      "name": "AI Moderation",
+      "description": "Have an assigned AI model check all your servers messages for you. The AI flags any message that breaks your rules.",
+      "status": "development"
+    },
+    {
+      "name": "Sticky Messages",
+      "description": "Messages that stay at the bottom of your text channels.",
+      "status": "development"
+    },
+    {
+      "name": "Ticket Summaries",
+      "description": "An AI model summarizes your ticket transcripts for you.",
+      "status": "planned"
+    },
+    {
+      "name": "AI Trivia",
+      "description": "Pick a category and AI makes a trivia for you.",
+      "status": "planned"
     }
   ]
 }
