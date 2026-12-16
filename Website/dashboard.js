@@ -965,8 +965,9 @@ const ADMIN_PAGES = {
     { id: 'a-snap-auto', label: 'Automatic' },
     { id: 'a-snap-restore', label: 'Restore' }
   ] },
-  ai: { title: 'AI', icon: 'ai', group: 'General', lead: 'Pick which AI model each AI feature uses, and how hard it thinks.', keys: 'ai model models gpt openai chatgpt luna terra sol astra effort thinking reasoning', items: [
-    { id: 'a-ai-models', label: 'Models' }
+  ai: { title: 'AI', icon: 'ai', group: 'General', lead: 'Pick which AI model each AI feature uses, and how many tokens your members can use.', keys: 'ai model models gpt openai chatgpt luna terra sol astra effort thinking reasoning ask summaries token tokens usage limit limits budget', items: [
+    { id: 'a-ai-models', label: 'Models' },
+    { id: 'a-ai-usage', label: 'Token usage' }
   ] },
   moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'What members are told when they are punished, roles that are immune, smart slowmode, and every case and staff note.', keys: 'cases notes warn ban kick mute immune slowmode slow mode', items: [
     { id: 'a-modsettings', label: 'Settings' },
@@ -2135,7 +2136,7 @@ function buildTkOpen(main, guild, data) {
 }
 
 function buildTkHistory(main, guild, data) {
-  const panel = section('a-tk-history', 'Closed tickets', 'The last 50 closed tickets. Transcript links work for anyone who has them, so only share them with people who should see the conversation. Records are kept for 90 days.');
+  const panel = section('a-tk-history', 'Closed tickets', 'The last 50 closed tickets. Transcripts need a Discord login. Only the person who opened the ticket, people added to it, its support team and members with Manage Server can open one. Records are kept for 90 days.');
   const list = el('div', { class: 'case-list' });
   if (!data.recent.length) list.appendChild(emptyRow('No closed tickets yet.'));
   data.recent.forEach(t => list.appendChild(tkRow(guild, t, true)));
@@ -2198,6 +2199,7 @@ function tkCategoryEditor(guild, data, cat, onSaved, onDeleted) {
   const claimBtn = toggle('Show a Claim button', cat.claim_button !== false);
   const closeBtn = toggle('Show a Close button', cat.close_button !== false);
   const enabled = toggle('Members can open this kind of ticket', cat.enabled !== false);
+  const sums = toggle('Allow AI summaries of these tickets', cat.summaries !== false);
   const save = el('button', { class: 'btn btn-primary', type: 'button', text: isNew ? 'Add category' : 'Save category' });
   const msg = status();
   const preview = el('div', { class: 'preview-box', 'aria-live': 'polite' });
@@ -2249,7 +2251,7 @@ function tkCategoryEditor(guild, data, cat, onSaved, onDeleted) {
       support_roles: support.get(), ping_roles: pings.get(), name_format: nameFmt.value, max_open: wholeOf(maxOpen, 0),
       questions: questions.get(), welcome: { title: wTitle.value, message: wMsg.value, color: wColor.value, show_answers: wAnswers.input.checked },
       button: { label: bLabel.value, style: bStyle.value }, claim_button: claimBtn.input.checked, close_button: closeBtn.input.checked,
-      enabled: enabled.input.checked
+      enabled: enabled.input.checked, summaries: sums.input.checked
     };
     const path = isNew ? '/tickets/categories' : '/tickets/categories/' + cat.id;
     const out = await run(save, msg, () => send(isNew ? 'POST' : 'PUT', guildPath(guild.id, path), body), isNew ? 'Added.' : 'Saved.');
@@ -2290,7 +2292,7 @@ function tkCategoryEditor(guild, data, cat, onSaved, onDeleted) {
       wAnswers,
       el('h4', { class: 'tk-sub', text: 'Buttons' }),
       el('div', { class: 'dash-grid' }, [field('Panel button text', bLabel), field('Panel button color', bStyle)]),
-      el('div', { class: 'hp-toggles' }, [closeBtn, claimBtn, enabled]),
+      el('div', { class: 'hp-toggles' }, [closeBtn, claimBtn, enabled, sums]),
       el('div', { class: 'form-actions dash-row' }, actions), msg
     ].filter(Boolean)),
     preview
@@ -2498,7 +2500,9 @@ function buildTkSettings(main, guild, data, S) {
   const trChan = select(chanOptions(data.channels), 'Same as the log channel');
   trChan.value = S.transcript_channel || '';
   const transcriptsOn = toggle('Save a transcript when a ticket closes', S.transcripts);
-  const dm = toggle('DM the opener a copy when their ticket closes', S.dm_transcript);
+  const dm = toggle('DM the opener a link to it when their ticket closes', S.dm_transcript);
+  const plan = data.summary_plan || { locked: true };
+  const sums = toggle('Show a Summarise button on the transcript page', S.summaries);
   const confirmClose = toggle('Ask "Close this ticket?" before closing', S.confirm_close);
   const claimLock = toggle('When someone claims a ticket, only they can reply (other staff can still read it)', S.claim_lock);
   const prio = toggle('Show high and urgent priority at the start of the ticket name', S.priority_prefix);
@@ -2522,7 +2526,7 @@ function buildTkSettings(main, guild, data, S) {
   save.addEventListener('click', () => {
     Object.assign(S, {
       enabled: on.input.checked, log_channel: log.value || null, transcript_channel: trChan.value || null,
-      transcripts: transcriptsOn.input.checked, dm_transcript: dm.input.checked, confirm_close: confirmClose.input.checked,
+      summaries: plan.locked ? S.summaries : sums.input.checked, transcripts: transcriptsOn.input.checked, dm_transcript: dm.input.checked, confirm_close: confirmClose.input.checked,
       claim_lock: claimLock.input.checked, priority_prefix: prio.input.checked, close_action: action.value,
       max_open: wholeOf(maxOpen, 1), cooldown: wholeOf(cooldown, 0), autoclose_hours: wholeOf(hours, 0), autoclose_warn: wholeOf(warn, 0),
       support_roles: support.get(), blacklist_roles: blocked.get()
@@ -2535,6 +2539,9 @@ function buildTkSettings(main, guild, data, S) {
     el('div', { class: 'dash-grid' }, [field('Log channel', log), field('Transcript channel', trChan)]),
     el('div', { class: 'hp-toggles' }, [transcriptsOn, dm, confirmClose, claimLock, prio]),
     el('div', { class: 'dash-field' }, [el('span', { class: 'field-label', text: 'When a ticket closes' }), action]), actionHint,
+    el('h4', { class: 'tk-sub', text: 'AI summaries' }),
+    plan.locked ? planLock('Ticket summaries', plan, 'Let people press a button on a transcript to get a short summary of the ticket.') : sums,
+    el('p', { class: 'hint small', text: 'A ticket is only sent to OpenAI when someone presses the button, with names, IDs, links and emails taken out. OpenAI does not use it to train its models. Pick the model on the AI page. You can turn summaries off for a category in its own settings.' }),
     el('h4', { class: 'tk-sub', text: 'Limits' }),
     el('div', { class: 'dash-grid four' }, [
       field('Open tickets per member', maxOpen), field('Minutes between new tickets', cooldown),
@@ -4023,7 +4030,7 @@ function rxAiSection(main, guild, data) {
   if (a.usage && a.usage.limit) {
     const pct = Math.min(100, Math.round(a.usage.used / a.usage.limit * 100));
     panel.appendChild(el('div', { class: 'meter-card' }, [
-      el('div', { class: 'meter-top' }, [el('span', {}, [el('b', { text: pct + '%' }), ' of today\'s AI budget used']), el('span', { class: 'hint', text: 'Shared with every AI feature. It resets ' + fmtIn(a.usage.resets) + '.' })]),
+      el('div', { class: 'meter-top' }, [el('span', {}, [el('b', { text: pct + '%' }), ' of today\'s AI tokens used']), el('span', { class: 'hint', text: (a.model ? a.model + ' · ' : '') + Number(a.usage.left).toLocaleString() + ' tokens left. Shared with every AI feature. Resets ' + fmtIn(a.usage.resets) + '.' })]),
       el('div', { class: 'meter' }, [el('i', { style: 'width:' + pct + '%' })])
     ]));
   }
@@ -5760,8 +5767,7 @@ function aiTipCard(model, data) {
 function buildAI(main, guild, data) {
   const panel = section('a-ai-models', 'Models', 'Every AI feature uses GPT-6 Luna unless you pick another model. Click a feature to change its model and how hard it thinks before it answers.');
   if (!data.ready) panel.appendChild(el('div', { class: 'callout warn', text: 'AI is not set up on Nexus right now, so AI features are paused. Your choices are still saved.' }));
-  const u = data.usage;
-  if (u && u.limit) panel.appendChild(el('p', { class: 'hint small', text: u.used.toLocaleString() + ' of ' + u.limit.toLocaleString() + ' AI tokens used today. Bigger models use the allowance up faster.' }));
+  panel.appendChild(el('p', { class: 'hint small', text: 'Bigger models and higher effort use up your daily tokens faster.' }));
   const list = el('div', { class: 'ai-feats' });
   function draw() {
     list.replaceChildren.apply(list, data.features.map(f => {
@@ -5784,6 +5790,119 @@ function buildAI(main, guild, data) {
   }
   draw();
   panel.appendChild(list);
+  main.appendChild(panel);
+  buildAIUsage(main, guild, data);
+}
+
+function aiTokens(n) { return (Number(n) || 0).toLocaleString(); }
+
+function buildAIUsage(main, guild, data) {
+  let M = data.manager;
+  if (!M) return;
+  const panel = section('a-ai-usage', 'Token usage', 'See how many AI tokens this server used today, and set how many each role or member can use a day.');
+  const meter = el('div', {});
+  const feats = el('div', { class: 'ai-use-feats' });
+  const limits = el('div', { class: 'case-list' });
+  const people = el('div', {});
+  const msg = status();
+  const path = p => guildPath(guild.id, '/ai/usage/' + p);
+
+  function readTokens(input) {
+    const text = input.value.trim();
+    const n = Number(text);
+    if (text === '' || !Number.isInteger(n) || (n !== 0 && (n < M.min_limit || n > M.max_limit))) {
+      msg.set('Pick a limit from ' + aiTokens(M.min_limit) + ' to ' + aiTokens(M.max_limit) + ' tokens, or 0 to block AI.', 'bad');
+      input.focus();
+      return null;
+    }
+    return n;
+  }
+  async function change(btn, body, okText) {
+    const out = await run(btn, msg, () => send('PUT', path('limit'), body), okText);
+    if (out) { M = out.manager; draw(); }
+    return out;
+  }
+
+  function limitRow(kind, id, name, tokens, note) {
+    const input = numInput(tokens === null ? '' : tokens, 0, M.max_limit, 'Tokens a day for ' + name);
+    if (tokens === null) input.placeholder = 'No limit';
+    const save = smallBtn('Save');
+    save.addEventListener('click', () => {
+      const n = readTokens(input);
+      if (n !== null) change(save, { kind: kind, target: id, tokens: n }, 'Saved.');
+    });
+    const kids = [input, save];
+    if (tokens !== null) {
+      const remove = smallBtn('Remove', 'danger');
+      remove.addEventListener('click', () => change(remove, { kind: kind, target: id, tokens: null }, 'Removed.'));
+      kids.push(remove);
+    }
+    return el('div', { class: 'case-row ai-limit' }, [
+      el('div', { class: 'ai-limit-who' }, [el('b', { text: name }), el('small', { text: tokens === 0 ? 'Can\'t use AI' : note })]),
+      el('div', { class: 'ai-limit-set' }, kids)
+    ]);
+  }
+
+  function draw() {
+    const u = M.usage;
+    const pct = u.limit ? Math.min(100, Math.round(u.used / u.limit * 100)) : 0;
+    meter.replaceChildren(el('div', { class: 'meter-card' }, [
+      el('div', { class: 'meter-top' }, [
+        el('span', {}, [el('b', { text: aiTokens(u.left) }), ' of ' + aiTokens(u.limit) + ' tokens left today']),
+        el('span', { class: 'hint', text: 'Resets ' + fmtIn(u.resets) + '.' })
+      ]),
+      el('div', { class: 'meter', role: 'img', 'aria-label': pct + '% used' }, [el('i', { style: 'width:' + pct + '%' })])
+    ]));
+    feats.replaceChildren.apply(feats, M.by_feature.map(f => el('div', { class: 'ai-use-feat' }, [el('small', { text: f.name }), el('b', { text: aiTokens(f.used) })])));
+    limits.replaceChildren.apply(limits, [limitRow('everyone', null, 'Everyone', M.everyone, 'Each member without a limit below')].concat(
+      M.limits.map(l => limitRow(l.kind, l.id, (l.kind === 'role' ? '@' : '') + l.name, l.tokens, l.kind === 'role' ? 'Each member with this role' : 'Member'))));
+    if (!M.members.length) {
+      people.replaceChildren(emptyRow('No member has used AI today.'));
+      return;
+    }
+    const body = el('tbody', {}, M.members.map(p => {
+      const reset = smallBtn('Reset');
+      reset.setAttribute('aria-label', 'Reset ' + p.name);
+      reset.disabled = !p.counted;
+      reset.addEventListener('click', async () => {
+        const out = await run(reset, msg, () => send('POST', path('reset'), { user: p.id }), 'Reset.');
+        if (out) { M = out.manager; draw(); }
+      });
+      const cap = p.limit === null ? 'No limit' : (p.limit === 0 ? 'Blocked' : aiTokens(p.counted) + ' of ' + aiTokens(p.limit));
+      return el('tr', {}, [el('td', { text: p.name }), el('td', { text: aiTokens(p.used) }), el('td', { text: cap }), el('td', {}, [reset])]);
+    }));
+    people.replaceChildren(el('div', { class: 'tk-table-wrap' }, [el('table', { class: 'tk-table ai-people' }, [
+      el('thead', {}, [el('tr', {}, ['Member', 'Used today', 'Towards their limit', ''].map(t => el('th', { text: t })))]), body
+    ])]));
+  }
+
+  const kind = segmented([['role', 'Role'], ['member', 'Member']], 'role', 'Who the limit is for');
+  const roleSel = select(data.roles.map(r => ({ id: r.id, name: '@' + r.name })), 'Pick a role...');
+  roleSel.setAttribute('aria-label', 'Role');
+  const who = textInput('', { maxlength: '100', placeholder: 'Username or user ID', 'aria-label': 'Member' });
+  who.hidden = true;
+  const amount = numInput('', 0, M.max_limit, 'Tokens a day');
+  amount.placeholder = 'Tokens a day';
+  const add = el('button', { class: 'btn btn-primary btn-small', type: 'button', text: 'Add limit' });
+  kind.onpick = v => { roleSel.hidden = v !== 'role'; who.hidden = v !== 'member'; };
+  add.addEventListener('click', async () => {
+    const target = kind.value === 'role' ? roleSel.value : who.value.trim();
+    if (!target) { msg.set(kind.value === 'role' ? 'Pick a role first.' : 'Type a username or user ID first.', 'bad'); return; }
+    const n = readTokens(amount);
+    if (n === null) return;
+    const out = await change(add, { kind: kind.value, target: target, tokens: n }, 'Added.');
+    if (out) { roleSel.value = ''; who.value = ''; amount.value = ''; }
+  });
+
+  draw();
+  panel.append(meter, feats,
+    el('h4', { class: 'tk-sub', text: 'Daily limits' }),
+    el('p', { class: 'hint small', text: 'A member\'s own limit comes first, then their highest role limit, then the limit for everyone. Set 0 to stop someone using AI. Limits cover the ask command and ticket summaries. AI reactions only use the server\'s tokens.' }),
+    limits,
+    el('div', { class: 'ai-limit-add' }, [kind, roleSel, who, amount, add]), msg,
+    el('h4', { class: 'tk-sub', text: 'Who used AI today' }),
+    el('p', { class: 'hint small', text: 'Reset lets a member start their own limit again today. It does not give the server more tokens.' }),
+    people);
   main.appendChild(panel);
 }
 
