@@ -201,7 +201,8 @@ const DASH_ICONS = {
   snap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>',
   recap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>',
   react: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 10h.01M15 10h.01M19 2.5v5M16.5 5h5"/></svg>',
-  level: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 11.5 6-6 6 6"/><path d="m6 18.5 6-6 6 6"/></svg>'
+  level: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 11.5 6-6 6 6"/><path d="m6 18.5 6-6 6 6"/></svg>',
+  ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5 11.6 9a2 2 0 0 0 1.4 1.4l4.5 1.6-4.5 1.6a2 2 0 0 0-1.4 1.4L10 19.5 8.4 15a2 2 0 0 0-1.4-1.4L2.5 12 7 10.4A2 2 0 0 0 8.4 9z"/><path d="M18 3v4M16 5h4M19 16v3M17.5 17.5h3"/></svg>'
 };
 
 function dIcon(name, cls) {
@@ -964,6 +965,9 @@ const ADMIN_PAGES = {
     { id: 'a-snap-auto', label: 'Automatic' },
     { id: 'a-snap-restore', label: 'Restore' }
   ] },
+  ai: { title: 'AI', icon: 'ai', group: 'General', lead: 'Pick which AI model each AI feature uses, and how hard it thinks.', keys: 'ai model models gpt openai chatgpt luna terra sol astra effort thinking reasoning', items: [
+    { id: 'a-ai-models', label: 'Models' }
+  ] },
   moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'What members are told when they are punished, roles that are immune, smart slowmode, and every case and staff note.', keys: 'cases notes warn ban kick mute immune slowmode slow mode', items: [
     { id: 'a-modsettings', label: 'Settings' },
     { id: 'a-immunity', label: 'Immune roles' },
@@ -1052,6 +1056,7 @@ const ADMIN_BUILDERS = {
   starboard: (m, g, d) => buildStarboard(m, g, d),
   reactor: (m, g, d) => buildReactor(m, g, d),
   leveling: (m, g, d) => buildLeveling(m, g, d),
+  ai: (m, g, d) => buildAI(m, g, d),
   statistics: (m, g, d) => buildStatistics(m, g, d),
   giveaways: (m, g, d) => buildGiveaways(m, g, d),
   subscriptions: (m, g, d) => buildSubscriptions(m, g, d),
@@ -5718,6 +5723,178 @@ function lvMembers(main, guild, data) {
   );
   main.appendChild(panel);
   load();
+}
+
+const AI_SCORES = [['intelligence', 'Intelligence'], ['speed', 'Speed'], ['tokens', 'Token usage']];
+
+function aiScoreColor(n) {
+  return 'hsl(' + Math.round(130 - Math.max(0, Math.min(100, n)) * 1.3) + ', 78%, 55%)';
+}
+
+function aiModel(data, id) {
+  return data.models.find(m => m.id === id) || data.models.find(m => m.id === data.default);
+}
+
+function aiEffortName(model, effort) {
+  const e = model.efforts.find(x => x.id === effort);
+  return e ? 'Effort: ' + e.name : 'No effort setting';
+}
+
+function aiTipCard(model, data) {
+  const rows = AI_SCORES.map(s => {
+    const n = model[s[0]];
+    const c = aiScoreColor(n);
+    return el('div', { class: 'ai-score' }, [
+      el('span', { class: 'ai-score-name', text: s[1] }),
+      el('span', { class: 'ai-bar', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + n + '%;background:' + c })]),
+      el('b', { style: 'color:' + c, text: n + '/100' })
+    ]);
+  });
+  const kids = [el('b', { class: 'ai-tip-name', text: model.name }), el('p', { class: 'ai-tip-about', text: model.about })].concat(rows);
+  if (model.id !== data.default && model.cost > 1) kids.push(el('p', { class: 'ai-tip-note', text: 'Uses your daily AI allowance about ' + model.cost + 'x faster than GPT-6 Luna.' }));
+  if (model.unavailable) kids.push(el('p', { class: 'ai-tip-note warn', text: 'OpenAI turned this model down recently, so Nexus used GPT-6 Luna instead.' }));
+  return kids;
+}
+
+function buildAI(main, guild, data) {
+  const panel = section('a-ai-models', 'Models', 'Every AI feature uses GPT-6 Luna unless you pick another model. Click a feature to change its model and how hard it thinks before it answers.');
+  if (!data.ready) panel.appendChild(el('div', { class: 'callout warn', text: 'AI is not set up on Nexus right now, so AI features are paused. Your choices are still saved.' }));
+  const u = data.usage;
+  if (u && u.limit) panel.appendChild(el('p', { class: 'hint small', text: u.used.toLocaleString() + ' of ' + u.limit.toLocaleString() + ' AI tokens used today. Bigger models use the allowance up faster.' }));
+  const list = el('div', { class: 'ai-feats' });
+  function draw() {
+    list.replaceChildren.apply(list, data.features.map(f => {
+      const model = aiModel(data, f.model);
+      const row = el('button', { class: 'ai-feat', type: 'button', 'aria-haspopup': 'dialog' }, [
+        el('span', { class: 'ai-feat-text' }, [el('b', { text: f.name }), el('small', { text: f.about })]),
+        el('span', { class: 'ai-feat-pick' }, [
+          el('span', { class: 'ai-chip', text: model.name }),
+          el('small', { text: f.locked ? 'Needs ' + ((f.plan && f.plan.need_name) || 'Plus') : aiEffortName(model, f.effort) })
+        ])
+      ]);
+      if (f.locked) {
+        row.disabled = true;
+        row.title = f.name + ' needs ' + ((f.plan && f.plan.need_name) || 'Plus') + ' or Pro.';
+      } else {
+        row.addEventListener('click', () => openAIPicker(guild, data, f, draw));
+      }
+      return row;
+    }));
+  }
+  draw();
+  panel.appendChild(list);
+  main.appendChild(panel);
+}
+
+function openAIPicker(guild, data, feature, onSaved) {
+  let pickedModel = aiModel(data, feature.model).id;
+  let pickedEffort = feature.effort;
+  let opener = document.activeElement;
+  const close = el('button', { class: 'modal-x', type: 'button', 'aria-label': 'Close', text: '×' });
+  const fams = segmented([['all', 'All']].concat(data.families.map(f => [f.id, f.name])), 'all', 'Model family');
+  const grid = el('div', { class: 'ai-models', role: 'radiogroup', 'aria-label': 'Models' });
+  const effortBox = el('div', { class: 'ai-effort' });
+  const msg = status();
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save' });
+  const cancel = el('button', { class: 'btn btn-outline', type: 'button', text: 'Cancel' });
+  const tip = el('div', { class: 'ai-tip', role: 'tooltip', hidden: '' });
+  const box = el('div', { class: 'modal-box ai-modal-box', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ai-pick-title' }, [
+    close,
+    el('p', { class: 'eyebrow', text: 'AI model' }),
+    el('h2', { id: 'ai-pick-title', text: feature.name }),
+    el('p', { class: 'modal-lead', text: 'Pick the model ' + feature.name + ' uses. Hover over a model to see what it is good at.' }),
+    fams, grid,
+    el('h4', { class: 'ai-sub', text: 'Effort' }), effortBox,
+    el('div', { class: 'ai-actions' }, [save, cancel]), msg
+  ]);
+  const overlay = el('div', { class: 'modal', hidden: '' }, [box, tip]);
+
+  function showTip(btn, model) {
+    tip.replaceChildren.apply(tip, aiTipCard(model, data));
+    tip.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    let top = r.top - h - 10;
+    if (top < 8) top = Math.min(r.bottom + 10, window.innerHeight - h - 8);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hideTip() { tip.hidden = true; }
+
+  function drawEffort() {
+    const model = aiModel(data, pickedModel);
+    if (!model.efforts.length) {
+      pickedEffort = 'none';
+      effortBox.replaceChildren(el('p', { class: 'hint small', text: model.name + ' does not think before it answers, so it has no effort setting.' }));
+      return;
+    }
+    if (!model.efforts.some(e => e.id === pickedEffort)) pickedEffort = model.efforts[0].id;
+    const seg = segmented(model.efforts.map(e => [e.id, e.name]), pickedEffort, 'Effort');
+    seg.onpick = v => { pickedEffort = v; };
+    effortBox.replaceChildren(seg, el('p', { class: 'hint small', text: 'Higher effort thinks longer before answering. It can be smarter, but it is slower and uses more tokens.' }));
+  }
+
+  function drawGrid() {
+    const fam = fams.value;
+    grid.replaceChildren.apply(grid, data.models.filter(m => fam === 'all' || m.family === fam).map(m => {
+      const on = m.id === pickedModel;
+      const b = el('button', { class: 'ai-model' + (on ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false' }, [
+        el('b', { text: m.name }),
+        m.id === data.default ? el('small', { text: 'Default' }) : (m.unavailable ? el('small', { class: 'warn', text: 'Not working' }) : null)
+      ].filter(Boolean));
+      b.addEventListener('mouseenter', () => showTip(b, m));
+      b.addEventListener('mouseleave', hideTip);
+      b.addEventListener('focus', () => showTip(b, m));
+      b.addEventListener('blur', hideTip);
+      b.addEventListener('click', () => {
+        pickedModel = m.id;
+        grid.querySelectorAll('.ai-model').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+        drawEffort();
+      });
+      return b;
+    }));
+  }
+
+  function hide() {
+    hideTip();
+    overlay.classList.remove('show');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => overlay.remove(), REDUCED ? 0 : 220);
+    if (opener && opener.focus) opener.focus();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { hide(); return; }
+    if (e.key === 'Tab') {
+      const items = Array.from(box.querySelectorAll('button:not([disabled])'));
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  fams.onpick = () => { hideTip(); drawGrid(); };
+  box.addEventListener('scroll', hideTip);
+  close.addEventListener('click', hide);
+  cancel.addEventListener('click', hide);
+  overlay.addEventListener('click', e => { if (e.target === overlay) hide(); });
+  save.addEventListener('click', async () => {
+    const out = await run(save, msg, () => send('PUT', guildPath(guild.id, '/ai/' + encodeURIComponent(feature.id)), { model: pickedModel, effort: pickedEffort }));
+    if (!out) return;
+    feature.model = out.model;
+    feature.effort = out.effort;
+    onSaved();
+    opener = null;
+    hide();
+  });
+
+  drawGrid();
+  drawEffort();
+  document.body.appendChild(overlay);
+  overlay.hidden = false;
+  requestAnimationFrame(() => overlay.classList.add('show'));
+  document.addEventListener('keydown', onKey);
+  close.focus({ preventScroll: true });
 }
 
 function showOffline() {
