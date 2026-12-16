@@ -20,7 +20,7 @@
     <h1>Privacy Policy</h1>
     <div class="legal-meta">
       <span><b>Effective:</b> November 28, 2026.</span>
-      <span><b>Last updated:</b> December 15, 2026.</span>
+      <span><b>Last updated:</b> December 16, 2026.</span>
     </div>
     <div class="legal-rel">
       <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/terms.html</a></span>
@@ -59,8 +59,8 @@
     <h2 id="summary">2. Summary</h2>
     <ul>
       <li>Nexus works with Discord IDs. It stores server settings, moderation records and the data needed for the features a server uses.</li>
-      <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts, which are encrypted and deleted after 90 days.</li>
-      <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models. Questions asked with the ask command are sent to OpenAI too, and are not stored by Nexus.</li>
+      <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts and their summaries, which are encrypted and deleted after 90 days.</li>
+      <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models. Questions asked with the ask command are sent to OpenAI too, and are not stored by Nexus. A closed ticket is sent to OpenAI only when someone asks for a summary of it.</li>
       <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
       <li>If a server turns on leveling, Nexus keeps each member's XP and how much they earned each day, so they can see their history. A member's XP is deleted when they leave, unless the server chooses to keep it.</li>
       <li>We do not sell personal information, and we do not use it for advertising.</li>
@@ -86,7 +86,8 @@
         <tr><td>Invites</td><td>Invite codes, their creators and use counts.</td><td>Until a server wipe</td></tr>
         <tr><td>Roles</td><td>Persistent roles (server, user, role) and timed roles with their expiry.</td><td>Until removed or expired</td></tr>
         <tr><td>Tickets</td><td>Ticket number, channel, category, the member who opened it, anyone added to it, who claimed and closed it, priority, answers to the ticket questions, close reason, and opening, closing and first reply times.</td><td>90 days after the ticket closes</td></tr>
-        <tr><td>Ticket transcripts</td><td>When a ticket closes, an encrypted copy of its messages, including names, avatars and small images. The key to read it is kept with the ticket record and put in the transcript link. See section 6.</td><td>90 days after the ticket closes</td></tr>
+        <tr><td>Ticket transcripts</td><td>When a ticket closes, an encrypted copy of its messages, including names, avatars and small images. The key to read it is kept with the ticket record and is never put in the link. See sections 6 and 7.</td><td>90 days after the ticket closes</td></tr>
+        <tr><td>Ticket summaries</td><td>If someone asks for one, a short AI summary of the ticket and which model wrote it, stored encrypted.</td><td>90 days after the ticket closes</td></tr>
         <tr><td>Ticket staff stats</td><td>How many messages each support member has sent in tickets.</td><td>Until a server wipe</td></tr>
         <tr><td>Ticket blacklist</td><td>User ID, reason, who added it and the time, for members barred from opening tickets in a server.</td><td>Until removed</td></tr>
         <tr><td>Reminders</td><td>User ID, channel, server, reminder text and times.</td><td>Until sent or deleted</td></tr>
@@ -94,7 +95,8 @@
         <tr><td>Starboard</td><td>IDs of messages already posted.</td><td>Until a server wipe</td></tr>
         <tr><td>Reaction rules</td><td>Rule settings: channels, words to look for, emojis, member IDs and role IDs. Messages are not stored.</td><td>Until deleted by staff, or a server wipe</td></tr>
         <tr><td>AI reactions</td><td>Settings: channels, style, emojis, and the role and member IDs to skip. Messages are not stored.</td><td>Until a server wipe</td></tr>
-        <tr><td>AI usage</td><td>How much of a server's daily AI budget was used each day. Contains no personal information.</td><td>7 days</td></tr>
+        <tr><td>AI usage</td><td>How many AI tokens a server used each day, and the user ID of each member who used AI with how many tokens they used and for which feature. Never what they asked.</td><td>7 days</td></tr>
+        <tr><td>AI limits</td><td>The daily token limits a server sets, with the role or user ID each one is for.</td><td>Until removed by staff, or a server wipe</td></tr>
         <tr><td>Role menus</td><td>Menu settings, the channel and message ID it lives on, its roles, emojis and labels. For menus where members pick once, the user ID of each member who picked and the role they chose.</td><td>Until deleted by staff, or a server wipe</td></tr>
         <tr><td>Leveling settings</td><td>XP rates, level-up messages, reward roles, boosts, rank card design, leaderboard post settings and any XP event. Messages are not stored.</td><td>Until a server wipe</td></tr>
         <tr><td>Leveling XP</td><td>User ID, total XP, how many messages and voice minutes earned it, and XP and voice minutes earned each day. Daily history older than a year is combined into weekly totals. The message content is not stored.</td><td>Deleted when the member leaves, unless the server keeps XP after leaving. Otherwise until reset by staff, or a server wipe</td></tr>
@@ -173,7 +175,7 @@
         <tr><td>Cloudflare</td><td>Domain, network protection and encrypted connections for the dashboard API, and email forwarding for nexusbothq.com.</td></tr>
         <tr><td>GitHub</td><td>Hosting for the Website, and storage of encrypted ticket transcripts. Transcripts are encrypted before they leave the Bot, and GitHub never receives the key.</td></tr>
         <tr><td>Google Translate</td><td>Only the text a user submits through the translate command, to return a translation.</td></tr>
-        <tr><td>OpenAI</td><td>When a server turns on AI reactions: the text of a message picked for a reaction, with mentions removed and no usernames or IDs attached, to choose an emoji. When someone uses the ask command: the text of their question, with mentions removed and no username or ID attached, to check that it is appropriate and answer it. Nexus asks OpenAI not to store the reply. OpenAI does not use data sent through its API to train its models, and may keep it for up to 30 days to check for abuse before deleting it. Governed by <a href="https://openai.com/enterprise-privacy/" target="_blank" rel="noopener">OpenAI's API data privacy commitments</a>.</td></tr>
+        <tr><td>OpenAI</td><td>When a server turns on AI reactions: the text of a message picked for a reaction, with mentions removed and no usernames or IDs attached, to choose an emoji. When someone uses the ask command: the text of their question, with mentions removed and no username or ID attached, to check that it is appropriate and answer it. When someone presses Summarise on a ticket transcript: the text of that ticket, with names, user IDs, links, email addresses and long numbers removed and no files, to write the summary. Nexus asks OpenAI not to store the reply. OpenAI does not use data sent through its API to train its models, and may keep it for up to 30 days to check for abuse before deleting it. Governed by <a href="https://openai.com/enterprise-privacy/" target="_blank" rel="noopener">OpenAI's API data privacy commitments</a>.</td></tr>
         <tr><td>Ko-fi</td><td>Processing of voluntary donations. Governed by <a href="https://more.ko-fi.com/privacy" target="_blank" rel="noopener">Ko-fi's privacy policy</a>.</td></tr>
         <tr><td>Stripe</td><td>Payment processing, tax calculation and fraud prevention for paid plans. Governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's privacy policy</a>.</td></tr>
       </tbody>
@@ -186,7 +188,8 @@
       <li><strong>Server staff</strong> can view the records their permissions allow, such as cases, notes, stats and logs, for their own server only.</li>
       <li><strong>Members</strong> can view their own moderation history and activity through commands or the dashboard.</li>
       <li><strong>Anyone in a server</strong> can view a user's game statistics, as these are not tied to a server.</li>
-      <li><strong>Ticket transcripts</strong> can be read by anyone who has the transcript link. Nexus posts the link in the server's ticket log channel, sends it to the member who opened the ticket, and shows it to server administrators on the dashboard.</li>
+      <li><strong>Ticket transcripts</strong> can be read by the member who opened the ticket, anyone added to it when it closed, the support roles for its category, and members with the Manage Server or Administrator permission. They log in with Discord, and Nexus checks their access each time.</li>
+      <li><strong>Server administrators</strong> can see how many AI tokens each member used that day on the dashboard, but not what they asked.</li>
       <li><strong>The Nexus developer</strong> has access to the database in order to operate, maintain and support the Service.</li>
     </ul>
 
@@ -195,7 +198,7 @@
     <ul>
       <li>activity, voice and join records are deleted automatically after 90 days;</li>
       <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
-      <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the original link;</li>
+      <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the key, which is deleted with the ticket record;</li>
       <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data;</li>
       <li>Premium purchase records are kept while the subscription is active and afterwards for as long as required for tax, accounting and dispute purposes.</li>
     </ul>
@@ -206,7 +209,7 @@
       <li>accepting dashboard API traffic only through Cloudflare, over encrypted connections;</li>
       <li>storing session keys only as one-way hashes, and never storing Discord access tokens;</li>
       <li>rate limiting, permission checks on every change, and a record of dashboard changes;</li>
-      <li>encrypting ticket transcripts with AES-256-GCM, with a new key for every transcript;</li>
+      <li>encrypting ticket transcripts and summaries with AES-256-GCM, with a new key for every transcript;</li>
       <li>keeping secrets such as the Bot token outside the source code.</li>
     </ul>
     <p>No method of transmission or storage is completely secure, and we cannot guarantee absolute security. If you believe you have found a security issue, please report it to <a href="mailto:support@nexusbothq.com">support@nexusbothq.com</a>.</p>
