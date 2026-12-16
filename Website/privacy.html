@@ -63,6 +63,7 @@
       <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models. Questions asked with the ask command are sent to OpenAI too, and are not stored by Nexus. A closed ticket is sent to OpenAI only when someone asks for a summary of it.</li>
       <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
       <li>If a server turns on leveling, Nexus keeps each member's XP and how much they earned each day, so they can see their history. A member's XP is deleted when they leave, unless the server chooses to keep it.</li>
+      <li>Nexus counts how often its commands and features are used in each server, and keeps a log of which servers added or removed it. These counts never say who did something or what they wrote, and only the Nexus owner can see them.</li>
       <li>We do not sell personal information, and we do not use it for advertising.</li>
       <li>Payments for paid plans are processed by <strong>Stripe</strong>. We never see or store your full card details.</li>
       <li>Server owners can request a full wipe of their server's data, and anyone can ask what we hold about them.</li>
@@ -71,7 +72,7 @@
     <h2 id="collect">3. Information we collect</h2>
 
     <h3 id="collect-bot">3.1. Information collected through the Bot</h3>
-    <p>When the Bot is in a Discord server, it receives information from Discord as described in Discord's own policies. Of that information, Nexus stores only the following, and only when the related feature is used in that server.</p>
+    <p>When the Bot is in a Discord server, it receives information from Discord as described in Discord's own policies. Of that information, Nexus stores only the following, and only when the related feature is used in that server. Usage counts and the server log are the exception, and are kept for every server.</p>
     <div class="table-wrap">
     <table class="ref">
       <thead><tr><th>Category</th><th>Information stored</th><th>Retention</th></tr></thead>
@@ -103,6 +104,8 @@
         <tr><td>AI model choices</td><td>The AI model and effort a server picked for each AI feature.</td><td>Until a server wipe</td></tr>
         <tr><td>Rank card choice</td><td>User ID and the card design a member picked for themselves.</td><td>Until they change it, leave the server, or a server wipe</td></tr>
         <tr><td>Games</td><td>Per-user game results, streaks and best scores. Not tied to a server.</td><td>Until deletion is requested</td></tr>
+        <tr><td>Usage counts</td><td>Server ID, and how many times a day each command was used (with a prefix or as a slash command), each command failed, and each feature did something by itself, such as posting a log. Also how many commands were used each hour across all servers. No user IDs, message content or command text.</td><td>Daily counts for about 13 months, then one all-time total. Deleted with a server wipe, or a year after the Bot is removed</td></tr>
+        <tr><td>Server log</td><td>Server ID, server name, and when the Bot was added or removed.</td><td>Until a server wipe, or a year after the Bot is removed</td></tr>
         <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
         <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
         <tr><td>Blacklist</td><td>User ID, reason and time, for users barred from the Service.</td><td>Until removed</td></tr>
@@ -118,7 +121,7 @@
       <li><strong>Discord login.</strong> When you log in with Discord, we request only the <code>identify</code> scope, which gives us your user ID, username and avatar. We do not request your email address or your list of servers. The Discord access token is discarded immediately after login.</li>
       <li><strong>Session.</strong> Your user ID, username and avatar are held in the Bot's memory for up to 8 hours while you are logged in. They are not written to the database. Your browser stores a random session key in session storage, which is not a cookie.</li>
       <li><strong>IP addresses.</strong> Your IP address is used for a short time, held in memory only, to apply rate limits and prevent abuse. It is not stored.</li>
-      <li><strong>Analytics.</strong> The Website does not use analytics, advertising or tracking scripts, and does not set cookies.</li>
+      <li><strong>Analytics.</strong> The Website does not use analytics, advertising or tracking scripts, and does not set cookies. The usage counts in section 3.1 come from the Bot, not from your browser.</li>
     </ul>
 
     <h3 id="collect-premium">3.3. Information related to Nexus Premium</h3>
@@ -160,9 +163,10 @@
       <li>process and manage Nexus Premium subscriptions, including support, refunds and record keeping;</li>
       <li>keep the Service secure, prevent abuse and enforce our <a href="terms.html">Terms of Service</a> and <a href="acceptable-use.html">Acceptable Use Policy</a>;</li>
       <li>diagnose errors and improve the reliability of the Service;</li>
+      <li>understand which features are used, so we know what to improve;</li>
       <li>comply with legal obligations.</li>
     </ol>
-    <p>Where the law requires a legal basis for processing, we rely on performance of a contract (providing the Service you asked for), our legitimate interests (keeping the Service secure and working), and compliance with legal obligations (for example, tax records for purchases).</p>
+    <p>Where the law requires a legal basis for processing, we rely on performance of a contract (providing the Service you asked for), our legitimate interests (keeping the Service secure and working, and knowing which features are used), and compliance with legal obligations (for example, tax records for purchases).</p>
 
     <h2 id="share">6. How information is shared</h2>
     <p>We do not sell, rent or trade personal information, and we do not share it with advertisers or data brokers. We share information only with the service providers needed to run the Service:</p>
@@ -190,6 +194,7 @@
       <li><strong>Anyone in a server</strong> can view a user's game statistics, as these are not tied to a server.</li>
       <li><strong>Ticket transcripts</strong> can be read by the member who opened the ticket, anyone added to it when it closed, the support roles for its category, and members with the Manage Server or Administrator permission. They log in with Discord, and Nexus checks their access each time.</li>
       <li><strong>Server administrators</strong> can see how many AI tokens each member used that day on the dashboard, but not what they asked.</li>
+      <li><strong>The Nexus owner</strong> has a private analytics page that no other account can open. It shows server names, member counts, plans, when each server added or removed Nexus, how many commands each server used, and totals for all servers together, such as feature use and AI tokens. It does not show users, messages, or which commands a particular server ran.</li>
       <li><strong>The Nexus developer</strong> has access to the database in order to operate, maintain and support the Service.</li>
     </ul>
 
@@ -199,7 +204,8 @@
       <li>activity, voice and join records are deleted automatically after 90 days;</li>
       <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
       <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the key, which is deleted with the ticket record;</li>
-      <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data;</li>
+      <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data, except for its usage counts and server log, which are deleted a year later;</li>
+      <li>if the Bot is still in a server after a wipe, the server log starts again with the server's name and the date the Bot was added, and usage counts start again from zero;</li>
       <li>Premium purchase records are kept while the subscription is active and afterwards for as long as required for tax, accounting and dispute purposes.</li>
     </ul>
 
