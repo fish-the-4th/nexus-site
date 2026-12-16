@@ -1006,4 +1006,20 @@ details.fold summary small { color: var(--muted); font-size: 12.5px; }
 .ai-bar i { display: block; height: 100%; border-radius: inherit; }
 .ai-tip-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
 .ai-tip-note.warn { color: #f0b232; }
+.ai-use-feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ai-use-feat { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .02); }
+.ai-use-feat small { color: var(--muted); font-size: 12.5px; }
+.ai-use-feat b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#a-ai-usage .case-list, #a-ai-usage .tk-table-wrap { margin-top: 12px; }
+.ai-limit { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+.ai-limit-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ai-limit-who small { color: var(--muted); font-size: 12.5px; }
+.ai-limit-set, .ai-limit-add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ai-limit-set .search, .ai-limit-add .search.num { width: 130px; margin: 0; }
+.ai-limit-add { margin-top: 12px; }
+.ai-limit-add .search:not(.num) { flex: 1 1 200px; width: auto; min-width: 0; margin: 0; }
+.ai-limit-add [hidden] { display: none; }
+.ai-people td { font-variant-numeric: tabular-nums; }
+.ai-people td:first-child { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.ai-people th:last-child, .ai-people td:last-child { text-align: right; }
 @media (max-width: 560px) { .ai-feat { flex-direction: column; align-items: flex-start; } .ai-feat-pick { align-items: flex-start; } }
