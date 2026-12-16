@@ -539,6 +539,13 @@
         "desc": "Sets up the starboard system"
       },
       {
+        "usage": "-ask [question]",
+        "example": "-ask why is the sky blue?",
+        "keywords": "ai question chatgpt gpt luna",
+        "perms": "None",
+        "desc": "Asks Nexus AI a question. Everyone gets 10 a day, and inappropriate questions are blocked"
+      },
+      {
         "usage": "-translate [from] [to] [message]",
         "example": "-translate fr en Bonjour tout le monde",
         "keywords": "language translation",
