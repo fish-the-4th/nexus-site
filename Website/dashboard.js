@@ -5727,8 +5727,9 @@ function lvMembers(main, guild, data) {
 
 const AI_SCORES = [['intelligence', 'Intelligence'], ['speed', 'Speed'], ['tokens', 'Token usage']];
 
-function aiScoreColor(n) {
-  return 'hsl(' + Math.round(130 - Math.max(0, Math.min(100, n)) * 1.3) + ', 78%, 55%)';
+function aiScoreColor(n, lowIsGood) {
+  const v = Math.max(0, Math.min(100, n));
+  return 'hsl(' + Math.round((lowIsGood ? 100 - v : v) * 1.3) + ', 78%, 55%)';
 }
 
 function aiModel(data, id) {
@@ -5743,7 +5744,7 @@ function aiEffortName(model, effort) {
 function aiTipCard(model, data) {
   const rows = AI_SCORES.map(s => {
     const n = model[s[0]];
-    const c = aiScoreColor(n);
+    const c = aiScoreColor(n, s[0] === 'tokens');
     return el('div', { class: 'ai-score' }, [
       el('span', { class: 'ai-score-name', text: s[1] }),
       el('span', { class: 'ai-bar', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + n + '%;background:' + c })]),
