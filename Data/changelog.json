@@ -112,5 +112,11 @@
     "type": "new",
     "date": "2026-12-15",
     "text": "- new AI page in the dashboard, pick an OpenAI model each AI feature uses and how hard it thinks before it answers.\n- 17 models across GPT-4, GPT-5 and GPT-6.\n- Hover over any model to see a short description and scores for intelligence, speed and token usage.\n- Effort levels let thinking models think longer for smarter answers. Every feature is default to none.\n- GPT-6 Luna (None effort) is the default model for all features, subject to change in the future."
+  },
+  {
+    "title": "Version 2.0.2",
+    "type": "new",
+    "date": "2026-12-16",
+    "text": "- Ask command: use  \"-ask\" to ask Nexus's AI a question, anyone can use it.\n- Ticket summaries (Premium): press the button beside a ticket transcript to get an AI summary of it.\n- AI token manager: at the bottom of the AI page in the dashboard, see how many tokens your server has used and set limits for roles or members.\n- AI page: it now includes the ask command and ticket summaries.\n  - Model and tokens shown: AI answers and summaries now say which model was used and how many tokens are left.\n- Nexus now counts how often commands and features are used in each server, and logs when a server adds or removes it. This helps us see what to improve. (SERVER DETAILS ARE NOT SHARED, only basic information like total commands used is collected, check more in out privacy policy.)"
   }
 ]
