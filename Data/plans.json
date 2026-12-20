@@ -1,0 +1,121 @@
+{
+  "free": [
+    {
+      "text": "Moderation with cases, notes and appeals",
+      "has": true
+    },
+    {
+      "text": "Automod, link blocking and honeypot",
+      "has": true
+    },
+    {
+      "text": "Server logging",
+      "has": true
+    },
+    {
+      "text": "Tickets with transcripts",
+      "has": true
+    },
+    {
+      "text": "Giveaways and polls",
+      "has": true
+    },
+    {
+      "text": "Auto-roles, including timed roles",
+      "has": true
+    },
+    {
+      "text": "Server stats and charts",
+      "has": true
+    },
+    {
+      "text": "12 games",
+      "has": true
+    },
+    {
+      "text": "Reminders, starboard and translate",
+      "has": true
+    },
+    {
+      "text": "Command permissions",
+      "has": true
+    },
+    {
+      "text": "Web dashboard",
+      "has": true
+    },
+    {
+      "text": "Unlimited servers",
+      "has": true
+    },
+    {
+      "text": "Live text translation",
+      "has": false
+    },
+    {
+      "text": "AI features and the ask command",
+      "has": false
+    },
+    {
+      "text": "AI moderation",
+      "has": false
+    },
+    {
+      "text": "Server snapshots",
+      "has": false
+    },
+    {
+      "text": "Dashboard themes",
+      "has": false
+    }
+  ],
+  "plus": [
+    {
+      "text": "Live text translation",
+      "has": true
+    },
+    {
+      "text": "AI features and the ask command",
+      "has": true
+    },
+    {
+      "text": "AI moderation",
+      "has": true
+    },
+    {
+      "text": "Server snapshots",
+      "has": true
+    },
+    {
+      "text": "Smart slowmode",
+      "has": true
+    },
+    {
+      "text": "Dashboard themes",
+      "has": true
+    },
+    {
+      "text": "Channel health scores",
+      "has": true
+    },
+    {
+      "text": "Ticket summaries",
+      "has": true
+    },
+    {
+      "text": "AI trivia",
+      "has": true
+    },
+    {
+      "text": "Stage tools",
+      "has": true
+    },
+    {
+      "text": "Higher limits",
+      "has": true,
+      "link": "#limits",
+      "link_text": "limits"
+    }
+  ],
+  "pro": []
+}
