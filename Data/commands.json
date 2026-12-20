@@ -149,6 +149,11 @@
         "desc": "Clears all roles and sets one role"
       },
       {
+        "usage": "-role persists [user]",
+        "perms": "Manage Roles",
+        "desc": "Shows the roles saved for a user"
+      },
+      {
         "usage": "-role persist add [user] [role1]...",
         "perms": "Manage Roles",
         "desc": "Keeps roles when the member leaves and rejoins"
@@ -378,6 +383,78 @@
         "usage": "-stats members [days]",
         "perms": "None",
         "desc": "Shows how many members joined and left, with a graph"
+      },
+      {
+        "usage": "-stats voice [days]",
+        "perms": "None",
+        "desc": "Shows voice chat activity: busiest times, who starts calls, and the most people at once"
+      },
+      {
+        "usage": "-wrapped [week|month]",
+        "perms": "None",
+        "desc": "Makes a recap card of the server's last 7 or 30 days"
+      }
+    ]
+  },
+  {
+    "id": "leveling",
+    "name": "Leveling",
+    "intro": "Members earn XP and level up by being active. Turn leveling on and set it up on the dashboard.",
+    "commands": [
+      {
+        "usage": "-rank [member]",
+        "perms": "None",
+        "desc": "Shows a rank card with level, rank and progress to the next level"
+      },
+      {
+        "usage": "-rank design [name]",
+        "perms": "None",
+        "desc": "Shows every card design, or picks your own if the server allows it"
+      },
+      {
+        "usage": "-rank history [member] [7|30|90|365|all]",
+        "perms": "None",
+        "desc": "Shows XP earned over time with a graph, the best day and rewards reached"
+      },
+      {
+        "usage": "-rank compare [member] [7|30|90|365|all]",
+        "perms": "None",
+        "desc": "Puts your XP history next to someone else's"
+      },
+      {
+        "usage": "-leaderboard",
+        "perms": "None",
+        "desc": "Shows the top 10 members by XP. Pick all time, this month or this week from the menu"
+      },
+      {
+        "usage": "-rewards",
+        "perms": "None",
+        "desc": "Shows the roles you get for reaching each level"
+      },
+      {
+        "usage": "-xp give [member] [amount]",
+        "perms": "Manage Server",
+        "desc": "Gives a member XP"
+      },
+      {
+        "usage": "-xp take [member] [amount]",
+        "perms": "Manage Server",
+        "desc": "Takes XP away from a member"
+      },
+      {
+        "usage": "-xp set [member] [amount]",
+        "perms": "Manage Server",
+        "desc": "Sets a member's XP to an exact amount"
+      },
+      {
+        "usage": "-xp reset [member]",
+        "perms": "Manage Server",
+        "desc": "Deletes a member's XP and history"
+      },
+      {
+        "usage": "-xp resetall",
+        "perms": "Manage Server",
+        "desc": "Deletes everyone's XP after you confirm"
       }
     ]
   },
@@ -503,6 +580,16 @@
         "desc": "Changes the server prefix"
       },
       {
+        "usage": "-prefix add [prefix]",
+        "perms": "Manage Server",
+        "desc": "Adds another prefix Nexus listens to"
+      },
+      {
+        "usage": "-prefix remove [prefix]",
+        "perms": "Manage Server",
+        "desc": "Removes one of the server's prefixes"
+      },
+      {
         "usage": "-note add [user] [text]",
         "perms": "Kick Members",
         "desc": "Adds a note to a user's profile"
@@ -539,6 +626,31 @@
         "desc": "Sets up the starboard system"
       },
       {
+        "usage": "-starboard top",
+        "perms": "None",
+        "desc": "Shows the Hall of Fame: who got the most stars this month and of all time"
+      },
+      {
+        "usage": "-timezone",
+        "perms": "None",
+        "desc": "Shows the time zone you have set"
+      },
+      {
+        "usage": "-timezone set [zone]",
+        "perms": "None",
+        "desc": "Saves your time zone (a city, EST, or UTC+5:30) so your times can be converted for others"
+      },
+      {
+        "usage": "-timezone clear",
+        "perms": "None",
+        "desc": "Removes your saved time zone"
+      },
+      {
+        "usage": "-timezone auto [on|off]",
+        "perms": "Manage Server",
+        "desc": "Turns automatic time conversion on or off for the server"
+      },
+      {
         "usage": "-ask [question]",
         "example": "-ask why is the sky blue?",
         "keywords": "ai question chatgpt gpt luna",
@@ -556,6 +668,11 @@
         "usage": "-permission [command] [role, user or permission]",
         "perms": "Administrator",
         "desc": "Gives a role, user or permission access to a command, or changes the permission it needs. Run the same thing again to remove it"
+      },
+      {
+        "usage": "-wipe",
+        "perms": "Server Owner",
+        "desc": "Starts a request to permanently delete all the data Nexus has stored for this server"
       },
       {
         "usage": "-help",
