@@ -426,5 +426,35 @@ async function initBuy() {
   }
 }
 
+function planItem(item) {
+  const text = String(item.text || '').trim();
+  const li = el('li', item.has === false ? { class: 'no' } : {});
+  const word = String(item.link_text || '').trim();
+  const href = String(item.link || '').trim();
+  const at = word ? text.indexOf(word) : -1;
+  if (at >= 0 && /^(#[\w-]+|[\w-]+\.html(#[\w-]+)?)$/.test(href)) {
+    li.append(text.slice(0, at), el('a', { class: 'inline', href: href, text: word }), text.slice(at + word.length));
+  } else {
+    li.textContent = text;
+  }
+  return li;
+}
+
+async function initPlanLists() {
+  let data;
+  try { data = await loadJSON('plans.json'); } catch (e) { return; }
+  if (!data || typeof data !== 'object') return;
+  ['free', 'plus', 'pro'].forEach(plan => {
+    const items = Array.isArray(data[plan]) ? data[plan].filter(i => i && String(i.text || '').trim()) : [];
+    const card = document.querySelector('.plan-' + plan);
+    if (!card || !items.length) return;
+    const list = el('ul', { class: 'plan-list' }, items.map(planItem));
+    const old = card.querySelector('.plan-list') || card.querySelector('.plan-later');
+    if (old) old.replaceWith(list);
+    else card.appendChild(list);
+  });
+}
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBuy);
 else initBuy();
+initPlanLists();
