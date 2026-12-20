@@ -167,6 +167,16 @@
       "name": "AI Trivia",
       "description": "Pick a category and AI makes a trivia for you.",
       "status": "planned"
+    },
+    {
+      "name": "Channel Health Scores",
+      "description": "Each channel is given a score based on things like activity and events, with tips on how to revive it if the channel is heavily inactive.",
+      "status": "planned"
+    },
+    {
+      "name": "Stage Tools",
+      "description": "Additional tools for stages.",
+      "status": "planned"
     }
   ]
 }
