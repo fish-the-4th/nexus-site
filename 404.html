@@ -9,7 +9,7 @@
   (function () {
     var parts = location.pathname.split('/').filter(Boolean);
     var base = (location.hostname.slice(-10) === '.github.io' && parts.length) ? '/' + parts[0] + '/' : '/';
-    location.replace(base + 'Website/index.html');
+    location.replace(base + 'Website/Core/index.html');
   })();
 </script>
 <style>
@@ -23,7 +23,7 @@
   (function () {
     var parts = location.pathname.split('/').filter(Boolean);
     var base = (location.hostname.slice(-10) === '.github.io' && parts.length) ? '/' + parts[0] + '/' : '/';
-    document.getElementById('home').href = base + 'Website/index.html';
+    document.getElementById('home').href = base + 'Website/Core/index.html';
   })();
 </script>
 </body>
