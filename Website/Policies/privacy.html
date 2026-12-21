@@ -105,6 +105,7 @@
         <tr><td>Rank card choice</td><td>User ID and the card design a member picked for themselves.</td><td>Until they change it, leave the server, or a server wipe</td></tr>
         <tr><td>Games</td><td>Per-user game results, streaks and best scores. Not tied to a server.</td><td>Until deletion is requested</td></tr>
         <tr><td>Usage counts</td><td>Server ID, and how many times a day each command was used (with a prefix or as a slash command), each command failed, and each feature did something by itself, such as posting a log. Also how many commands were used each hour across all servers. No user IDs, message content or command text.</td><td>Daily counts for about 13 months, then one all-time total. Deleted with a server wipe, or a year after the Bot is removed</td></tr>
+        <tr><td>Visit counts</td><td>How many times a day the Website and the dashboard were opened, as two plain numbers. Not tied to a person, an IP address, a device or a server.</td><td>Daily counts for about 13 months, then one all-time total</td></tr>
         <tr><td>Server log</td><td>Server ID, server name, and when the Bot was added or removed.</td><td>Until a server wipe, or a year after the Bot is removed</td></tr>
         <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
         <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
@@ -121,7 +122,7 @@
       <li><strong>Discord login.</strong> When you log in with Discord, we request only the <code>identify</code> scope, which gives us your user ID, username and avatar. We do not request your email address or your list of servers. The Discord access token is discarded immediately after login.</li>
       <li><strong>Session.</strong> Your user ID, username and avatar are held in the Bot's memory for up to 8 hours while you are logged in. They are not written to the database. Your browser stores a random session key in session storage, which is not a cookie.</li>
       <li><strong>IP addresses.</strong> Your IP address is used for a short time, held in memory only, to apply rate limits and prevent abuse. It is not stored.</li>
-      <li><strong>Analytics.</strong> The Website does not use analytics, advertising or tracking scripts, and does not set cookies. The usage counts in section 3.1 come from the Bot, not from your browser.</li>
+      <li><strong>Analytics.</strong> The Website does not use analytics services, advertising or tracking scripts, and does not set cookies. The first time you open the Website or the dashboard in a browser tab, the page tells the Bot so it can add one to a visit count (see section 3.1). Nothing about you is sent or stored with it, and your browser keeps a flag in session storage so the same tab is counted once. The usage counts in section 3.1 come from the Bot, not from your browser.</li>
     </ul>
 
     <h3 id="collect-premium">3.3. Information related to Nexus Premium</h3>
