@@ -223,12 +223,12 @@ function trSummary(state, box) {
   if (box.hidden) return;
   if (state.state === 'locked') {
     box.replaceChildren(el('h2', { text: 'Want a quick summary?' }), el('p', { text: 'Ticket summaries need ' + (state.need || 'Plus') + ' or Pro. Only admins see this.' }),
-      el('a', { class: 'btn btn-outline', href: 'premium.html', text: 'See the plans' }));
+      el('a', { class: 'btn btn-outline', href: siteHref('premium.html'), text: 'See the plans' }));
     return;
   }
   if (state.state === 'off') {
     box.replaceChildren(el('h2', { text: 'Want a quick summary?' }), el('p', { text: 'Turn on AI summaries in the ticket settings on the dashboard. Only admins see this.' }),
-      el('a', { class: 'btn btn-outline', href: 'dashboard.html', text: 'Open the dashboard' }));
+      el('a', { class: 'btn btn-outline', href: siteHref('dashboard.html'), text: 'Open the dashboard' }));
     return;
   }
   const declare = el('p', { class: 'tr-declare', text: state.declare || '' });
