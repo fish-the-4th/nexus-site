@@ -633,7 +633,7 @@ const NB = (() => {
 })();
 
 (() => {
-  const SITE_ROOT = typeof ROOT === 'string' ? ROOT : '../../';
+  const SITE_ROOT = typeof ROOT === 'string' ? ROOT : '../../../';
   const UP_DIR = (document.body && document.body.dataset.up) || '';
   const h = NB.h;
 
@@ -648,7 +648,7 @@ const NB = (() => {
   }
 
   function postHref(p) {
-    return UP_DIR + 'Blog/Posts/' + encodeURIComponent(NB.slugify(p.slug)) + '.html';
+    return UP_DIR + 'Website/Blog/Posts/' + encodeURIComponent(NB.slugify(p.slug)) + '.html';
   }
 
   function parts(iso) {
@@ -790,7 +790,7 @@ const NB = (() => {
     try { post = JSON.parse(dataEl.textContent); } catch (e) { post = null; }
     if (!post || typeof post !== 'object') { host.replaceChildren(h('p', { class: 'blog-empty', text: 'This post could not be loaded.' })); return; }
     const art = NB.renderPost(post, { root: SITE_ROOT });
-    host.replaceChildren(h('a', { class: 'blog-back', href: UP_DIR + 'Blog/blog.html', text: '← All posts' }), art, shareRow(post));
+    host.replaceChildren(h('a', { class: 'blog-back', href: UP_DIR + 'Website/Blog/Main/blog.html', text: '← All posts' }), art, shareRow(post));
     progressBar(art);
     const posts = await getIndex();
     if (posts && posts.length > 1) {
