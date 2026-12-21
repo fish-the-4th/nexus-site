@@ -96,7 +96,7 @@ function anDenied() {
     el('span', { class: 'pm-login-ico' }, [svgIcon('lock')]),
     el('h2', { text: 'This page is not available' }),
     el('p', { text: 'There is nothing here for your account.' }),
-    el('a', { class: 'btn btn-outline', href: 'index.html', text: 'Back to the home page' })
+    el('a', { class: 'btn btn-outline', href: siteHref('index.html'), text: 'Back to the home page' })
   ]));
 }
 
