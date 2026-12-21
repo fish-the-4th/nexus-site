@@ -385,6 +385,7 @@ const ME_PAGES = {
 };
 const ME_BOTTOM = ['privacy'];
 const BOTTOM_PAGES = ['subscriptions', 'privacy'];
+const SIDE_SCROLL = { me: 0, admin: 0 };
 
 function appFrame(user, ctx, active) {
   setHero(false);
@@ -401,7 +402,7 @@ function appFrame(user, ctx, active) {
   const go = (key, focus) => (personal ? showMe(user, key) : showAdmin(user, guild, key, focus));
 
   const menuBtn = el('button', { class: 'app-icon app-menu', type: 'button', 'aria-label': 'Open the menu', 'aria-expanded': 'false' }, [dIcon('menu')]);
-  const brand = el('a', { class: 'app-brand', href: 'index.html', 'aria-label': 'Nexus home' }, [
+  const brand = el('a', { class: 'app-brand', href: siteHref('index.html'), 'aria-label': 'Nexus home' }, [
     el('img', { src: ROOT + 'Assets/Logo/logo.png', alt: '', width: '28', height: '28' }), el('span', { text: 'Nexus' })
   ]);
   const topKids = [menuBtn, brand];
@@ -434,8 +435,11 @@ function appFrame(user, ctx, active) {
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
+  const sideKey = personal ? 'me' : 'admin';
+  let side = null;
   if (hasSide) {
-    const side = el('nav', { class: 'app-side', 'aria-label': 'Dashboard sections' });
+    side = el('nav', { class: 'app-side', 'aria-label': 'Dashboard sections' });
+    side.addEventListener('scroll', () => { SIDE_SCROLL[sideKey] = side.scrollTop; }, { passive: true });
     const node = item => {
       const on = item.key === active;
       const attrs = { class: 'side-item' + (on ? ' on' : '') + tintOf(item.key), type: 'button' };
@@ -463,6 +467,7 @@ function appFrame(user, ctx, active) {
   body.append(scrim, scroller);
   app.appendChild(body);
   root.appendChild(app);
+  if (side) side.scrollTop = SIDE_SCROLL[sideKey];
 
   frame.head = (title, lead, icon) => {
     const h = el('div', { class: 'page-head' + (icon ? ' page-head-ico' : ''), id: 'top-of-page' });
@@ -947,7 +952,7 @@ function buildMePrivacy(main) {
     el('span', { class: 'soon-badge', text: 'Coming soon' }),
     el('h3', { text: 'Privacy' }),
     el('p', { text: 'Soon you will be able to see and manage the data Nexus keeps about you from here.' }),
-    el('div', { class: 'actions' }, [el('a', { class: 'btn btn-outline', href: 'privacy.html', text: 'Read the privacy policy' })])
+    el('div', { class: 'actions' }, [el('a', { class: 'btn btn-outline', href: siteHref('privacy.html'), text: 'Read the privacy policy' })])
   ]));
 }
 
@@ -1249,7 +1254,7 @@ function planLock(title, plan, what) {
       el('b', { text: title + ' needs ' + need + ' or Pro' }),
       el('p', { class: 'hint', text: what + ' This server is on the ' + ((plan && plan.tier_name) || 'Free') + ' plan.' })
     ]),
-    el('a', { class: 'btn btn-primary btn-small', href: 'premium.html', text: 'See the plans' })
+    el('a', { class: 'btn btn-primary btn-small', href: siteHref('premium.html'), text: 'See the plans' })
   ]);
 }
 
@@ -4847,7 +4852,7 @@ function buildSubscriptions(main, guild) {
     el('span', { class: 'soon-badge', text: 'Coming soon' }),
     el('h3', { text: 'Subscriptions' }),
     el('p', { text: 'Premium plans for ' + guild.name + ' will be managed here: what you have, when it renews, and your receipts.' }),
-    el('div', { class: 'actions' }, [el('a', { class: 'btn btn-outline', href: 'premium.html', text: 'See premium plans' })])
+    el('div', { class: 'actions' }, [el('a', { class: 'btn btn-outline', href: siteHref('premium.html'), text: 'See premium plans' })])
   ]));
 }
 
@@ -5487,7 +5492,7 @@ function lvCard(main, guild, data) {
   });
   const locked = data.designs.filter(d => d.locked).length;
   const count = el('p', { class: 'hint small' }, [L.designs + ' of ' + data.designs.length + ' designs on this server\'s plan.']);
-  if (locked) count.append(' ', el('a', { class: 'inline', href: 'premium.html', text: 'Get more designs' }));
+  if (locked) count.append(' ', el('a', { class: 'inline', href: siteHref('premium.html'), text: 'Get more designs' }));
   main.appendChild(section('a-lv-card', 'Rank card', 'The card members see when they use -rank. Pick the design the server uses.', [
     count, grid,
     own, el('div', { class: 'dash-grid' }, [colorField]),
@@ -5765,6 +5770,12 @@ function aiTipCard(model, data) {
 }
 
 function buildAI(main, guild, data) {
+  if (data.locked) {
+    main.appendChild(section('a-ai-models', 'AI', null, [
+      planLock('AI features', data.plan, 'Pick AI models, use the ask command, get ticket summaries and AI reactions, and manage token limits.')
+    ]));
+    return;
+  }
   const panel = section('a-ai-models', 'Models', 'Every AI feature uses GPT-6 Luna unless you pick another model. Click a feature to change its model and how hard it thinks before it answers.');
   if (!data.ready) panel.appendChild(el('div', { class: 'callout warn', text: 'AI is not set up on Nexus right now, so AI features are paused. Your choices are still saved.' }));
   panel.appendChild(el('p', { class: 'hint small', text: 'Bigger models and higher effort use up your daily tokens faster.' }));
@@ -6025,7 +6036,7 @@ function showOffline() {
     el('span', { class: 'down-icon', 'aria-hidden': 'true', text: '🔌' }),
     el('h2', { text: 'The dashboard is down right now' }),
     el('p', { class: 'hint', text: 'Nexus could not be reached, so nothing can be loaded or changed at the moment. This page reconnects by itself as soon as Nexus is back.' }),
-    el('a', { class: 'btn btn-primary btn-lg', href: 'status.html', text: 'Check the status page' })
+    el('a', { class: 'btn btn-primary btn-lg', href: siteHref('status.html'), text: 'Check the status page' })
   ]));
 }
 
