@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexus Docs</title>
 <meta name="description" content="Guides for every part of Nexus: setup, moderation, AutoMod, logging, tickets, roles, stats, games and more.">
-<link rel="icon" type="image/png" href="../Assets/Logo/logo.png">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="../../Assets/Logo/logo.png">
+<link rel="stylesheet" href="../Core/style.css">
 </head>
-<body data-page="docs" class="docs-body">
+<body data-up="../../" data-page="docs" class="docs-body">
 
 <div id="site-nav"></div>
 
@@ -19,7 +19,7 @@
   <button class="docs-menu-btn" id="doc-menu" type="button" aria-expanded="false"><span>Overview</span><span aria-hidden="true">&#9662;</span></button>
 
   <aside class="docs-side" aria-label="Documentation">
-    <a class="docs-side-brand" href="#/overview"><img src="../Assets/Logo/logo.png" alt="" width="26" height="26"><span>Nexus Docs</span></a>
+    <a class="docs-side-brand" href="#/overview"><img src="../../Assets/Logo/logo.png" alt="" width="26" height="26"><span>Nexus Docs</span></a>
     <label class="docs-search-wrap">
       <input id="doc-search" class="search docs-search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
       <kbd>/</kbd>
@@ -92,8 +92,8 @@
 
     <div class="docs-side-foot">
       <a data-link="support" href="#" data-external>Support server</a>
-      <a href="status.html">Status</a>
-      <a href="changelog.html">Changelog</a>
+      <a href="../Resources/status.html">Status</a>
+      <a href="../Resources/changelog.html">Changelog</a>
     </div>
   </aside>
 
@@ -101,7 +101,7 @@
 
 
 <article class="doc-page" data-doc="overview" data-title="Overview" data-keywords="home introduction welcome what is nexus">
-  <div class="doc-banner" aria-hidden="true"><img src="../Assets/Logo/logo.png" alt=""></div>
+  <div class="doc-banner" aria-hidden="true"><img src="../../Assets/Logo/logo.png" alt=""></div>
   <div class="doc-crumb">Start here</div>
   <h1>Nexus Documentation</h1>
   <p class="lead">Welcome! This is the home of everything you need to know about Nexus, from adding it to your server for the first time to running a busy community with a full moderation team.</p>
@@ -134,7 +134,7 @@
   <h2>Two ways to use Nexus</h2>
   <div class="cols">
     <div class="card"><h4>Commands</h4><p>Type <code>/</code> in Discord to browse every command, or use the prefix, which is <code>-</code> by default. Both do exactly the same thing.</p></div>
-    <div class="card"><h4>The dashboard</h4><p>Log in at the <a class="inline" href="dashboard.html">dashboard</a> to set things up with forms instead of commands. Some features, like giveaways and the honeypot, live only there.</p></div>
+    <div class="card"><h4>The dashboard</h4><p>Log in at the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a> to set things up with forms instead of commands. Some features, like giveaways and the honeypot, live only there.</p></div>
   </div>
 
   <h2>How these docs are laid out</h2>
@@ -145,7 +145,7 @@
     <li>The <a class="inline" href="#/commands">command list</a> has the exact syntax for every command, so the other pages don't repeat it.</li>
   </ul>
 
-  <div class="callout"><strong>Still stuck?</strong> Check <a class="inline" href="#/troubleshooting">Troubleshooting</a>, then ask in the <a class="inline" data-link="support" href="#">support server</a>. Tell us what you typed and what Nexus said back, and we'll sort it out. You can also see whether anything is down on the <a class="inline" href="status.html">status page</a>.</div>
+  <div class="callout"><strong>Still stuck?</strong> Check <a class="inline" href="#/troubleshooting">Troubleshooting</a>, then ask in the <a class="inline" data-link="support" href="#">support server</a>. Tell us what you typed and what Nexus said back, and we'll sort it out. You can also see whether anything is down on the <a class="inline" href="../Resources/status.html">status page</a>.</div>
 </article>
 
 <article class="doc-page" data-doc="getting-started" data-title="Getting started" data-keywords="invite add setup install first prefix role order permissions">
@@ -157,7 +157,7 @@
   <p>Click the button below and pick your server. You'll need the <strong>Manage Server</strong> permission to add a bot.</p>
   <div class="actions">
     <a class="btn btn-primary" data-link="invite" href="#">Add Nexus</a>
-    <a class="btn btn-outline" href="dashboard.html">Open the dashboard</a>
+    <a class="btn btn-outline" href="../../Extra/Dashboard/dashboard.html">Open the dashboard</a>
   </div>
   <p>The invite asks for <strong>Administrator</strong>. That's on purpose: it means every feature just works, with no permission puzzles. If you'd rather give Nexus less, you can trim its role later. Whenever a feature is missing a permission, Nexus tells you exactly which one.</p>
 
@@ -194,7 +194,7 @@
   </ul>
 
   <h2>5. Set things up on the dashboard</h2>
-  <p>Log in to the <a class="inline" href="dashboard.html">dashboard</a> with Discord, pick your server and open <strong>Server admin</strong>. You can set the prefix, AutoMod, logging, tickets, autoroles, giveaways and more without typing a command. You need to be the server owner or have Administrator.</p>
+  <p>Log in to the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a> with Discord, pick your server and open <strong>Server admin</strong>. You can set the prefix, AutoMod, logging, tickets, autoroles, giveaways and more without typing a command. You need to be the server owner or have Administrator.</p>
 
   <h2>Permissions Nexus uses</h2>
   <p>Only need this if you're giving Nexus specific permissions instead of Administrator.</p>
@@ -267,7 +267,7 @@
   <p>Every ban, kick, mute and warning, and every undo, creates a <strong>case</strong>: a record with a number like <code>A1B2-C3D4-E5F6</code>. The member gets a DM with the reason, and if their DMs are closed the action still goes through. Cases belong to your server, and no other server can see them. More on this in <a class="inline" href="#/cases">Cases and history</a>.</p>
 
   <h2>The dashboard</h2>
-  <p>Everything you set up on the <a class="inline" href="dashboard.html">dashboard</a> is the same setting the commands change, so you can mix and match. Members can open their own page there too, to see their stats, reminders, giveaways and moderation history.</p>
+  <p>Everything you set up on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a> is the same setting the commands change, so you can mix and match. Members can open their own page there too, to see their stats, reminders, giveaways and moderation history.</p>
 
   <h2>Direct messages</h2>
   <p>Nexus is built for servers. In DMs, only <code>ping</code>, <code>commands</code> and <code>help</code> work. The one thing Nexus will send you privately is your own moderation history, when you run <code>-myhistory</code> in a server.</p>
@@ -279,7 +279,7 @@
   <p>People who abuse Nexus can be blacklisted. A blacklisted user gets one message the next time they try a command, and Nexus ignores them after that. Think it's a mistake? Ask in the <a class="inline" data-link="support" href="#">support server</a>.</p>
 
   <h2>Your server's data</h2>
-  <p>Settings and records are kept per server until they're removed or the server's data is wiped. Activity stats and join records are deleted after 90 days. The <a class="inline" href="privacy.html">Privacy Policy</a> lists exactly what's kept.</p>
+  <p>Settings and records are kept per server until they're removed or the server's data is wiped. Activity stats and join records are deleted after 90 days. The <a class="inline" href="../Policies/privacy.html">Privacy Policy</a> lists exactly what's kept.</p>
 </article>
 
 <article class="doc-page" data-doc="time-formats" data-title="Time formats">
@@ -395,7 +395,7 @@ I will remind you: in 2 hours</div></div>
   <p>You can list more than one role in the same command. <a class="inline" href="#/roles">Roles and autoroles</a> also covers roles that come back when someone rejoins, and roles that expire.</p>
 
   <h2>5. Set up tickets</h2>
-  <p>Tickets give members a private place to talk to your support team. They're set up on the <a class="inline" href="dashboard.html">dashboard</a>: open <strong>Tickets</strong>, pick the log channel and your support role in Settings, add a category like Support that uses the Tickets category you made earlier, then make a panel in the channel where members ask for help, such as #support.</p>
+  <p>Tickets give members a private place to talk to your support team. They're set up on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>: open <strong>Tickets</strong>, pick the log channel and your support role in Settings, add a category like Support that uses the Tickets category you made earlier, then make a panel in the channel where members ask for help, such as #support.</p>
   <p>Members pick an option on that panel to open a ticket. See <a class="inline" href="#/tickets">Tickets</a> for questions, transcripts, permissions and the rest.</p>
   <h2>6. Optional: starboard</h2>
   <p>The starboard reposts messages that get a chosen reaction, so the best moments don't get buried.</p>
@@ -626,7 +626,7 @@ I will remind you: in 2 hours</div></div>
   <h2>Running a giveaway</h2>
   <div class="steps">
     <div class="step"><div><h4>Write the rules first</h4><p>Say who can enter, any requirements, and how the winner will be contacted. Post it in your announcements channel so everyone sees it before the giveaway starts.</p></div></div>
-    <div class="step"><div><h4>Set it up on the dashboard</h4><p>Open <strong>Giveaways</strong> on the <a class="inline" href="dashboard.html">dashboard</a>. Pick the prize, channel, length and winners, a role to ping, and who can join. Start it now or schedule it to start at the same time as your event.</p></div></div>
+    <div class="step"><div><h4>Set it up on the dashboard</h4><p>Open <strong>Giveaways</strong> on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>. Pick the prize, channel, length and winners, a role to ping, and who can join. Start it now or schedule it to start at the same time as your event.</p></div></div>
     <div class="step"><div><h4>Let it run</h4><p>Members enter by pressing the 🎉 reaction and leave by removing it. Anyone who doesn't meet the requirements has their reaction removed and is told why. Pause it any time to close entries and stop the timer.</p></div></div>
     <div class="step"><div><h4>Ending early or rerolling</h4><p>Use <strong>End now</strong> or <strong>Reroll</strong> in the dashboard's giveaway list. A reroll skips the previous winners when it can.</p></div></div>
     <div class="step"><div><h4>Deliver the prize</h4><p>Nexus announces and pings the winners. Handing over the prize is up to you.</p></div></div>
@@ -995,7 +995,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
 <article class="doc-page" data-doc="tickets" data-title="Tickets">
   <div class="doc-crumb">Server tools</div>
   <h1>Tickets</h1>
-  <p class="lead">Tickets give members a private place to talk to your staff. A member picks an option on a panel, answers a few questions if you've set any, and Nexus opens a private channel or thread just for them and your support team. Everything is set up on the <a class="inline" href="dashboard.html">dashboard</a>, so there are no setup commands to remember.</p>
+  <p class="lead">Tickets give members a private place to talk to your staff. A member picks an option on a panel, answers a few questions if you've set any, and Nexus opens a private channel or thread just for them and your support team. Everything is set up on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, so there are no setup commands to remember.</p>
 
   <h2>How a ticket works</h2>
   <div class="steps">
@@ -1386,7 +1386,7 @@ Roles that can always use it: @Helpers</div></div>
 <article class="doc-page" data-doc="reactor" data-title="Reactor" data-keywords="react reactions emoji auto react autoreact ai reactions reaction roles role menu self roles buttons dropdown">
   <div class="doc-crumb">Server tools</div>
   <h1>Reactor</h1>
-  <p class="lead">Reactor adds emoji reactions to messages for you, and lets members pick their own roles. It has three parts: reaction rules, AI reactions and role menus. You set all of it up on the <a class="inline" href="dashboard.html">dashboard</a>, on the <strong>Reactor</strong> page.</p>
+  <p class="lead">Reactor adds emoji reactions to messages for you, and lets members pick their own roles. It has three parts: reaction rules, AI reactions and role menus. You set all of it up on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, on the <strong>Reactor</strong> page.</p>
 
   <h2>Reaction rules</h2>
   <p>A rule tells Nexus which messages to react to and which emojis to use. Each rule has:</p>
@@ -1410,7 +1410,7 @@ Roles that can always use it: @Helpers</div></div>
   <p>Messages from bots and messages with no text are always skipped. Messages that look like they are about something serious, like grief or self harm, are skipped too, and a note with a link to the message goes in your server's error log. The note never includes what the message said.</p>
   <p>AI reactions need Plus or Pro. They use your server's daily AI tokens, which every AI feature shares. If the tokens run out, AI reactions pause until they reset at midnight UTC.</p>
   <p>AI reactions use GPT-6 Luna unless you pick another model on the <strong>AI</strong> page of the dashboard. There you can pick from GPT-4, GPT-5 and GPT-6 models and set how hard the model thinks. Bigger models and higher effort use up the daily tokens faster. If OpenAI turns down the model you picked, Nexus uses GPT-6 Luna instead.</p>
-  <div class="callout"><strong>Your messages stay private.</strong> Nexus never stores these messages. The text of a message picked for a reaction is sent to OpenAI, with mentions removed and no usernames or IDs, only to choose an emoji. OpenAI does not use it to train its models. More in the <a class="inline" href="privacy.html">Privacy Policy</a>.</div>
+  <div class="callout"><strong>Your messages stay private.</strong> Nexus never stores these messages. The text of a message picked for a reaction is sent to OpenAI, with mentions removed and no usernames or IDs, only to choose an emoji. OpenAI does not use it to train its models. More in the <a class="inline" href="../Policies/privacy.html">Privacy Policy</a>.</div>
 
   <h2>Role menus</h2>
   <p>A role menu lets members give themselves roles. There are three types:</p>
@@ -1457,7 +1457,7 @@ Roles that can always use it: @Helpers</div></div>
 <article class="doc-page" data-doc="leveling" data-title="Leveling" data-keywords="level levels leveling xp exp rank rank card leaderboard top rewards role rewards boost boosts double xp event milestones import">
   <div class="doc-crumb">Server tools</div>
   <h1>Leveling</h1>
-  <p class="lead">Members earn XP for chatting and spending time in voice, level up, and unlock roles as they go. Leveling is off until you turn it on, on the <a class="inline" href="dashboard.html">dashboard</a>'s <strong>Leveling</strong> page under Community.</p>
+  <p class="lead">Members earn XP for chatting and spending time in voice, level up, and unlock roles as they go. Leveling is off until you turn it on, on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>'s <strong>Leveling</strong> page under Community.</p>
 
   <h2>How members earn XP</h2>
   <ul>
@@ -1552,13 +1552,13 @@ Roles that can always use it: @Helpers</div></div>
   <h2>Permissions</h2>
   <p>Nexus needs to send messages and embed links where it posts level-ups and leaderboards, and attach files for rank cards and graphs. Role rewards need Manage Roles, with the Nexus role above every reward role.</p>
 
-  <div class="callout"><strong>What Nexus stores.</strong> Each member's XP, how many messages and voice minutes earned it, and XP earned each day. It never stores what anyone says. More in the <a class="inline" href="privacy.html">Privacy Policy</a>.</div>
+  <div class="callout"><strong>What Nexus stores.</strong> Each member's XP, how many messages and voice minutes earned it, and XP earned each day. It never stores what anyone says. More in the <a class="inline" href="../Policies/privacy.html">Privacy Policy</a>.</div>
 </article>
 
 <article class="doc-page" data-doc="giveaways" data-title="Giveaways">
   <div class="doc-crumb">Server tools</div>
   <h1>Giveaways</h1>
-  <p class="lead">Giveaways are run from the <a class="inline" href="dashboard.html">dashboard</a>. Nexus posts them, checks who can enter, picks the winners when time is up, and announces them. Start one now or schedule it for later, set who can join, ping a role, and pause it whenever you need to.</p>
+  <p class="lead">Giveaways are run from the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>. Nexus posts them, checks who can enter, picks the winners when time is up, and announces them. Start one now or schedule it for later, set who can join, ping a role, and pause it whenever you need to.</p>
 
   <h2>Starting a giveaway</h2>
   <p>Open the dashboard, pick your server, switch to <strong>Server admin</strong> and open <strong>Giveaways</strong>. You need to be the server owner or have the Administrator permission. Fill in:</p>
@@ -1575,7 +1575,7 @@ Roles that can always use it: @Helpers</div></div>
     </tbody>
   </table>
   </div>
-  <p>The dashboard shows a live preview of the post as you type. A server can have <strong>up to 5 giveaways</strong> running, paused or scheduled at once, or more with Premium. See <a class="inline" href="premium.html#limits">Limits</a>.</p>
+  <p>The dashboard shows a live preview of the post as you type. A server can have <strong>up to 5 giveaways</strong> running, paused or scheduled at once, or more with Premium. See <a class="inline" href="../Premium/premium.html#limits">Limits</a>.</p>
   <div class="chat">
     <div class="line bot"><span class="who">Nexus</span><div>@Giveaway Pings
 🎉 Giveaway!
@@ -1834,7 +1834,7 @@ Showing the last 60 days. Nexus keeps up to 90 days of activity.</div></div>
   </div>
 
   <h2>Your data</h2>
-  <p>Stats data belongs to your server and is erased if you use <a class="inline" href="#/data-wipe">a data wipe</a>. For exactly what's stored and for how long, see the <a class="inline" href="privacy.html" data-external>Privacy page</a>.</p>
+  <p>Stats data belongs to your server and is erased if you use <a class="inline" href="#/data-wipe">a data wipe</a>. For exactly what's stored and for how long, see the <a class="inline" href="../Policies/privacy.html" data-external>Privacy page</a>.</p>
 </article>
 
 <article class="doc-page" data-doc="reminders" data-title="Reminders">
@@ -2010,7 +2010,7 @@ Translated with Google Translate</div></div>
     <li><code>-prefix set [prefix]</code> replaces every prefix with just this one.</li>
     <li>Adding, removing and setting need <strong>Manage Server</strong>. You can also do it on the dashboard under <strong>General</strong>.</li>
     <li>A prefix can be up to <strong>5 characters</strong>, with no spaces, and it can't start with <code>&lt;</code>.</li>
-    <li>A server can have up to 3 prefixes on the free plan, 5 on Plus and 10 on Pro. See <a class="inline" href="premium.html#limits">Limits</a>.</li>
+    <li>A server can have up to 3 prefixes on the free plan, 5 on Plus and 10 on Pro. See <a class="inline" href="../Premium/premium.html#limits">Limits</a>.</li>
     <li>Prefixes are per server, so changing them doesn't affect any other server.</li>
   </ul>
   <div class="callout warn">If the prefix clashes with another bot, change Nexus's rather than guessing. And if you ever forget the new one, mention Nexus with <code>@Nexus prefix</code> and it will tell you.</div>
@@ -2157,7 +2157,7 @@ Translated with Google Translate</div></div>
     </tbody>
   </table>
   </div>
-  <p>For the full picture of what Nexus keeps and why, read the <a class="inline" href="privacy.html" data-external>Privacy page</a>.</p>
+  <p>For the full picture of what Nexus keeps and why, read the <a class="inline" href="../Policies/privacy.html" data-external>Privacy page</a>.</p>
 </article>
 
 <article class="doc-page" data-doc="commands" data-title="Command list" data-keywords="commands command list permissions who can use what permission search">
@@ -2180,6 +2180,6 @@ Translated with Google Translate</div></div>
 </div>
 
 <div id="site-footer"></div>
-<script src="site.js"></script>
+<script src="../Core/site.js"></script>
 </body>
 </html>
