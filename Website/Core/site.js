@@ -1,7 +1,37 @@
 const UP = (document.body && /^(\.\.\/){1,3}$/.test(document.body.dataset.up || '')) ? document.body.dataset.up : '';
-const ROOT = UP + '../';
-const DATA = UP + '../Data/';
-const siteHref = href => (!href || /^(https?:|mailto:|#)/i.test(href)) ? href : UP + href;
+const ROOT = UP;
+const DATA = UP + 'Data/';
+const PAGES = {
+  'Blog/blog.html': 'Website/Blog/Main/blog.html',
+  'about.html': 'Website/Resources/about.html',
+  'acceptable-use.html': 'Website/Policies/acceptable-use.html',
+  'analytics.html': 'Extra/Analytics/analytics.html',
+  'changelog.html': 'Website/Resources/changelog.html',
+  'custombots.html': 'Website/Premium/custombots.html',
+  'dashboard.html': 'Extra/Dashboard/dashboard.html',
+  'docs.html': 'Website/Documentation/docs.html',
+  'donations.html': 'Website/Premium/donations.html',
+  'features.html': 'Website/Resources/features.html',
+  'index.html': 'Website/Core/index.html',
+  'keys.html': 'Website/Premium/Keys/keys.html',
+  'premium.html': 'Website/Premium/premium.html',
+  'privacy.html': 'Website/Policies/privacy.html',
+  'projects.html': 'Website/Resources/projects.html',
+  'purchases.html': 'Website/Premium/purchases.html',
+  'redeem.html': 'Website/Premium/Keys/redeem.html',
+  'refunds.html': 'Website/Policies/refunds.html',
+  'staff.html': 'Website/Resources/staff.html',
+  'status.html': 'Website/Resources/status.html',
+  'terms.html': 'Website/Policies/terms.html',
+  'tools.html': 'Website/Resources/tools.html',
+  'transcript.html': 'Extra/Transcripts/transcript.html'
+};
+const siteHref = href => {
+  if (!href || /^(https?:|mailto:|#)/i.test(href)) return href;
+  const cut = href.search(/[?#]/);
+  const file = cut < 0 ? href : href.slice(0, cut);
+  return UP + (PAGES[file] || file) + (cut < 0 ? '' : href.slice(cut));
+};
 
 const NEXUS = {
   invite:  'https://discord.com/oauth2/authorize?client_id=1516923666787602725&permissions=1460557835510&integration_type=0&scope=bot+applications.commands',
