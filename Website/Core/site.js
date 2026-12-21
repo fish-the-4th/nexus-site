@@ -1803,7 +1803,28 @@ async function initCommands() {
   apply();
 }
 
+function trackVisit() {
+  const page = document.body.dataset.page;
+  if (page === 'analytics' || page === 'transcript') return;
+  const kind = page === 'dashboard' ? 'dashboard' : 'site';
+  try {
+    if (window.top !== window.self || location.hostname !== 'nexusbothq.com') return;
+    if (sessionStorage.getItem('nexus-visit-' + kind)) return;
+    sessionStorage.setItem('nexus-visit-' + kind, '1');
+  } catch (e) {
+    return;
+  }
+  fetch(NEXUS.api + '/public/visit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind }),
+    credentials: 'omit',
+    keepalive: true
+  }).catch(() => {});
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  trackVisit();
   buildChrome();
   initTabs();
   initTeam();
