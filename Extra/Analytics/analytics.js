@@ -225,7 +225,9 @@ function anTiles() {
     tile('Servers using commands', anNum(t.active_7), 'In the last 7 days, ' + anPct(t.active_7, servers)),
     tile('Quiet servers', anNum(Math.max(0, servers - t.active_30)), 'No commands in 30 days'),
     tile('Done automatically', anNum(t.automatic), 'Logs, XP levels, AutoMod and more'),
-    tile('Commands that failed', anNum(t.failed), anPct(t.failed, t.failed + t.commands) + ' of commands')
+    tile('Commands that failed', anNum(t.failed), anPct(t.failed, t.failed + t.commands) + ' of commands'),
+    tile('Website visits', anNum(t.site_visits), anNum(t.site_visits_all) + ' all time'),
+    tile('Dashboard opens', anNum(t.dashboard_visits), anNum(t.dashboard_visits_all) + ' all time')
   ]);
 }
 
