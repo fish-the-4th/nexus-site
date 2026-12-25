@@ -53,6 +53,10 @@
         <a href="#/cases" data-doc="cases">Cases and history</a>
         <a href="#/notes" data-doc="notes">Staff notes</a>
         <a href="#/automod" data-doc="automod">AutoMod</a>
+        <a href="#/ai-moderation" data-doc="ai-moderation">AI moderation</a>
+        <a href="#/raids" data-doc="raids">Raid detector</a>
+        <a href="#/anti-nuke" data-doc="anti-nuke">Anti-nuke</a>
+        <a href="#/profile-checks" data-doc="profile-checks">Profile checks</a>
         <a href="#/logging" data-doc="logging">Logging</a>
       </div>
     </div>
@@ -204,14 +208,16 @@
     <tbody>
       <tr><td>View Channels, Send Messages, Embed Links</td><td>Everything. Nexus replies with embeds.</td></tr>
       <tr><td>Ban Members</td><td>Bans, unbans and timed bans</td></tr>
-      <tr><td>Kick Members</td><td>Kicks, and kicks during a raid lockdown</td></tr>
-      <tr><td>Moderate Members</td><td>Mutes (Discord timeouts)</td></tr>
-      <tr><td>Manage Messages</td><td>Purging, and AutoMod deleting spam and scam links</td></tr>
-      <tr><td>Manage Channels</td><td>Slowmode and ticket channels</td></tr>
-      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, role menus, level rewards, locking channels, tickets and raid lockdown</td></tr>
+      <tr><td>Kick Members</td><td>Kicks, and turning people away during a raid</td></tr>
+      <tr><td>Moderate Members</td><td>Mutes and AutoMod timeouts (Discord timeouts)</td></tr>
+      <tr><td>Manage Messages</td><td>Purging, and AutoMod deleting messages</td></tr>
+      <tr><td>Manage Channels</td><td>Slowmode, ticket channels, locking channels and rebuilding deleted ones</td></tr>
+      <tr><td>Manage Roles</td><td>Join roles, persistent roles, timed roles, role commands, role menus, level rewards, quarantine, locking channels, tickets and raid lockdown</td></tr>
       <tr><td>Attach Files</td><td>Rank cards and XP history graphs</td></tr>
-      <tr><td>Manage Server</td><td>Reading invites for invite stats and invite logs</td></tr>
-      <tr><td>View Audit Log</td><td>Telling kicks and bans apart in logs</td></tr>
+      <tr><td>Manage Server</td><td>Reading invites for invite stats and invite logs, and pausing invites during a raid</td></tr>
+      <tr><td>View Audit Log</td><td>Telling kicks and bans apart in logs, and anti-nuke</td></tr>
+      <tr><td>Manage Nicknames</td><td>Profile checks that change a name</td></tr>
+      <tr><td>Manage Webhooks</td><td>Stopping webhook spam</td></tr>
       <tr><td>Add Reactions, Read Message History</td><td>Giveaways, the starboard and Reactor</td></tr>
     </tbody>
   </table>
@@ -376,16 +382,13 @@ I will remind you: in 2 hours</div></div>
   <p>Run <code>-logs</code> afterwards to see every type and where it goes. The full list of types and what each one records is on the <a class="inline" href="#/logging">Logging</a> page.</p>
 
   <h2>3. Turn on AutoMod</h2>
-  <p>AutoMod has three protections. A level of 5 is a sensible starting point for each one.</p>
+  <p>Start from a ready-made set of rules, then pick the channel where Nexus writes down what it did.</p>
   <div class="chat">
     <div class="caption">Run these in any channel</div>
-    <div class="line you"><span class="who">You</span><div>-automod setup spam 5</div></div>
-    <div class="line you"><span class="who">You</span><div>-automod setup scam 5</div></div>
-    <div class="line you"><span class="who">You</span><div>-automod setup raids 5</div></div>
+    <div class="line you"><span class="who">You</span><div>-automod preset balanced</div></div>
     <div class="line you"><span class="who">You</span><div>-automod logging #automod-log</div></div>
-    <div class="line you"><span class="who">You</span><div>-automod whitelist add @Moderators</div></div>
   </div>
-  <p>The last line exempts your moderators, so AutoMod never deletes their messages. Other people are checked as normal. <a class="inline" href="#/guide-protect">Protect your server</a> explains what each level does and how to tune it.</p>
+  <p>The presets are <code>relaxed</code>, <code>balanced</code> and <code>strict</code>. You can change every limit and every action afterwards on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, where you can also switch on Scam Guard, the raid detector and anti-nuke. <a class="inline" href="#/guide-protect">Protect your server</a> walks through all of it. Your staff are skipped by default.</p>
 
   <h2>4. Give new members a role</h2>
   <p>Join roles are handed out automatically when someone joins. The role must sit below the Nexus role.</p>
@@ -410,7 +413,7 @@ I will remind you: in 2 hours</div></div>
     <thead><tr><th>Run</th><th>Shows</th></tr></thead>
     <tbody>
       <tr><td><code>-logs</code></td><td>Every log type and its channel</td></tr>
-      <tr><td><code>-automods</code></td><td>Your AutoMod levels</td></tr>
+      <tr><td><code>-automods</code></td><td>Your AutoMod rules and what else is on</td></tr>
       <tr><td><code>-joinroles</code></td><td>The roles new members get</td></tr>
       <tr><td><code>-starboard</code></td><td>The starboard emoji and channel</td></tr>
     </tbody>
@@ -424,63 +427,59 @@ I will remind you: in 2 hours</div></div>
 <article class="doc-page" data-doc="guide-protect" data-title="Protect your server">
   <div class="doc-crumb">Guides</div>
   <h1>Protect your server</h1>
-  <p class="lead">How to set up AutoMod so it catches spam, scam links and raids without getting in the way of normal chat, and what to do if a raid actually happens.</p>
+  <p class="lead">Turn on every layer of protection in about ten minutes, try it without punishing anyone, and know what to do when something goes wrong.</p>
 
-  <h2>What AutoMod protects against</h2>
+  <h2>What protects you from what</h2>
   <div class="grid three">
-    <div class="card"><h4>Spam</h4><p>Someone sends a burst of messages faster than a person normally would. Nexus removes the burst and tells them to slow down.</p></div>
-    <div class="card"><h4>Scam links</h4><p>A link that matches a known scam or look-alike domain. Nexus removes the message and warns the sender.</p></div>
-    <div class="card"><h4>Raids</h4><p>Many accounts join at once. Nexus locks the server down until you say it's over.</p></div>
+    <a class="card" href="#/automod"><h4>AutoMod rules</h4><p>Floods, pings, invites, blocked words, and anything else you set a limit for.</p></a>
+    <a class="card" href="#/automod"><h4>Scam Guard</h4><p>Scam links and messages, including the ones sent from hacked accounts.</p></a>
+    <a class="card" href="#/raids"><h4>Raid detector</h4><p>Lots of strangers joining, spamming or pinging at once.</p></a>
+    <a class="card" href="#/anti-nuke"><h4>Anti-nuke</h4><p>A hacked admin or bot deleting channels and roles, or banning everyone.</p></a>
+    <a class="card" href="#/automod"><h4>Compromised detector</h4><p>Members whose account was hacked and now posts scams.</p></a>
+    <a class="card" href="#/profile-checks"><h4>Impersonation guard</h4><p>People who copy you or your staff.</p></a>
+    <a class="card" href="#/profile-checks"><h4>Profile checks</h4><p>Bad names, unsafe avatars and brand new accounts.</p></a>
+    <a class="card" href="#/ai-moderation"><h4>AI moderation</h4><p>Bullying, hate and threats that a word list can't catch.</p></a>
   </div>
-  <p>Each one is switched on separately with a level from 1 to 10, and 0 turns it off.</p>
 
-  <h2>Choosing a level</h2>
-  <p>Higher levels are stricter. Here is exactly what each level means for spam and raids.</p>
+  <h2>1. Put Nexus in the right place</h2>
+  <ol>
+    <li>Drag the <strong>Nexus</strong> role to the top of your role list. Nexus can only act on people whose roles are below it.</li>
+    <li>Make a private channel for your staff, like #automod-log.</li>
+  </ol>
+
+  <h2>2. Start from a preset</h2>
+  <div class="chat">
+    <div class="line you"><span class="who">You</span><div>-automod preset balanced</div></div>
+    <div class="line you"><span class="who">You</span><div>-automod logging #automod-log</div></div>
+  </div>
   <div class="table-wrap">
-  <table class="ref tight">
-    <thead><tr><th>Level</th><th>Spam: more than this many messages</th><th>Raids: this many joins or more</th></tr></thead>
+  <table class="ref">
+    <thead><tr><th>Preset</th><th>Good for</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>10 in 10 seconds</td><td>20 in 30 seconds</td></tr>
-      <tr><td>2</td><td>9 in 10 seconds</td><td>18 in 30 seconds</td></tr>
-      <tr><td>3</td><td>8 in 10 seconds</td><td>15 in 30 seconds</td></tr>
-      <tr><td>4</td><td>7 in 10 seconds</td><td>12 in 30 seconds</td></tr>
-      <tr><td>5</td><td>6 in 10 seconds</td><td>10 in 30 seconds</td></tr>
-      <tr><td>6</td><td>5 in 10 seconds</td><td>8 in 30 seconds</td></tr>
-      <tr><td>7</td><td>5 in 8 seconds</td><td>6 in 20 seconds</td></tr>
-      <tr><td>8</td><td>4 in 8 seconds</td><td>5 in 20 seconds</td></tr>
-      <tr><td>9</td><td>4 in 6 seconds</td><td>4 in 15 seconds</td></tr>
-      <tr><td>10</td><td>3 in 5 seconds</td><td>3 in 15 seconds</td></tr>
+      <tr><td><code>relaxed</code></td><td>Small groups of friends. Only steps in when it gets really bad.</td></tr>
+      <tr><td><code>balanced</code></td><td>Most servers. Stops floods, mass pings and risky files without getting in the way.</td></tr>
+      <tr><td><code>strict</code></td><td>Big public servers. Low limits, no invites to other servers, no shouting.</td></tr>
     </tbody>
   </table>
   </div>
-  <p>A rough guide to picking:</p>
+  <p>A preset only fills in rules you haven't touched, so you can run it on a server that is already set up.</p>
+
+  <h2>3. Switch on the rest</h2>
+  <p>These are on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>. Their starting settings work for most servers, so switching them on is enough.</p>
   <ul>
-    <li><strong>Small, friendly servers:</strong> level 3 or 4. Real people rarely trip it.</li>
-    <li><strong>Typical public servers:</strong> level 5. A good default for all three.</li>
-    <li><strong>Large or targeted servers:</strong> 7 or higher for raids, and watch the log closely, because fast chat in busy channels can reach the spam limit.</li>
+    <li><strong>AutoMod → Scam Guard</strong> for scam links and messages.</li>
+    <li><strong>AutoMod → Compromised detector</strong> for hacked accounts.</li>
+    <li><strong>Raid detector</strong> for raids.</li>
+    <li><strong>Anti-nuke</strong> for hacked staff and bots. Only the server owner can change this one.</li>
+    <li><strong>Profile checks</strong> for names and avatars. The impersonation guard is on the same page, and needs you to pick who to protect.</li>
   </ul>
-  <p>Scam link levels work differently. Higher levels match more look-alike domains, and from level 6 up they also flag links that use typical scam wording. That catches more, but it's also more likely to flag something harmless.</p>
 
-  <h2>What happens when something is caught</h2>
+  <h2>4. Make a quarantine role</h2>
+  <p>Quarantine takes someone's roles away and leaves them in one channel until staff decide. On the AutoMod page, under <strong>Skips and logs</strong>, press <strong>Make one for me</strong>. Nexus makes the role and a #quarantine channel, and hides your other channels from it.</p>
 
-  <h3>Spam</h3>
-  <p>When someone goes over the limit, Nexus deletes the messages from that burst (only those, not their older chat), posts "Slow down a bit" in the channel for a few seconds, and writes an entry in the AutoMod log. It doesn't mute or kick anyone. If Nexus can't delete the messages, the log entry says to check its Manage Messages permission.</p>
-
-  <h3>Scam links</h3>
-  <p>The message is deleted, the sender is told the link looked dangerous, and the log records what was posted. Edited messages are checked too, so changing a harmless message into a link afterwards doesn't get around it.</p>
-
-  <h3>Raids</h3>
-  <p>When enough accounts join inside the window, Nexus starts a lockdown:</p>
-  <ol>
-    <li>It switches off Send Messages for <code>@everyone</code> in every text channel, and remembers what each channel was set to before.</li>
-    <li>It posts an alert in the server's system channel and writes to the AutoMod log.</li>
-    <li>While the lockdown is active, anyone who tries to join is sent a short DM saying the server is on lockdown, then kicked.</li>
-  </ol>
-  <p>A channel that was already locked is left alone. When you're ready to reopen, run:</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-automod raidend</div></div>
-  </div>
-  <p>Every channel goes back to exactly how it was, including channels that had custom settings for <code>@everyone</code>.</p>
+  <h2>5. Try it before it counts</h2>
+  <p>Every rule can be <strong>Off</strong>, <strong>Test</strong> or <strong>On</strong>. In Test, Nexus writes what it would have done in your log and touches nobody. Leave new rules in Test for a day or two if you're not sure.</p>
+  <p>To try one message, type it in <strong>AutoMod → Test lab</strong> and see which rules catch it.</p>
 
   <h2>Honeypot</h2>
   <p>A honeypot is a channel your members are told to stay out of. Spam bots and hacked accounts post in every channel they can see, so anyone who posts there is almost always one of them. Set it up in the dashboard under <strong>Server admin → AutoMod → Honeypot</strong>.</p>
@@ -494,36 +493,44 @@ I will remind you: in 2 hours</div></div>
   </ul>
   <p>Nexus needs View Channel, Read Message History and Manage Messages in the honeypot channel, plus Ban Members, Timeout Members or Kick Members for the action you pick. The dashboard tells you if anything is missing.</p>
 
-  <h2>Who AutoMod ignores</h2>
-  <p>Bots and people on the whitelist are skipped. You can whitelist a single user or a whole role.</p>
+  <h2>Who is skipped</h2>
+  <p>Your rules skip bots and staff, which means anyone who can manage messages, manage the server or time members out. You can skip more people, roles and channels.</p>
   <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-automod whitelist add @Moderators</div></div>
-    <div class="line you"><span class="who">You</span><div>-automod whitelist remove @Moderators</div></div>
+    <div class="line you"><span class="who">You</span><div>-automod whitelist add @Trusted</div></div>
+    <div class="line you"><span class="who">You</span><div>-automod whitelist remove @Trusted</div></div>
   </div>
-  <div class="callout warn"><strong>Be careful with big roles.</strong> Whitelisting a role that anyone can get, like a self-assigned role, switches AutoMod off for everyone who has it. Keep the whitelist to staff and trusted bots.</div>
+  <div class="callout warn"><strong>Be careful with big roles.</strong> Whitelisting a role that anyone can get, like a self-assigned role, switches your rules off for everyone who has it.</div>
+  <p>Scam Guard still checks staff and whitelisted people, because hacked accounts are often trusted ones.</p>
 
   <h2>Tuning it over the first week</h2>
   <ol>
-    <li>Turn everything on at level 5 and set an AutoMod log channel.</li>
-    <li>Check the log each day. Look for real people being caught.</li>
-    <li>If real chat keeps tripping the spam limit, lower the level by one. If spam keeps getting through, raise it by one.</li>
-    <li>If a trusted person is flagged, whitelist them instead of lowering the whole server's level.</li>
+    <li>Open <strong>AutoMod → Activity</strong> every few days. It shows which rules do the most, and how often your staff undid them.</li>
+    <li>Undoing one rule a lot? Raise its limit, or switch it to Test.</li>
+    <li>Something keeps getting through? Add a condition instead of making the whole rule stricter. A lower limit just for people who joined this week works well.</li>
   </ol>
-  <p><code>-automods</code> shows your current levels at any time.</p>
 
   <h2>If a raid happens</h2>
   <div class="steps">
-    <div class="step"><div><h4>Let the lockdown do its job</h4><p>You'll see the alert in the system channel. Chat is paused and new joiners are turned away, so the raid can't grow.</p></div></div>
-    <div class="step"><div><h4>Find the accounts</h4><p>Check the member list and the join logs for accounts that arrived at the same time. <code>-stats members</code> shows the spike.</p></div></div>
-    <div class="step"><div><h4>Remove them</h4><p>Ban the accounts with <code>-ban [ID] [reason]</code>. Each ban creates a case, and you can ban by ID even if they already left.</p></div></div>
-    <div class="step"><div><h4>Reopen the server</h4><p>Run <code>-automod raidend</code> once things are calm.</p></div></div>
-    <div class="step"><div><h4>Review the settings</h4><p>If it triggered on a real burst of new members, like after an announcement, consider lowering the raid level a step.</p></div></div>
+    <div class="step"><div><h4>Let Nexus do its job</h4><p>The alert shows the stage and the reasons. At Lockdown, members can't talk and invites are paused.</p></div></div>
+    <div class="step"><div><h4>See who it suspects</h4><p>Press <strong>Who are they?</strong> on the alert.</p></div></div>
+    <div class="step"><div><h4>Remove them</h4><p>Press <strong>Kick raiders</strong> or <strong>Ban raiders</strong>. This only touches the people on that list.</p></div></div>
+    <div class="step"><div><h4>Reopen the server</h4><p>Nexus opens everything again by itself after 10 quiet minutes. To do it sooner, press <strong>End raid mode</strong> or run <code>-automod raidend</code>.</p></div></div>
+    <div class="step"><div><h4>Look back</h4><p>The Raid detector page shows every raid second by second, so you can see what set it off.</p></div></div>
+  </div>
+
+  <h2>If someone on your team goes rogue</h2>
+  <div class="steps">
+    <div class="step"><div><h4>Read the alert</h4><p>It lists everything they did and how much heat they built up.</p></div></div>
+    <div class="step"><div><h4>Stop them</h4><p>On Plus and Pro, Nexus does this by itself. On Free, press <strong>Take their roles</strong> or <strong>Ban</strong> on the alert.</p></div></div>
+    <div class="step"><div><h4>Put it back</h4><p>Press <strong>Undo what they did</strong>. Deleted channels and roles come back with their permissions. Messages inside deleted channels can't be brought back.</p></div></div>
+    <div class="step"><div><h4>Find out how it happened</h4><p>If their account was hacked, they need a new password and two-factor login before they get their roles back.</p></div></div>
   </div>
 
   <h2>Things Nexus can't do for you</h2>
   <ul>
-    <li>Nexus doesn't read images or files. It checks message text and links.</li>
+    <li>It can't act on the server owner, or on anyone whose role is above the Nexus role.</li>
     <li>It can only act in channels where it has permission. If a channel is hidden from Nexus, it won't see anything there.</li>
+    <li>Discord doesn't let any bot read bios.</li>
     <li>It works alongside Discord's own tools. Setting a verification level and using Discord's built-in AutoMod rules in addition adds another layer.</li>
   </ul>
 </article>
@@ -858,80 +865,280 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <p>All three commands need Kick Members. Notes are saved per server, so another server's staff can't see them.</p>
 </article>
 
-<article class="doc-page" data-doc="automod" data-title="AutoMod">
+<article class="doc-page" data-doc="automod" data-title="AutoMod" data-keywords="spam flood scam phishing links invites words filter caps capitals emojis mentions files conditions limits rules strikes ladder quarantine undo test preset whitelist honeypot compromised hacked account mrbeast stolen">
   <div class="doc-crumb">Moderation</div>
   <h1>AutoMod</h1>
-  <p class="lead">AutoMod protects your server without anyone having to be online. This page explains how each protection works and how to manage it. For a step-by-step setup, read <a class="inline" href="#/guide-protect">Protect your server</a>.</p>
+  <p class="lead">You decide what counts as too much, and what happens next. This page explains rules, Scam Guard, strikes and everything around them. For a step-by-step setup, read <a class="inline" href="#/guide-protect">Protect your server</a>.</p>
 
-  <h2>The protections</h2>
+  <h2>How a rule works</h2>
+  <p>A rule is made of conditions. A condition has a limit and a list of actions, and it reads like a sentence:</p>
+  <div class="callout">When someone sends <strong>6 messages</strong> in <strong>5 seconds</strong>, delete the messages, then give 1 strike.</div>
+  <p>One rule can have several conditions, so a small flood gets a notice and a big one gets a timeout. A condition can also count only for newer members, new Discord accounts or people with no roles, and only in the channels you pick.</p>
+  <p>Every rule is <strong>Off</strong>, <strong>Test</strong> or <strong>On</strong>. In Test, Nexus writes what it would have done in your log and does nothing else. You build rules on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, or start from a preset with <code>-automod preset balanced</code>.</p>
+
+  <h2>The rules</h2>
   <div class="table-wrap">
   <table class="ref">
-    <thead><tr><th>Type</th><th>Catches</th><th>What Nexus does</th></tr></thead>
+    <thead><tr><th>Kind</th><th>Rules</th></tr></thead>
     <tbody>
-      <tr><td><code>spam</code></td><td>One person sending too many messages too fast</td><td>Deletes the burst and says "slow down"</td></tr>
-      <tr><td><code>scam</code></td><td>Links to known scam and look-alike sites</td><td>Deletes the message and warns the sender</td></tr>
-      <tr><td><code>raids</code></td><td>Many accounts joining at once</td><td>Locks the server down and turns away new joiners</td></tr>
-      <tr><td><code>emoji</code></td><td>Messages packed with emojis</td><td>Deletes the message and warns the sender</td></tr>
+      <tr><td>Speed and floods</td><td>Message flood, channel hopping, repeated messages, mentions, @everyone attempts, ghost pings, attachments, stickers and GIFs, emojis, link flood, message lines, reaction spam, voice hopping</td></tr>
+      <tr><td>Message shape</td><td>Message length, capitals, stretched text, glitched text, spoilers, big text, leaked tokens and keys</td></tr>
+      <tr><td>Your lists</td><td>Words, links, server invites, file types</td></tr>
     </tbody>
   </table>
   </div>
+  <ul>
+    <li><strong>Words</strong> can see through tricks like <code>fr33</code>, <code>f r e e</code>, <code>freeeee</code> and letters from other alphabets. A list can match whole words, any part of a word, wildcards, or a regex on Pro.</li>
+    <li><strong>Links</strong> can block the sites you list, or block every link except the sites you list. A site covers its subdomains and every page. Use <code>example.*</code> for every ending.</li>
+    <li><strong>Server invites</strong> can block every invite except the servers you pick. Your own server's invites are always allowed unless you turn that off.</li>
+  </ul>
+  <p>Edited messages are checked too.</p>
 
-  <h2>Emoji spam levels</h2>
-  <p>Custom and normal emojis both count. A message with more than this many is removed.</p>
+  <h2>The actions</h2>
+  <p>A condition can do up to 8 of these.</p>
   <div class="table-wrap">
   <table class="ref">
-    <thead><tr><th>Level</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead>
+    <thead><tr><th>Action</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td>Emojis allowed</td><td>30</td><td>25</td><td>20</td><td>16</td><td>12</td><td>10</td><td>8</td><td>6</td><td>5</td><td>4</td></tr>
+      <tr><td>Delete the messages</td><td>Removes every message that set it off, in every channel</td></tr>
+      <tr><td>Hide link previews</td><td>Keeps the message, removes the preview</td></tr>
+      <tr><td>Post a notice, DM the member</td><td>Says what you want, or the normal message</td></tr>
+      <tr><td>Report to staff</td><td>Posts it in your report channel with buttons</td></tr>
+      <tr><td>Give strikes, warn</td><td>Adds strikes, or a warning case</td></tr>
+      <tr><td>Time out</td><td>From 1 minute to 28 days</td></tr>
+      <tr><td>Hold for staff</td><td>Keeps them quiet until staff press Release, Kick or Ban</td></tr>
+      <tr><td>Quarantine</td><td>Takes their roles away until staff release them, or for a set time</td></tr>
+      <tr><td>Give or take a role, change their nickname</td><td>Roles can be for good or for a while</td></tr>
+      <tr><td>Slow or lock the channel</td><td>For a while, then it goes back</td></tr>
+      <tr><td>Kick, kick and clean up, ban</td><td>Bans can be for good or for a while</td></tr>
     </tbody>
   </table>
   </div>
+  <p>As a safety net, Nexus never punishes more than 20 people a minute. After that it only deletes messages and tells staff. You can change that number.</p>
 
-  <h2>Blocked links</h2>
-  <p>Every link is allowed until you block its site. Blocking a site also blocks all of its subdomains and every page on it, so <code>example.com</code> covers <code>www.example.com</code>, <code>shop.example.com</code> and <code>example.com/anything</code>.</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-automod links add example.com</div></div>
-  </div>
+  <h2>Scam Guard</h2>
+  <p>Scam Guard gives every message a risk from 0 to 100 and tells you why. It looks at:</p>
   <ul>
-    <li><code>example.*</code> blocks the site on every ending, like <code>.com</code>, <code>.net</code> and <code>.co.uk</code>.</li>
-    <li><code>invites</code> blocks Discord server invites.</li>
-    <li>A page works too: <code>example.com/shop</code> blocks that page and everything under it.</li>
-    <li><code>-automod links list</code> shows the list, <code>-automod links remove [site]</code> takes one off, and <code>-automod links clear</code> empties it.</li>
+    <li>a list of tens of thousands of known scam sites, updated twice a day</li>
+    <li>sites that copy Discord, Steam, Roblox and others with swapped letters or extra words</li>
+    <li>links where the text shows one site but opens another, and where shortened links really go</li>
+    <li>scam wording, like free Nitro or "I accidentally reported you"</li>
+    <li>dangerous files, and odd behaviour, like the same link in many channels</li>
   </ul>
-  <p>You can also manage the list from the dashboard. Whitelisted people and roles can still post blocked links.</p>
+  <p>You choose what happens at each risk, for example delete and report at 50, and also time out at 80. Nexus then removes the same link from everywhere else they posted it in the last few minutes. Add your own sites to the trusted list so they are never flagged.</p>
 
-  <h2>Turning a type on</h2>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-automod setup spam 5</div></div>
-  </div>
-  <p>The level runs from 1 (gentle) to 10 (strict), and <code>0</code> turns that type off. Each type has its own level, so you can run spam at 4 and raids at 8. The exact thresholds for every level are in <a class="inline" href="#/guide-protect">Protect your server</a>.</p>
-
-  <h2>Seeing your settings</h2>
-  <p><code>-automods</code> shows every type, its level, and the log channel.</p>
-
-  <h2>The AutoMod log</h2>
-  <p>Set a channel where AutoMod reports what it did, such as spam caught, a link removed or a raid detected:</p>
-  <div class="chat">
-    <div class="line you"><span class="who">You</span><div>-automod logging #automod-log</div></div>
-  </div>
-  <p>Each entry names the person, the channel, and the level that triggered it. Without a log channel AutoMod still works, you just won't see what it caught.</p>
-
-  <h2>The whitelist</h2>
-  <p>People and roles on the whitelist are never checked. Use it for staff and trusted bots.</p>
+  <h2>Compromised detector</h2>
+  <p>When someone's account gets hacked, it usually starts posting scams in every channel, like a fake MrBeast giveaway. The compromised detector looks for the signs and adds them up to a risk from 0 to 100:</p>
   <ul>
-    <li><code>-automod whitelist add @user-or-role</code></li>
-    <li><code>-automod whitelist remove @user-or-role</code></li>
+    <li>scam messages, such as fake celebrity giveaways, casino codes and crypto</li>
+    <li>the same message, link or pictures in several channels within a minute</li>
+    <li>pictures that other hacked accounts posted before</li>
+    <li>someone who said nothing for two months and is suddenly back</li>
+    <li>attempts to ping @everyone</li>
   </ul>
-  <p>Bots are always skipped without needing to be whitelisted.</p>
+  <p>At first, Nexus deletes and reports at 50. At 75 it also keeps the account quiet until staff press <strong>Release</strong>, <strong>Kick</strong> or <strong>Ban</strong>, and sends the member a DM that explains how to get their account back. You can change all of that.</p>
+  <p>On Plus and Pro, AI also reads new scam pictures, which catches posts that are only screenshots. If only the AI is sure, Nexus holds the account instead of kicking or banning it.</p>
 
-  <h2>Raid lockdown in detail</h2>
-  <p>A lockdown turns off Send Messages for <code>@everyone</code> in every text channel, and saves each channel's previous setting first. Channels that were already locked are skipped. While it's active, anyone who joins is DMed that the server is locked down and then kicked. <code>-automod raidend</code> restores every channel to exactly how it was.</p>
+  <h2>Strikes</h2>
+  <p>Strikes let small things add up. Any rule can give them, and your strike ladder decides what happens when someone reaches a step. It starts with a 10 minute timeout at 3 strikes, an hour at 6, a kick at 10 and a ban at 15. Strikes go away after 30 days unless you change that.</p>
+  <ul>
+    <li><code>-strikes [member]</code> shows their strikes and recent AutoMod history.</li>
+    <li><code>-strikes give [member] [points] [reason]</code> adds some yourself.</li>
+    <li><code>-strikes clear [member]</code> wipes them.</li>
+  </ul>
+  <p>Members can see their own strikes on their dashboard.</p>
 
-  <h2>Scam link matching</h2>
-  <p>Nexus looks at the address in each link, not the surrounding text. A match can be an exact domain (and its subdomains), a look-alike address, or a keyword. A harmless site that merely has a similar name, such as one that shares part of a word with a scam site, isn't flagged by the domain rules. Edited messages are re-checked.</p>
+  <h2>Undo</h2>
+  <p>Entries in the AutoMod log have an <strong>Undo</strong> button. It lifts the punishment, gives roles back, removes the strikes and deletes the case. Deleted messages can't come back.</p>
+  <p>When a lot happens at once, like in a raid, Nexus groups the smaller entries into one summary so your log stays readable. Punishments always get their own entry.</p>
+
+  <h2>Testing your rules</h2>
+  <ul>
+    <li><code>-automod test [message]</code> shows which rules a message would break.</li>
+    <li>Right-click a message and pick <strong>Apps → AutoMod check</strong> to see what AutoMod thinks of it.</li>
+    <li>The Test lab on the dashboard does the same, and also tries changes you haven't saved yet.</li>
+  </ul>
+
+  <h2>Reports from members</h2>
+  <p>Anyone can right-click a message and pick <strong>Apps → Report to staff</strong>. It goes to your report channel with buttons, and the person who was reported isn't told.</p>
+
+  <h2>Commands</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Run</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>-automods</code></td><td>Shows your rules and what else is on</td></tr>
+      <tr><td><code>-automod preset [relaxed/balanced/strict]</code></td><td>Fills in ready-made rules</td></tr>
+      <tr><td><code>-automod logging [#channel]</code></td><td>Picks the log channel</td></tr>
+      <tr><td><code>-automod whitelist [add/remove] [member or role]</code></td><td>Chooses who your rules skip</td></tr>
+      <tr><td><code>-automod links [add/remove/list/clear]</code></td><td>Blocks sites without opening the dashboard. <code>invites</code> blocks Discord invites</td></tr>
+      <tr><td><code>-automod release [member]</code></td><td>Lets someone out of quarantine</td></tr>
+    </tbody>
+  </table>
+  </div>
 
   <h2>Permissions</h2>
-  <p>All AutoMod commands need Manage Server. For AutoMod to work, Nexus needs Manage Messages (to delete), Manage Channels and Manage Roles (for lockdowns), and Kick Members (to turn away raiders).</p>
+  <p>The AutoMod commands need Manage Server. Strikes and releasing someone need Moderate Members. Nexus itself needs Manage Messages to delete, plus the permission for each action you pick. The dashboard tells you if one is missing.</p>
+</article>
+
+<article class="doc-page" data-doc="ai-moderation" data-title="AI moderation" data-keywords="ai moderation scan messages images nsfw gore bullying harassment hate threats gpt openai safety model tokens context">
+  <div class="doc-crumb">Moderation</div>
+  <h1>AI moderation</h1>
+  <p class="lead">An AI that reads messages with the chat around them, so it can tell friends joking from someone being bullied. It's on the <strong>Moderation</strong> page of the dashboard.</p>
+
+  <h2>How it decides</h2>
+  <p>Nexus tells the AI that this is Discord, shows it the messages that came before, and asks whether a message breaks one of the things you turned on. The AI answers with how sure it is, and you choose what happens at each level. For example, report at 65% and delete at 85%.</p>
+  <p>It can look for bullying, hate, threats, sexual content, child safety, self-harm, scams, advertising, personal information, illegal activity, and your own server rules written in your own words.</p>
+  <div class="callout"><strong>AI can be wrong.</strong> That's why it can never kick or ban by itself. Use <strong>Hold for staff</strong> to keep someone quiet until a person decides.</div>
+
+  <h2>What it reads</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Setting</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Smart</td><td>OpenAI's free safety model reads every message first. Only risky ones go to your AI model, so it uses far fewer tokens.</td></tr>
+      <tr><td>Every message</td><td>Your AI model reads everything. It catches the most and uses the most tokens. You need this one for your own server rules.</td></tr>
+      <tr><td>Newer members</td><td>Everything from people who joined recently, and only risky messages from everyone else.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Models and tokens</h2>
+  <p>AI moderation needs Plus or Pro, and shares your server's daily AI tokens with the other AI features. You can limit how much of them it may use. When they run out, it falls back to the free safety model, which has no context and only catches obvious things. Pick the model on the <strong>AI</strong> page of the dashboard. Every log entry says which model decided and how many tokens are left.</p>
+
+  <h2>Image safety</h2>
+  <p>Image safety checks images, GIFs, stickers and video thumbnails for sexual content, gore, violence and self-harm. It works on every plan, with 100 checks a day on Free, 1,000 on Plus and 5,000 on Pro. The model is made for safety checks and can't be changed. Pictures that were already checked are remembered for a while, so a repost doesn't use another check. Age-restricted channels are skipped unless you change that.</p>
+
+  <h2>Privacy</h2>
+  <p>Before a message goes to OpenAI, Nexus takes out names, IDs, links, email addresses, phone numbers and street addresses. Nexus never stores the messages or pictures it checks. The <a class="inline" href="../Policies/privacy.html">privacy policy</a> has the details.</p>
+</article>
+
+<article class="doc-page" data-doc="raids" data-title="Raid detector" data-keywords="raid raids lockdown lock mass join joins pings bots attack antiraid raidmode raidend stages">
+  <div class="doc-crumb">Moderation</div>
+  <h1>Raid detector</h1>
+  <p class="lead">Nexus learns how many people usually join, and notices when something doesn't fit. It answers in stages, then puts everything back when it's over.</p>
+
+  <h2>The stages</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Stage</th><th>Meaning</th><th>What happens at first</th></tr></thead>
+    <tbody>
+      <tr><td>Calm</td><td>Nothing unusual</td><td>Nothing</td></tr>
+      <tr><td>Watch</td><td>Something looks odd</td><td>Staff are told</td></tr>
+      <tr><td>Guard</td><td>This looks like a raid starting</td><td>Invites are paused and new members wait in quarantine</td></tr>
+      <tr><td>Lockdown</td><td>The server is under attack</td><td>Channels are locked, raiders' messages are deleted and raiders are timed out</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Each stage also does everything from the ones before it, and you can change what every stage does. You can also slow every channel, raise the verification level, pause DMs, turn new members away, or kick and ban raiders.</p>
+
+  <h2>What sets it off</h2>
+  <p>The <strong>smart raid score</strong> goes from 0 to 100. It looks at how fast people join compared to normal, how new their accounts are, missing avatars, matching names, copied messages, pings and honeypot hits. A shoutout from a big creator brings lots of joins but not the rest, so it stays low.</p>
+  <p>You can also add your own conditions, like "when 10 people join in 30 seconds, go to Guard". They can count joins, joins from new accounts, messages, pings, or people sending the same message.</p>
+
+  <h2>When it ends</h2>
+  <p>Nexus steps down one stage at a time once things are quiet, 10 minutes by default. Every channel goes back to exactly how it was. If you started it yourself, it stays on until someone ends it.</p>
+  <div class="chat">
+    <div class="line you"><span class="who">You</span><div>-automod raidmode on</div></div>
+    <div class="line you"><span class="who">You</span><div>-automod raidmode status</div></div>
+    <div class="line you"><span class="who">You</span><div>-automod raidmode off</div></div>
+  </div>
+  <p><code>-automod raidend</code> does the same as <code>raidmode off</code>. If Nexus restarts during a raid, it picks up where it left off.</p>
+
+  <h2>Permissions</h2>
+  <p>Locking needs Manage Channels and Manage Roles. Pausing invites and raising verification need Manage Server. The dashboard shows what's missing for the actions you picked.</p>
+</article>
+
+<article class="doc-page" data-doc="anti-nuke" data-title="Anti-nuke" data-keywords="nuke antinuke anti nuke heat mass delete channels roles bans hacked admin rogue staff bot tripwire trusted undo security check blast radius">
+  <div class="doc-crumb">Moderation</div>
+  <h1>Anti-nuke</h1>
+  <p class="lead">A hacked admin or bot can destroy a server in seconds. Anti-nuke watches everyone with power, bots included, and stops them when they do too much too fast.</p>
+
+  <h2>Heat</h2>
+  <p>Every risky action adds heat to whoever did it, and heat cools down over time. Deleting a channel adds 30 and banning someone adds 14, so one or two are fine, but four channels in a row pass 100. You can change every number, and how fast people cool down.</p>
+  <p>Then you choose the steps. At first, Nexus alerts you at 50 heat. At 100 it takes their roles away and undoes the damage.</p>
+
+  <h2>What it can do</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Action</th><th>What it does</th><th>Plan</th></tr></thead>
+    <tbody>
+      <tr><td>Alert</td><td>Posts in your alert channel, pings your staff role and DMs the owner. The alert has buttons to stop them and undo it.</td><td>Free</td></tr>
+      <tr><td>Take their roles</td><td>Removes every role Nexus can remove</td><td>Plus and Pro</td></tr>
+      <tr><td>Kick or ban</td><td>Removes them from the server</td><td>Plus and Pro</td></tr>
+      <tr><td>Undo what they did</td><td>Rebuilds deleted channels and roles, removes the ones they made, takes back permissions they gave out and lifts their bans</td><td>Plus and Pro</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout warn"><strong>Messages can't come back.</strong> A rebuilt channel has the same name, place and permissions, but it's empty.</div>
+
+  <h2>Trusted people and bots</h2>
+  <p>Give a mod bot or a co-owner more room by letting them build up less heat. At 0% Nexus never acts on them, so use that carefully.</p>
+
+  <h2>Tripwires</h2>
+  <p>A tripwire is a hidden channel or an unused role that nobody has a reason to touch. Anyone who changes or deletes one gets 100 heat at once. Nexus can make both for you.</p>
+
+  <h2>Security check and blast radius</h2>
+  <p>The security check scores how hard your server is to attack and tells you what to fix. Blast radius shows what each staff member and bot could destroy if their account was hacked, so you can take away what they don't need.</p>
+
+  <h2>Who can change it</h2>
+  <p>Only the server owner. Other admins can look, but a hacked admin can't switch it off.</p>
+
+  <h2>What it can't do</h2>
+  <ul>
+    <li>Nexus can't touch the server owner, or anyone whose role is above the Nexus role. Keep the Nexus role at the top.</li>
+    <li>It needs View Audit Log to see who did what. To undo everything it also needs Manage Roles, Manage Channels, Ban Members, Kick Members and Manage Webhooks.</li>
+  </ul>
+</article>
+
+<article class="doc-page" data-doc="profile-checks" data-title="Profile checks" data-keywords="impersonation guard protect copy fake status bio profile profiles name names username nickname avatar banner impersonation impostor pretending staff tag server tag new account hoist unreadable">
+  <div class="doc-crumb">Moderation</div>
+  <h1>Profile checks</h1>
+  <p class="lead">Nexus can look at someone's profile when they join or change it, and rename them, tell staff, or do anything else you choose.</p>
+
+  <h2>Impersonation guard</h2>
+  <p>Pick the people others like to copy, such as you and your staff. Nexus compares everyone else with them and scores how alike they are, from 0 to 100%.</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>What it compares</th><th>What it notices</th><th>Plan</th></tr></thead>
+    <tbody>
+      <tr><td>Username, display name, nickname</td><td>The same name, swapped letters, small spelling changes, and extra words like "official"</td><td>Free</td></tr>
+      <tr><td>Status text</td><td>A copied status, or someone who claims to be them in it</td><td>Free</td></tr>
+      <tr><td>Profile picture</td><td>The same picture, even cropped, mirrored or recoloured</td><td>Plus and Pro</td></tr>
+      <tr><td>Banner</td><td>The same check for their banner</td><td>Plus and Pro</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The same name alone is 75%, because two people can share a name. A new account, swapped letters or a copied picture push it higher. At first, Nexus tells staff at 60%. At 85% it also changes their nickname and holds them until staff decide.</p>
+  <p>Exact copies of a picture are found without AI. When a picture is close, or the name already is, AI compares them. AI can be wrong, so it can never kick or ban by itself.</p>
+  <p>Someone was flagged by mistake? Press <strong>Undo</strong>, <strong>Release</strong> or <strong>Looks fine</strong>, and Nexus won't flag them again.</p>
+  <div class="callout"><strong>Bios can't be checked.</strong> Discord doesn't let any bot read them.</div>
+
+  <h2>The checks</h2>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Check</th><th>Looks for</th></tr></thead>
+    <tbody>
+      <tr><td>Blocked words</td><td>A word from one of your AutoMod word lists that also checks names</td></tr>
+      <tr><td>Ads in names</td><td>A link or a server invite in their name</td></tr>
+      <tr><td>Pretending to be staff</td><td>Names that copy your staff, your server or an official Discord account, even with swapped letters</td></tr>
+      <tr><td>Offensive names</td><td>OpenAI's free safety model scores how bad the name is</td></tr>
+      <tr><td>Unsafe avatars</td><td>The same model looks at their avatar and banner</td></tr>
+      <tr><td>Unreadable names</td><td>Glitched or blank names, or ones nobody can type</td></tr>
+      <tr><td>Jumping the member list</td><td>Symbols that push a name to the top</td></tr>
+      <tr><td>Server tags</td><td>Tags you blocked, or ones with a blocked word</td></tr>
+      <tr><td>New accounts, no avatar</td><td>Accounts made in the last few days, or with the default avatar</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Each one can be Off, Test or On, and has its own actions. People your AutoMod rules skip are skipped here too, also by the impersonation guard.</p>
+
+  <h2>Checking people who are already here</h2>
+  <p>On the <strong>Profile checks</strong> page of the dashboard, <strong>Look at everyone</strong> lists every profile that stands out without touching anyone. To look at one person, use the dashboard or a command:</p>
+  <div class="chat">
+    <div class="line you"><span class="who">You</span><div>-profilecheck @Sam</div></div>
+  </div>
+  <p>It shows what stands out, how old the account is and how many strikes they have. You need Moderate Members to use it.</p>
 </article>
 
 <article class="doc-page" data-doc="logging" data-title="Logging">
@@ -2074,8 +2281,9 @@ Translated with Google Translate</div></div>
 
   <h2>AutoMod and logging</h2>
   <ul>
-    <li><strong>AutoMod isn't catching anything.</strong> Check the rule is set up for your server, and that the person or one of their roles isn't on the AutoMod whitelist. See <a class="inline" href="#/automod">AutoMod</a>.</li>
-    <li><strong>AutoMod is deleting too much.</strong> Loosen the limit, or whitelist the role or person. Raise the number gradually.</li>
+    <li><strong>AutoMod isn't catching anything.</strong> Check that the rule is On and not in Test, and that the person isn't staff or on the whitelist. Run <code>-automod test</code> with the message to see which rules it breaks. See <a class="inline" href="#/automod">AutoMod</a>.</li>
+    <li><strong>AutoMod is deleting too much.</strong> Raise the limit, or switch the rule to Test. Press Undo on the log entry to take an action back.</li>
+    <li><strong>Anti-nuke didn't stop someone.</strong> Their role is above the Nexus role, or your plan only sends alerts. See <a class="inline" href="#/anti-nuke">Anti-nuke</a>.</li>
     <li><strong>Nothing appears in the log channel.</strong> Nexus needs to view and send messages and embeds there. Re-run the <code>-log</code> command for that event and confirm the channel. See <a class="inline" href="#/logging">Logging</a>.</li>
   </ul>
 
