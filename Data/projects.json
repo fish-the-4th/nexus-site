@@ -11,17 +11,9 @@
     {
       "name": "Anti-Nuke Features",
       "description": "New features to stop corrupt or hacked moderators/admins from ruining your server.",
-      "status": "development",
-      "tags": [
-        "AutoMod"
-      ]
-    },
-    {
-      "name": "Tickets Expansion",
-      "description": "An expansion on how tickets work, such as more panels, advanced permissions, transcription, more logging options, and much more.",
       "status": "launched",
       "tags": [
-        "Tickets"
+        "AutoMod"
       ]
     },
     {
@@ -44,7 +36,7 @@
     {
       "name": "AutoMod Revamp",
       "description": "A complete revamp and redesign of how AutoMod works, currently working towards a more customizable setting.",
-      "status": "development",
+      "status": "launched",
       "tags": [
         "AutoMod"
       ]
@@ -64,14 +56,6 @@
       "status": "consideration",
       "tags": [
         "Misc"
-      ]
-    },
-    {
-      "name": "Honeypot",
-      "description": "A trap channel that real members are told to stay out of. Anyone who posts there is almost always a spam bot or hacked account, and Nexus bans, times out, kicks or warns them automatically.",
-      "status": "launched",
-      "tags": [
-        "AutoMod"
       ]
     },
     {
@@ -110,7 +94,7 @@
     {
       "name": "Appeals",
       "description": "Allow users to appeal their punishments though Nexus, staff members can review appeals and contact the user for questions about their appeal.",
-      "status": "planned",
+      "status": "development",
       "tags": [
         "Moderation"
       ]
@@ -161,7 +145,7 @@
     {
       "name": "Ticket Summaries",
       "description": "An AI model summarizes your ticket transcripts for you.",
-      "status": "planned"
+      "status": "launched"
     },
     {
       "name": "AI Trivia",
@@ -177,6 +161,11 @@
       "name": "Stage Tools",
       "description": "Additional tools for stages.",
       "status": "planned"
+    },
+    {
+      "name": "API",
+      "description": "API keys you can generate to get data from Nexus.",
+      "status": "consideration"
     }
   ]
 }
