@@ -478,7 +478,7 @@ I will remind you: in 2 hours</div></div>
   <p>Quarantine takes someone's roles away and leaves them in one channel until staff decide. On the AutoMod page, under <strong>Skips and logs</strong>, press <strong>Make one for me</strong>. Nexus makes the role and a #quarantine channel, and hides your other channels from it.</p>
 
   <h2>5. Try it before it counts</h2>
-  <p>Type a message in <strong>AutoMod → Test lab</strong> and see which rules catch it.</p>
+  <p>Run <code>-automod test</code> with a message to see which rules catch it. Nobody is punished.</p>
 
   <h2>Honeypot</h2>
   <p>A honeypot is a channel your members are told to stay out of. Spam bots and hacked accounts post in every channel they can see, so anyone who posts there is almost always one of them. Set it up in the dashboard under <strong>Server admin → AutoMod → Honeypot</strong>.</p>
@@ -902,8 +902,8 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
       <tr><td>Delete the messages</td><td>Removes every message that set it off, in every channel</td></tr>
       <tr><td>Hide link previews</td><td>Keeps the message, removes the preview</td></tr>
       <tr><td>Post a notice, DM the member</td><td>Says what you want, or the normal message</td></tr>
-      <tr><td>Report to staff</td><td>Posts it in your report channel with buttons</td></tr>
-      <tr><td>Give strikes, warn</td><td>Adds strikes, or a warning case</td></tr>
+      <tr><td>Report to staff</td><td>Posts it with buttons in your report channel, or in a channel you pick for that condition</td></tr>
+      <tr><td>Give strikes, warn</td><td>Adds strikes, or a warning case with your own reason</td></tr>
       <tr><td>Time out</td><td>From 1 minute to 28 days</td></tr>
       <tr><td>Hold for staff</td><td>Keeps them quiet until staff press Release, Kick or Ban</td></tr>
       <tr><td>Quarantine</td><td>Takes their roles away until staff release them, or for a set time</td></tr>
@@ -955,7 +955,6 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <ul>
     <li><code>-automod test [message]</code> shows which rules a message would break.</li>
     <li>Right-click a message and pick <strong>Apps → AutoMod check</strong> to see what AutoMod thinks of it.</li>
-    <li>The Test lab on the dashboard does the same, and also tries changes you haven't saved yet.</li>
   </ul>
 
   <h2>Reports from members</h2>
@@ -986,8 +985,9 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <p class="lead">An AI that reads messages with the chat around them, so it can tell friends joking from someone being bullied. It's on the <strong>Moderation</strong> page of the dashboard.</p>
 
   <h2>How it decides</h2>
-  <p>Nexus tells the AI that this is Discord, shows it the messages that came before, and asks whether a message breaks one of the things you turned on. The AI answers with how sure it is, and you choose what happens at each level. For example, report at 65% and delete at 85%.</p>
-  <p>It can look for bullying, hate, threats, sexual content, child safety, self-harm, scams, advertising, personal information, illegal activity, and your own server rules written in your own words.</p>
+  <p>Nexus tells the AI that this is Discord, shows it the messages that came before, and asks whether a message breaks one of the things you turned on. The AI answers with how sure it is, and you choose what happens. For example, report at 65% and delete at 85%.</p>
+  <p>Each thing it looks for has a level: <strong>Off</strong>, <strong>Min</strong>, <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> or <strong>Max</strong>. Min only catches the most extreme cases. Max catches anything that comes close, so expect some mistakes. The level moves the percentages, and also tells the AI how strict to be. Image safety has the same levels.</p>
+  <p>It can look for bullying, hate, threats, sexual content, child safety, self-harm, scams, advertising, personal information and illegal activity.</p>
   <div class="callout"><strong>AI can be wrong.</strong> That's why it can never kick or ban by itself. Use <strong>Hold for staff</strong> to keep someone quiet until a person decides.</div>
 
   <h2>What it reads</h2>
@@ -996,7 +996,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
     <thead><tr><th>Setting</th><th>What happens</th></tr></thead>
     <tbody>
       <tr><td>Smart</td><td>OpenAI's free safety model reads every message first. Only risky ones go to your AI model, so it uses far fewer tokens.</td></tr>
-      <tr><td>Every message</td><td>Your AI model reads everything. It catches the most and uses the most tokens. You need this one for your own server rules.</td></tr>
+      <tr><td>Every message</td><td>Your AI model reads everything. It catches the most and uses the most tokens.</td></tr>
       <tr><td>Newer members</td><td>Everything from people who joined recently, and only risky messages from everyone else.</td></tr>
     </tbody>
   </table>
