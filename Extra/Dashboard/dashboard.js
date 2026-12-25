@@ -2073,12 +2073,13 @@ function amMinutes(minutes, min, max, zero, label, onChange) {
 }
 
 function amState(value, onChange, label) {
-  const names = { off: 'Off', test: 'Test', on: 'On' };
+  const names = { off: 'Off', on: 'On' };
+  if (value !== 'on') value = 'off';
   const wrap = el('div', { class: 'am-state', role: 'radiogroup', 'aria-label': label });
   function draw() {
     wrap.dataset.mode = value;
     wrap.replaceChildren.apply(wrap, Object.keys(names).map(k => {
-      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': k === value ? 'true' : 'false', class: k === value ? 'on' : '', text: names[k], title: { off: 'Nexus ignores this', test: 'Nexus writes down what it would do, but does nothing', on: 'Nexus acts on it' }[k] });
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': k === value ? 'true' : 'false', class: k === value ? 'on' : '', text: names[k], title: { off: 'Nexus ignores this', on: 'Nexus acts on it' }[k] });
       b.addEventListener('click', e => { e.stopPropagation(); if (k !== value) { value = k; draw(); onChange(k); wrap.querySelector('.on').focus(); } });
       return b;
     }));
@@ -2388,10 +2389,9 @@ function amTop(main, guild, data, ctx, lanes) {
   const S = data.sections;
   const rules = Object.values(S.rules.data);
   const on = rules.filter(r => r.mode === 'on').length;
-  const test = rules.filter(r => r.mode === 'test').length;
-  const word = m => ({ on: 'On', test: 'Test mode', off: 'Off' }[m] || 'Off');
+  const word = m => (m === 'on' ? 'On' : 'Off');
   const guards = [
-    ['Rules', on ? plural(on, 'rule') + ' on' + (test ? ', ' + test + ' in test' : '') : test ? test + ' in test mode' : 'None on yet', on ? 'on' : test ? 'test' : 'off', 'bolt', () => jumpTo('a-am-rules')],
+    ['Rules', on ? plural(on, 'rule') + ' on' : 'None on yet', on ? 'on' : 'off', 'bolt', () => jumpTo('a-am-rules')],
     ['Scam Guard', word(S.scam.data.mode), S.scam.data.mode, 'link', () => jumpTo('a-am-scam')],
     ['Compromised detector', word(S.hacked.data.mode), S.hacked.data.mode, 'key', () => jumpTo('a-am-hacked')],
     ['Impersonation guard', data.guards.guard === 'off' ? 'Off' : plural(data.guards.guarded, 'person', 'people') + ' protected', data.guards.guard, 'mask', () => main.go('profiles', 'a-pf-guard')],
@@ -2420,7 +2420,7 @@ function amTop(main, guild, data, ctx, lanes) {
     return b;
   }));
   const fold = el('details', { class: 'fold' }, [el('summary', {}, [el('span', { text: 'Start from ready-made rules' }), el('small', { text: 'Fills in rules you have not touched. Yours stay as they are.' })]), el('div', { class: 'fold-body' }, [cards, msg])]);
-  if (!on && !test) fold.open = true;
+  if (!on) fold.open = true;
   main.appendChild(section('a-am-status', 'Your protection', 'Everything that guards this server, and whether it is on. Pick one to set it up.', [healthNotes(data.health), line, fold]));
 }
 
@@ -2441,7 +2441,7 @@ function spanWords(s) {
 }
 
 function amRules(main, guild, data, ctx, lanes, mark) {
-  const panel = section('a-am-rules', 'Rules', 'Set your own limits and wire them to what should happen. A rule can have several conditions, so a small flood gets a notice and a big one gets a timeout. Test shows staff what would happen without doing it.');
+  const panel = section('a-am-rules', 'Rules', 'Set your own limits and wire them to what should happen. A rule can have several conditions, so a small flood gets a notice and a big one gets a timeout.');
   const filter = segmented(AM_FILTERS, 'all', 'Which rules to show');
   const list = el('div', { class: 'am-lanes' });
   data.rules.forEach(spec => {
@@ -2744,7 +2744,7 @@ function amGuard(main, guild, data, bar) {
   const spec = { id: 'guard', name: 'Impersonation guard', n: G.n, start: [70, 0], percent: 'someone looks', tail: '% like a protected person or more' };
   const ctx = { actions: data.actions, roles: data.roles, member: true };
   main.appendChild(section('a-pf-guard', 'Impersonation guard', 'Pick the people others like to copy, such as you and your staff. Nexus compares everyone else with them and scores how alike they are.', [
-    el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Impersonation guard'), el('span', { class: 'hint small', text: 'Test mode tells staff who it would flag, without touching anyone.' })]),
+    el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Impersonation guard')]),
     el('h4', { class: 'tk-sub', text: 'People to protect' }), amPeople(guild, d.people, known, G.most, 'Nobody yet. Add someone to start.', G.suggest, mark),
     el('h4', { class: 'tk-sub', text: 'What it compares' }), parts,
     el('p', { class: 'hint small', text: 'Discord does not let any bot read bios, so Nexus can not compare those.' }),
@@ -2976,7 +2976,7 @@ function buildRaids(main, guild, data) {
   }
   drawLive();
   drawPast(data.past);
-  main.appendChild(section('a-rd-live', 'Right now', null, [health, el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Raid detector'), el('span', { class: 'hint small', text: 'Test mode tells staff what it would do, without doing it.' })]), track, info, el('div', { class: 'form-actions' }, [act]), msg]));
+  main.appendChild(section('a-rd-live', 'Right now', null, [health, el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Raid detector')]), track, info, el('div', { class: 'form-actions' }, [act]), msg]));
 
   const list = el('div', { class: 'am-signals' });
   function drawSignals() {
@@ -3079,7 +3079,7 @@ function buildNuke(main, guild, data) {
   (async () => { while (true) { await new Promise(done => setTimeout(done, 6000)); if (!gauges.isConnected) return; if (document.hidden) continue; try { drawGauges((await dashFetch(guildPath(guild.id, '/nuke/live'))).gauges); } catch (e) { if (e.loggedOut) return; } } })();
   main.appendChild(section('a-nk-live', 'Heat right now', 'Every risky action adds heat to whoever did it, and it cools down over time. Bots count too, because hacked bots are a common way to nuke a server.', [
     health, mine ? el('span') : el('div', { class: 'callout', text: 'Only ' + data.owner_name + ', the server owner, can change this page. That way a hacked admin can not turn it off.' }),
-    lockable(el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Anti-nuke'), el('span', { class: 'hint small', text: 'Test mode tells you what it would do, without touching anyone.' })])), gauges
+    lockable(el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Anti-nuke')])), gauges
   ]));
 
   const known = {};

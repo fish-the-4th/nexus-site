@@ -1046,8 +1046,6 @@ details.fold summary small { color: var(--muted); font-size: 12.5px; }
 .am-guard small { font-size: 12px; color: var(--muted); align-self: start; }
 .am-guard.on .am-orb { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--blurple), var(--cyan)); box-shadow: 0 0 0 4px rgba(79, 195, 224, .12); }
 .am-guard.on small { color: #8fe0aa; }
-.am-guard.test .am-orb { color: #f5c76a; border: 1px dashed rgba(240, 178, 50, .8); background: rgba(240, 178, 50, .08); }
-.am-guard.test small { color: #f5c76a; }
 
 .am-presets, .am-scans { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 .am-preset {
@@ -1077,7 +1075,6 @@ details.fold summary small { color: var(--muted); font-size: 12.5px; }
 .am-lane.open .am-caret { transform: rotate(180deg); }
 .am-lane[data-mode="on"] { background: linear-gradient(100deg, rgba(88, 101, 242, .09), rgba(79, 195, 224, .025) 55%, rgba(255, 255, 255, .012)); }
 .am-lane[data-mode="on"] .am-lane-head .am-orb { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--blurple), var(--cyan)); }
-.am-lane[data-mode="test"] .am-lane-head .am-orb { color: #f5c76a; border: 1px dashed rgba(240, 178, 50, .8); background: rgba(240, 178, 50, .08); }
 .am-lane.idle .am-lane-sum::after { content: '  Add a condition to make it work.'; color: #f5c76a; }
 .am-lane.open { border-color: var(--line-strong); }
 .am-lane-body { padding: 4px 18px 20px; }
@@ -1090,7 +1087,6 @@ details.fold summary small { color: var(--muted); font-size: 12.5px; }
 .am-state button { min-width: 44px; padding: 6px 11px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .25s ease, color .2s ease; }
 .am-state button:hover:not(:disabled) { color: var(--text); }
 .am-state button.on { color: var(--text); background: rgba(255, 255, 255, .1); }
-.am-state[data-mode="test"] button.on { color: #1b1405; background: #f0b232; }
 .am-state[data-mode="on"] button.on { color: #fff; background: linear-gradient(100deg, var(--blurple), #3f8fd6); }
 .am-state button:disabled { cursor: default; opacity: .6; }
 
@@ -1169,10 +1165,6 @@ p.am-row { display: block; line-height: 2.3; }
 .am-dot.plus { font-size: 18px; line-height: 1; }
 .am-lane[data-mode="off"] .am-wire { --w1: #4a4c5c; --w2: #5d6072; }
 .am-lane[data-mode="off"] .am-when { background: #4a4c5c; }
-.am-lane[data-mode="test"] .am-wire { --w1: #c08a1c; --w2: #f0b232; }
-.am-lane[data-mode="test"] .am-wire::before { border-style: dashed; }
-.am-lane[data-mode="test"] .am-node::before, .am-lane[data-mode="test"] .am-wire > .am-pop-wrap::before { background: repeating-linear-gradient(90deg, var(--w2) 0 5px, transparent 5px 9px); }
-.am-lane[data-mode="test"] .am-when { color: #1b1405; background: #f0b232; }
 .am-lane.hit .am-node::before { animation: am-flow 1.2s linear 2; background: linear-gradient(90deg, var(--w1), #fff, var(--w2)); background-size: 200% 100%; }
 @keyframes am-flow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 
