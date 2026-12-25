@@ -1222,8 +1222,6 @@ p.am-row { display: block; line-height: 2.3; }
 .am-step-top .am-x { margin-left: auto; }
 .am-new.tall { margin-top: 2px; }
 
-#a-am-lab .search { width: 100%; }
-.am-result { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .am-hit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 11px 14px; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 14px; font-size: 13.5px; color: var(--soft); overflow-wrap: anywhere; }
 .am-hit b { color: var(--text); }
 .am-hit-acts { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: auto; }
@@ -1397,3 +1395,9 @@ p.am-row { display: block; line-height: 2.3; }
 .am-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
 .am-paid { margin-left: 8px; }
 .am-switch.locked { opacity: .6; }
+.am-level button { min-width: 38px; }
+.am-say select[hidden] { display: none; }
+@media (max-width: 700px) {
+  .am-lane-head .am-level { margin-left: 0; width: 100%; }
+  .am-level button { flex: 1 1 auto; min-width: 0; padding: 6px 5px; font-size: 12px; }
+}

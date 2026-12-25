@@ -996,14 +996,13 @@ const ADMIN_PAGES = {
     { id: 'a-cases', label: 'Case search' },
     { id: 'a-notes', label: 'Notes' }
   ] },
-  automod: { title: 'AutoMod', icon: 'bot', group: 'Moderation', lead: 'Rules with your own limits and your own actions, Scam Guard, a detector for hacked accounts, strikes that add up, and a honeypot.', keys: 'spam flood scam phishing links invites words filter caps emojis mentions files conditions rules strikes honeypot whitelist exempt quarantine test compromised hacked account mrbeast mr beast stolen', items: [
+  automod: { title: 'AutoMod', icon: 'bot', group: 'Moderation', lead: 'Rules with your own limits and your own actions, Scam Guard, a detector for hacked accounts, strikes that add up, and a honeypot.', keys: 'spam flood scam phishing links invites words filter caps emojis mentions files conditions rules strikes honeypot whitelist exempt quarantine compromised hacked account mrbeast mr beast stolen', items: [
     { id: 'a-am-status', label: 'Your protection' },
     { id: 'a-am-rules', label: 'Rules' },
     { id: 'a-am-scam', label: 'Scam Guard' },
     { id: 'a-am-hacked', label: 'Compromised detector' },
     { id: 'a-am-strikes', label: 'Strikes' },
     { id: 'a-honeypot', label: 'Honeypot' },
-    { id: 'a-am-lab', label: 'Test lab' },
     { id: 'a-am-skip', label: 'Skips and logs' },
     { id: 'a-am-activity', label: 'Activity' }
   ] },
@@ -2089,6 +2088,21 @@ function amState(value, onChange, label) {
   return wrap;
 }
 
+function amLevel(levels, value, onChange, label) {
+  const names = [['off', 'Off']].concat(levels.map(l => [l.id, l.name]));
+  const wrap = el('div', { class: 'am-state am-level', role: 'radiogroup', 'aria-label': label });
+  function draw() {
+    wrap.dataset.mode = value === 'off' ? 'off' : 'on';
+    wrap.replaceChildren.apply(wrap, names.map(n => {
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': n[0] === value ? 'true' : 'false', class: n[0] === value ? 'on' : '', text: n[1], title: { off: 'Nexus ignores this', min: 'Only the most extreme cases', low: 'Only clear cases', medium: 'A good start for most servers', high: 'Milder cases too', max: 'Anything that comes close. Expect mistakes.' }[n[0]] });
+      b.addEventListener('click', e => { e.stopPropagation(); if (n[0] !== value) { value = n[0]; draw(); onChange(value); wrap.querySelector('.on').focus(); } });
+      return b;
+    }));
+  }
+  draw();
+  return wrap;
+}
+
 function amPicker(items, ids, onChange, placeholder, max, prefix) {
   const names = {};
   items.forEach(x => { names[x.id] = x.name; });
@@ -2178,11 +2192,19 @@ function amActionFields(action, info, ctx, onChange) {
       sel.value = action.role || '';
       sel.addEventListener('change', () => { action.role = sel.value; onChange(); });
       out.push(sel);
+    } else if (f.kind === 'channel') {
+      const sel = select(chanOptions(textChannels(ctx.channels || [])), 'your report channel');
+      sel.classList.add('am-role');
+      sel.setAttribute('aria-label', 'Channel to send the report to');
+      if (action.channel && !Array.from(sel.options).some(o => o.value === action.channel)) action.channel = '';
+      sel.value = action.channel || '';
+      sel.addEventListener('change', () => { action.channel = sel.value; onChange(); });
+      out.push(el('span', { class: 'am-field' }, ['in ', sel]));
     } else if (f.kind === 'text') {
       const input = f.max > 100 ? el('textarea', { class: 'search am-text', rows: '1', maxlength: String(f.max) }) : el('input', { class: 'search am-text', type: 'text', maxlength: String(f.max) });
       input.value = action.text || '';
       input.setAttribute('aria-label', info.name + ' text');
-      input.placeholder = action.do === 'dm' ? 'Leave empty for the normal message, or write your own' : 'What should Nexus say?';
+      input.placeholder = action.do === 'dm' ? 'Leave empty for the normal message, or write your own' : action.do === 'warn' ? 'Reason (optional)' : 'What should Nexus say?';
       const grow = () => { if (f.max > 100) { input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight + 2) + 'px'; } };
       input.addEventListener('input', () => { action.text = input.value; grow(); onChange(); });
       requestAnimationFrame(grow);
@@ -2199,7 +2221,7 @@ function amActions(list, ctx, onChange) {
   function add(id) {
     const info = known[id];
     const action = { do: id };
-    info.fields.forEach(f => { action[f.id] = f.kind === 'role' ? '' : f.value; });
+    info.fields.forEach(f => { action[f.id] = f.kind === 'role' || f.kind === 'channel' ? '' : f.value; });
     list.push(action);
     draw();
     onChange();
@@ -2245,11 +2267,17 @@ function amActions(list, ctx, onChange) {
 function amUnitWord(spec, n) { return n === 1 ? spec.one || spec.unit : spec.unit; }
 function amSayWord(spec, n) { const say = AM_SAY[spec.id] || []; return say[1] ? (n === 1 ? say[1] : say[2]) : amUnitWord(spec, n); }
 
-function amSentence(cond, spec, onChange) {
+function amSentence(cond, spec, onChange, ctx, moved) {
   if (spec.fixed) return [spec.sentence || 'someone does this'];
   const word = el('span', { text: '' });
   const number = amNumber(cond.n, spec.n[0], spec.n[1], spec.name + ' limit', n => { cond.n = n; word.textContent = amSayWord(spec, n); onChange(); });
   word.textContent = amSayWord(spec, cond.n);
+  if (spec.level) {
+    const move = spec.level();
+    const low = Math.max(spec.least, spec.n[0] + move);
+    const high = Math.min(100, spec.n[1] + move);
+    return [spec.percent + ' ', amNumber(Math.max(low, Math.min(high, cond.n + move)), low, high, spec.name + ' limit', n => { cond.n = n - move; onChange(); }), '% sure or more'];
+  }
   if (spec.percent) return [spec.percent + ' ', number, spec.tail || '% sure or more'];
   if (spec.under) return ['the account is under ', number, ' days old'];
   const out = spec.id === 'caps' ? ['a message is ', number, '% capitals or more'] : [(spec.lead || (AM_SAY[spec.id] || ['someone reaches'])[0]) + ' ', number, ' ', word];
@@ -2259,17 +2287,38 @@ function amSentence(cond, spec, onChange) {
   if (spec.per) {
     const per = el('select', { class: 'am-unit', 'aria-label': 'Where to count' }, [el('option', { value: 'server', text: 'across the server' }), el('option', { value: 'channel', text: 'in one channel' })]);
     per.value = cond.per || 'server';
-    per.addEventListener('change', () => { cond.per = per.value; onChange(); });
-    out.push(' ', per);
+    const where = select(chanOptions(textChannels((ctx && ctx.channels) || [])), 'any channel');
+    where.className = 'am-unit';
+    where.setAttribute('aria-label', 'Which channel to watch');
+    const only = () => cond.channels.mode === 'only' && cond.channels.ids.length === 1;
+    where.value = only() ? cond.channels.ids[0] : '';
+    where.hidden = cond.per !== 'channel';
+    where.addEventListener('change', () => { cond.channels.mode = where.value ? 'only' : 'except'; cond.channels.ids = where.value ? [where.value] : []; onChange(); if (moved) moved(); });
+    per.addEventListener('change', () => {
+      cond.per = per.value;
+      if (cond.per !== 'channel' && only()) { cond.channels.mode = 'except'; cond.channels.ids = []; where.value = ''; }
+      where.hidden = cond.per !== 'channel';
+      onChange();
+      if (moved) moved();
+    });
+    out.push(' ', per, ' ', where);
   }
   return out;
 }
 
 function amCondition(cond, spec, ctx, onChange, onRemove, onCopy) {
-  const kids = [el('span', { class: 'am-when', text: 'When' }), el('span', { class: 'am-say' }, amSentence(cond, spec, onChange))];
+  const kids = [el('span', { class: 'am-when', text: 'When' }), el('span', { class: 'am-say' }, amSentence(cond, spec, onChange, ctx, () => drawScope()))];
   const extras = el('span', { class: 'am-extras' });
   if (!ctx.simple) extras.append(amWho(cond.who, onChange));
-  if (!ctx.simple && ctx.places) extras.append(amScope(cond.channels, ctx.places, 'in every channel', '', onChange, 'Where this counts'));
+  const place = el('span', {});
+  function drawScope() {
+    const picked = cond.channels.ids.length;
+    const inMenu = spec.per && cond.per === 'channel' && (!picked || (cond.channels.mode === 'only' && picked === 1));
+    place.replaceChildren();
+    if (!ctx.simple && ctx.places && !inMenu) place.append(amScope(cond.channels, ctx.places, 'in every channel', '', onChange, 'Where this counts'));
+  }
+  drawScope();
+  extras.append(place);
   const tools = el('span', { class: 'am-tools' });
   if (onCopy) { const copy = el('button', { type: 'button', class: 'am-x', title: 'Copy this condition', 'aria-label': 'Copy this condition' }, [dIcon('copy')]); copy.addEventListener('click', onCopy); tools.append(copy); }
   if (onRemove) { const x = el('button', { type: 'button', class: 'am-x', title: 'Remove this condition', 'aria-label': 'Remove this condition' }, [dIcon('trash')]); x.addEventListener('click', onRemove); tools.append(x); }
@@ -2358,7 +2407,7 @@ const AM_PRESETS = [['relaxed', 'Relaxed', 'Only steps in when it gets really ba
 function buildAutomod(main, guild, data) {
   const bar = saveBar(main);
   const S = data.sections;
-  const ctx = { actions: data.actions, roles: data.roles, places: data.channels.map(c => ({ id: c.id, name: placeName(c) })), data: data, guild: guild, bar: bar };
+  const ctx = { actions: data.actions, roles: data.roles, places: data.channels.map(c => ({ id: c.id, name: placeName(c) })), channels: data.channels, data: data, guild: guild, bar: bar };
   const lanes = {};
   const put = (name, label) => bar.mark(name, label, saveSection);
   async function saveSection(keys) {
@@ -2380,7 +2429,6 @@ function buildAutomod(main, guild, data) {
   amHacked(main, data, ctx, () => put('hacked', 'Compromised detector'));
   amStrikes(main, guild, data, ctx, () => put('strikes', 'Strikes'));
   buildHoneypot(main, guild, data);
-  amLab(main, guild, data, ctx, lanes);
   amSettings(main, guild, data, ctx, () => put('general', 'Settings'));
   amActivity(main, guild, data);
 }
@@ -2742,7 +2790,7 @@ function amGuard(main, guild, data, bar) {
     return row;
   }));
   const spec = { id: 'guard', name: 'Impersonation guard', n: G.n, start: [70, 0], percent: 'someone looks', tail: '% like a protected person or more' };
-  const ctx = { actions: data.actions, roles: data.roles, member: true };
+  const ctx = { actions: data.actions, roles: data.roles, channels: data.channels, member: true };
   main.appendChild(section('a-pf-guard', 'Impersonation guard', 'Pick the people others like to copy, such as you and your staff. Nexus compares everyone else with them and scores how alike they are.', [
     el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Impersonation guard')]),
     el('h4', { class: 'tk-sub', text: 'People to protect' }), amPeople(guild, d.people, known, G.most, 'Nobody yet. Add someone to start.', G.suggest, mark),
@@ -2795,31 +2843,6 @@ function amStrikes(main, guild, data, ctx, mark) {
   main.appendChild(section('a-am-strikes', 'Strikes', 'Small things add up. Give strikes in any rule, and this ladder decides what happens when someone reaches a step.', [
     el('p', { class: 'am-row' }, ['Strikes go away ', days]), track, el('h4', { class: 'tk-sub', text: 'Who has strikes' }), board, msg
   ]));
-}
-
-function amLab(main, guild, data, ctx, lanes) {
-  const text = el('textarea', { class: 'search', rows: '3', maxlength: '2000', placeholder: 'Type or paste a message, like: fr33 n1tr0 https://dlscord-gift.com', 'aria-label': 'Message to test' });
-  const go = el('button', { class: 'btn btn-primary', type: 'button', text: 'Test it' });
-  const out = el('div', { class: 'am-result', 'aria-live': 'polite' });
-  const live = () => { const r = {}; Object.keys(data.sections.rules.data).forEach(k => { if (data.sections.rules.data[k].mode !== 'off') r[k] = data.sections.rules.data[k]; }); return r; };
-  go.addEventListener('click', async () => {
-    if (!text.value.trim()) { text.focus(); return; }
-    go.disabled = true;
-    try {
-      const res = await send('POST', guildPath(guild.id, '/automod/test'), { text: text.value, rules: live() });
-      Object.keys(lanes).forEach(k => lanes[k].pulse(res.hits.some(h => h.rule === k) ? 'hit' : null));
-      const names = {};
-      data.actions.forEach(a => { names[a.id] = a.short; });
-      const rows = res.hits.map(h => el('div', { class: 'am-hit' }, [el('b', { text: h.name }), el('span', { text: h.detail }), el('span', { class: 'am-hit-acts' }, h.actions.map(a => el('span', { class: 'gtag', text: names[a] || a })))]));
-      const risk = res.scam.score;
-      const meter = el('div', { class: 'am-risk' + (risk >= 80 ? ' high' : risk >= 50 ? ' mid' : '') }, [el('span', { class: 'am-risk-top' }, [el('b', { text: 'Scam risk' }), el('span', { text: risk + ' out of 100' })]), el('span', { class: 'meter', role: 'img', 'aria-label': 'Scam risk ' + risk + ' out of 100' }, [el('i', { style: 'width:' + risk + '%' })])].concat(res.scam.reasons.map(r => el('small', { text: r }))));
-      out.replaceChildren.apply(out, (rows.length ? rows : [el('p', { class: 'hint', text: 'No rule catches this one.' })]).concat([meter]));
-    } catch (e) {
-      if (e.loggedOut) return showLogin(e.message, true);
-      out.replaceChildren(el('p', { class: 'dash-msg bad', text: e.message }));
-    } finally { go.disabled = false; }
-  });
-  main.appendChild(section('a-am-lab', 'Test lab', 'Type a message and see what would happen. This uses what you see on this page, even if you have not saved it.', [text, el('div', { class: 'form-actions' }, [go]), out]));
 }
 
 function amBars(rows) {
@@ -3173,7 +3196,7 @@ function buildProfiles(main, guild, data) {
   const bar = saveBar(main);
   const d = data.data;
   const mark = () => bar.mark('profiles', 'Profile checks', async () => { const out = await send('PUT', guildPath(guild.id, '/profiles/settings'), { rev: data.rev, data: d }); data.rev = out.rev; });
-  const ctx = { actions: data.actions, roles: data.roles, member: true, simple: true, keep: true };
+  const ctx = { actions: data.actions, roles: data.roles, channels: data.channels, member: true, simple: true, keep: true };
   amGuard(main, guild, data, bar);
   const lanes = el('div', { class: 'am-lanes' }, data.checks.map(c => {
     const item = d.checks[c.id];
@@ -3258,18 +3281,21 @@ function buildProfiles(main, guild, data) {
 function eyesTopics(list, topics, ctx, n, mark) {
   return el('div', { class: 'am-lanes' }, topics.map(t => {
     const item = list[t.id];
-    const spec = { id: t.id, name: t.name, n: n, start: [80, 0], percent: 'it is' };
+    if (item.mode !== 'on') item.mode = 'off';
+    if (!item.level) item.level = 'medium';
+    const spec = { id: t.id, name: t.name, n: n, start: [80, 0], percent: 'it is', least: ctx.least, level: () => ctx.levels.find(l => l.id === item.level).shift };
     const lane = el('div', { class: 'am-lane', 'data-mode': item.mode });
     const body = el('div', { class: 'am-lane-body', hidden: '' });
     const button = el('button', { type: 'button', class: 'am-lane-open', 'aria-expanded': 'false' }, [el('span', { class: 'am-lane-text' }, [el('b', { text: t.name }), el('small', { class: 'am-lane-sum', text: t.about })]), dIcon('caret', 'am-caret')]);
     let built = false;
+    const fill = () => body.replaceChildren(amConditions(item.conditions, spec, ctx, 5, mark));
     button.addEventListener('click', () => {
-      if (!built) { built = true; body.appendChild(amConditions(item.conditions, spec, ctx, 5, mark)); }
+      if (!built) { built = true; fill(); }
       body.hidden = !body.hidden;
       lane.classList.toggle('open', !body.hidden);
       button.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
     });
-    lane.append(el('div', { class: 'am-lane-head' }, [button, amState(item.mode, v => { item.mode = v; lane.dataset.mode = v; mark(); }, t.name)]), body);
+    lane.append(el('div', { class: 'am-lane-head' }, [button, amLevel(ctx.levels, item.mode === 'on' ? item.level : 'off', v => { item.mode = v === 'off' ? 'off' : 'on'; if (v !== 'off') item.level = v; lane.dataset.mode = item.mode; if (built) fill(); mark(); }, t.name)]), body);
     return lane;
   }));
 }
@@ -3277,9 +3303,11 @@ function eyesTopics(list, topics, ctx, n, mark) {
 function buildEyes(main, guild, data) {
   const E = data.eyes;
   if (!E) return;
+  if (!E.levels) { E.levels = [{ id: 'medium', name: 'On', shift: 0 }]; E.least = 20; }
+  E.topics = E.topics.filter(t => t.id !== 'custom');
   const bar = saveBar(main);
   const places = E.places.map(c => ({ id: c.id, name: placeName(c) }));
-  const ctx = { actions: E.actions, roles: data.roles, places: places };
+  const ctx = { actions: E.actions, roles: data.roles, channels: E.places, places: places, levels: E.levels, least: E.least };
   const saver = (part, path) => async () => { const out = await send('PUT', guildPath(guild.id, '/moderation/' + path), { rev: E[part].rev, data: E[part].data }); E[part].rev = out.rev; };
   const saveText = saver('ai', 'ai');
   const saveImages = saver('images', 'images');
@@ -3302,16 +3330,12 @@ function buildEyes(main, guild, data) {
     }));
     const joined = el('p', { class: 'am-row' }, ['Someone is new for ', amNumber(a.joined, 1, 365, 'Days', n => { a.joined = n; markText(); }), ' days after joining']);
     joined.hidden = a.scan !== 'new';
-    const rules = el('textarea', { class: 'search', rows: '4', maxlength: '1500', placeholder: 'For example: No politics. No spoilers for new episodes outside #spoilers. English only in #general.', 'aria-label': 'Your server rules' });
-    rules.value = a.rules;
-    rules.addEventListener('input', () => { a.rules = rules.value; markText(); });
     const rest = el('div', {}, [
       el('p', { class: 'field-label', text: 'What it reads' }), scan, joined,
       el('div', { class: 'am-row' }, ['It checks ', amScope(a.roles, data.roles, 'everyone', '@', markText, 'Who it checks'), ' in ', amScope(a.channels, places, 'every channel', '', markText, 'Where it works')]),
       el('p', { class: 'am-row' }, ['Before it decides, it also reads the ', amNumber(a.context, 0, 20, 'Messages of context', n => { a.context = n; markText(); }), ' messages before, so it knows what the chat was about']),
       amSwitch('Skip staff', null, a.skip_staff, v => { a.skip_staff = v; markText(); }),
-      el('label', { class: 'field-label', text: 'Your server rules, in your own words (optional)' }), rules, el('p', { class: 'hint small', text: 'Turn on "Your own rules" below to use this. Pick "Every message", because the free safety model can not know your rules.' }),
-      el('h4', { class: 'tk-sub', text: 'What it looks for' }), el('p', { class: 'hint small', text: 'The AI says how sure it is, and the highest condition that fits is used. AI can be wrong, so it can never kick or ban by itself. Hold keeps someone quiet until a person decides.' }),
+      el('h4', { class: 'tk-sub', text: 'What it looks for' }), el('p', { class: 'hint small', text: 'Min only catches the most extreme cases, and Max catches anything that comes close. Open one to change what happens. AI can be wrong, so it can never kick or ban by itself. Hold keeps someone quiet until a person decides.' }),
       eyesTopics(a.topics, E.topics, ctx, E.topic_n, markText),
       el('p', { class: 'am-row' }, ['It may use up to ', amNumber(a.budget, 5, 100, 'Share of tokens', n => { a.budget = n; markText(); }), "% of this server's daily tokens"]),
       amSwitch('Use the free safety model when tokens run out', 'It has no context, so it only catches the obvious things.', a.fallback, v => { a.fallback = v; markText(); })
@@ -3328,7 +3352,7 @@ function buildEyes(main, guild, data) {
   const rest2 = el('div', {}, [
     el('div', { class: 'am-row' }, ['It checks ', amScope(im.roles, data.roles, 'everyone', '@', markImages, 'Whose images'), ' in ', amScope(im.channels, places, 'every channel', '', markImages, 'Where it works')]),
     amSwitch('Skip age-restricted channels', null, im.skip_nsfw, v => { im.skip_nsfw = v; markImages(); }), amSwitch('Check pictures inside links', null, im.links, v => { im.links = v; markImages(); }), amSwitch('Skip staff', null, im.skip_staff, v => { im.skip_staff = v; markImages(); }),
-    el('h4', { class: 'tk-sub', text: 'What it looks for' }), eyesTopics(im.topics, E.image_topics, ctx, E.image_n, markImages)
+    el('h4', { class: 'tk-sub', text: 'What it looks for' }), el('p', { class: 'hint small', text: 'Min only catches the most obvious pictures. Max is the most careful, and will sometimes be wrong.' }), eyesTopics(im.topics, E.image_topics, ctx, E.image_n, markImages)
   ]);
   rest2.hidden = !im.enabled;
   main.appendChild(section('a-img-safety', 'Image safety', 'Checks images, GIFs, stickers and video thumbnails. Nexus never saves the picture or shows it in your log, only what it was flagged for.', [
