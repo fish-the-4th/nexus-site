@@ -277,6 +277,7 @@ function serverSwitch(user, guild) {
 function logoutButton() {
   const out = el('button', { class: 'app-out', type: 'button', 'aria-label': 'Log out', title: 'Log out' }, [dIcon('logout'), el('span', { text: 'Log out' })]);
   out.addEventListener('click', async () => {
+    if (!leaveOk()) return;
     try { await dashFetch('/auth/logout', { method: 'POST' }); } catch (e) {}
     setToken(null);
     GUILDS = null;
@@ -542,6 +543,7 @@ function textInput(value, attrs) {
 }
 
 async function showGuilds(user) {
+  if (!leaveOk()) return;
   const frame = appFrame(user, null, null);
   const page = frame.page;
   const head = frame.head('Choose a server', 'Pick a server you manage, or open your own dashboard to see your stats and history across every server.');
@@ -665,6 +667,7 @@ const ME_BUILDERS = {
 };
 
 async function showMe(user, page) {
+  if (!leaveOk()) return;
   if (!ME_PAGES[page]) page = 'overview';
   const frame = appFrame(user, { personal: true }, page);
   const main = frame.page;
@@ -806,7 +809,17 @@ function buildMeGames(main, d) {
 
 function buildMeModeration(main, d) {
   const cases = d.cases;
-  if (!cases.length) { main.appendChild(el('div', { class: 'empty-card', text: 'Nothing on record. Nice and clean.' })); return; }
+  const strikes = d.strikes || [];
+  if (strikes.length) {
+    main.appendChild(el('section', { class: 'dash-panel' }, [
+      el('h3', { text: 'Your strikes' }),
+      el('p', { class: 'hint', text: 'AutoMod gives these for smaller things. When enough add up, it does something about it.' }),
+      el('div', { class: 'case-list' }, strikes.map(s => el('div', { class: 'case-row' }, [
+        el('div', { class: 'case-head' }, [el('span', { class: 'case-type', text: plural(s.total, 'strike') }), el('span', { class: 'gtag', text: s.server }), el('span', { class: 'case-when', text: s.next ? 'The next one goes away ' + fmtIn(s.next) : 'These do not go away by themselves' })])
+      ])))
+    ]));
+  }
+  if (!cases.length) { main.appendChild(el('div', { class: 'empty-card', text: strikes.length ? 'No warnings, timeouts, kicks or bans on record.' : 'Nothing on record. Nice and clean.' })); return; }
   const counts = {};
   cases.forEach(c => { counts[c.type] = (counts[c.type] || 0) + 1; });
   const types = Object.keys(counts);
@@ -974,18 +987,48 @@ const ADMIN_PAGES = {
     { id: 'a-ai-models', label: 'Models' },
     { id: 'a-ai-usage', label: 'Token usage' }
   ] },
-  moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'What members are told when they are punished, roles that are immune, smart slowmode, and every case and staff note.', keys: 'cases notes warn ban kick mute immune slowmode slow mode', items: [
+  moderation: { title: 'Moderation', icon: 'shield', group: 'Moderation', lead: 'AI that reads messages and checks images, what members are told when they are punished, roles that are immune, smart slowmode, and every case and staff note.', keys: 'cases notes warn ban kick mute immune slowmode slow mode ai scan messages images pictures nsfw gore toxic bullying harassment hate threats', items: [
     { id: 'a-modsettings', label: 'Settings' },
+    { id: 'a-ai-mod', label: 'AI moderation' },
+    { id: 'a-img-safety', label: 'Image safety' },
     { id: 'a-immunity', label: 'Immune roles' },
     { id: 'a-slowmode', label: 'Smart slowmode' },
     { id: 'a-cases', label: 'Case search' },
     { id: 'a-notes', label: 'Notes' }
   ] },
-  automod: { title: 'AutoMod', icon: 'bot', group: 'Moderation', lead: 'Stops spam, scam links, raids and emoji spam, blocks sites you pick, and traps hacked accounts with the honeypot.', keys: 'spam scam raid links honeypot whitelist filter', items: [
-    { id: 'a-am-filters', label: 'Filters' },
+  automod: { title: 'AutoMod', icon: 'bot', group: 'Moderation', lead: 'Rules with your own limits and your own actions, Scam Guard, a detector for hacked accounts, strikes that add up, and a honeypot.', keys: 'spam flood scam phishing links invites words filter caps emojis mentions files conditions rules strikes honeypot whitelist exempt quarantine test compromised hacked account mrbeast mr beast stolen', items: [
+    { id: 'a-am-status', label: 'Your protection' },
+    { id: 'a-am-rules', label: 'Rules' },
+    { id: 'a-am-scam', label: 'Scam Guard' },
+    { id: 'a-am-hacked', label: 'Compromised detector' },
+    { id: 'a-am-strikes', label: 'Strikes' },
     { id: 'a-honeypot', label: 'Honeypot' },
-    { id: 'a-am-whitelist', label: 'Whitelist' },
-    { id: 'a-am-links', label: 'Blocked links' }
+    { id: 'a-am-lab', label: 'Test lab' },
+    { id: 'a-am-skip', label: 'Skips and logs' },
+    { id: 'a-am-activity', label: 'Activity' }
+  ] },
+  raids: { title: 'Raid detector', icon: 'siren', group: 'Moderation', lead: 'Watches for unusual joins, messages and pings, locks the server down in stages, and opens it again when it is over.', keys: 'raid raids lockdown lock joins mass join pings bots attack antiraid invites', items: [
+    { id: 'a-rd-live', label: 'Right now' },
+    { id: 'a-rd-signals', label: 'What sets it off' },
+    { id: 'a-rd-stages', label: 'Stages' },
+    { id: 'a-rd-settings', label: 'Settings' },
+    { id: 'a-rd-past', label: 'Past raids' }
+  ] },
+  nuke: { title: 'Anti-nuke', icon: 'flame', group: 'Moderation', lead: 'Tracks every channel, role and punishment your staff and bots touch, and stops anyone who starts tearing the server apart.', keys: 'nuke antinuke heat mass delete channels roles bans hacked admin bot tripwire security trusted', items: [
+    { id: 'a-nk-live', label: 'Heat right now' },
+    { id: 'a-nk-steps', label: 'What happens' },
+    { id: 'a-nk-heat', label: 'Heat per action' },
+    { id: 'a-nk-trust', label: 'Trusted' },
+    { id: 'a-nk-trip', label: 'Tripwires and alerts' },
+    { id: 'a-nk-check', label: 'Security check' },
+    { id: 'a-nk-reach', label: 'Blast radius' },
+    { id: 'a-nk-past', label: 'Past incidents' }
+  ] },
+  profiles: { title: 'Profile checks', icon: 'idcard', group: 'Moderation', lead: 'Guards the people you pick from impersonators, and checks names, avatars, server tags and account age.', keys: 'protect copy fake banner status profile profiles name names username nickname avatar impersonation impostor staff tag new account hoist', items: [
+    { id: 'a-pf-guard', label: 'Impersonation guard' },
+    { id: 'a-pf-checks', label: 'Checks' },
+    { id: 'a-pf-scan', label: 'Look at everyone' },
+    { id: 'a-pf-one', label: 'Check one person' }
   ] },
   tickets: { title: 'Tickets', icon: 'ticket', group: 'Utility', lead: 'Support tickets with panels, forms, staff roles and saved transcripts.', keys: 'support panels categories transcripts', items: [
     { id: 'a-tk-overview', label: 'Overview' },
@@ -1048,7 +1091,7 @@ const ADMIN_PAGES = {
     { id: 'a-wipe', label: 'Data wipe' }
   ] }
 };
-const SETUP_AREAS = ['automod', 'tickets', 'logging', 'roles', 'statistics', 'giveaways', 'polls', 'starboard'];
+const SETUP_AREAS = ['automod', 'raids', 'nuke', 'tickets', 'logging', 'roles', 'statistics', 'giveaways', 'polls', 'starboard'];
 const ADMIN_BUILDERS = {
   overview: (m, g, d) => buildOverview(m, g, d),
   polls: (m, g, d) => buildPolls(m, g, d),
@@ -1056,6 +1099,9 @@ const ADMIN_BUILDERS = {
   snapshots: (m, g, d) => buildSnapshots(m, g, d),
   moderation: (m, g, d) => buildModeration(m, g, d),
   automod: (m, g, d) => buildAutomod(m, g, d),
+  raids: (m, g, d) => buildRaids(m, g, d),
+  nuke: (m, g, d) => buildNuke(m, g, d),
+  profiles: (m, g, d) => buildProfiles(m, g, d),
   tickets: (m, g, d) => buildTickets(m, g, d),
   logging: (m, g, d) => buildLogging(m, g, d),
   roles: (m, g, d) => buildRoles(m, g, d),
@@ -1070,6 +1116,7 @@ const ADMIN_BUILDERS = {
 };
 
 async function showAdmin(user, guild, page, focus) {
+  if (!leaveOk()) return;
   if (page === 'wrapped') { page = 'statistics'; focus = focus || 'a-wrapped'; }
   if (!ADMIN_PAGES[page]) page = 'overview';
   const def = ADMIN_PAGES[page];
@@ -1657,7 +1704,6 @@ function slowmodeSection(guild, data) {
 }
 
 const ACTION_NAMES = { warn: 'Warns', mute: 'Mutes', kick: 'Kicks', ban: 'Bans' };
-const AUTOMOD_NAMES = { spam: 'Spam detection', scam: 'Scam and malicious links', raids: 'Raid protection', emoji: 'Emoji spam' };
 
 function buildModeration(main, guild, data) {
   const st = data.settings;
@@ -1680,6 +1726,8 @@ function buildModeration(main, guild, data) {
     el('label', { class: 'field-label', text: 'Reason used when a moderator leaves it blank' }), reason,
     el('div', { style: 'margin-top:14px' }, [save]), msg
   ]));
+
+  buildEyes(main, guild, data);
 
   const imm = section('a-immunity', 'Immune roles', 'Members with these roles cannot be given that kind of action, even by moderators who are allowed to use it. Role hierarchy still applies on top of this.');
   const grid = el('div', { class: 'immune-grid' });
@@ -1818,101 +1866,1474 @@ function minutesLabel(m) {
   return m + ' minutes';
 }
 
+Object.assign(DASH_ICONS, Object.fromEntries(Object.entries({
+  bolt: '<path d="M13 3 5 13.5h6L11 21l8-10.5h-6z"/>',
+  hop: '<path d="M3 18c2-7 5-7 7 0M10 18c1.6-5 4-5 5.6 0M15.6 18c1-3 2.8-3 4.4 0"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 8.4v4.8a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7"/>',
+  megaphone: '<path d="M4 10v4h3l8 4.5v-13L7 10zM18.5 9.5a4 4 0 0 1 0 5M7 14l1.5 5"/>',
+  ghost: '<path d="M5 20V11a7 7 0 0 1 14 0v9l-2.4-1.8L14.3 20 12 18.2 9.7 20l-2.3-1.8z"/><path d="M9.5 11h.01M14.5 11h.01"/>',
+  clip: '<path d="m19 11-7.6 7.6a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-7.7 7.6a1.5 1.5 0 0 1-2.1-2.1L14.5 7"/>',
+  sticker: '<path d="M20 12.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.5z"/><path d="M20 12.5h-4.5a3 3 0 0 0-3 3V20M8.5 10h.01M14 10h.01"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.8h.01M15 9.8h.01"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
+  lines: '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
+  voice: '<path d="M5 10v4h3l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  ruler: '<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',
+  caps: '<path d="M4 18 8.5 6 13 18M5.6 14h5.8M15 18l2.8-7.5L20.6 18M16 15.5h3.6"/>',
+  stretch: '<path d="M3 12h18M6.5 8.5 3 12l3.5 3.5M17.5 8.5 21 12l-3.5 3.5"/>',
+  glitch: '<path d="M4 7h9M16 7h4M4 12h4M11 12h9M4 17h11M18 17h2"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  heading: '<path d="M6 5v14M18 5v14M6 12h12"/>',
+  words: '<path d="M4 6h16v9a3 3 0 0 1-3 3h-6l-4 3v-3a3 3 0 0 1-3-3z"/><path d="M8 11h5M15.5 11h.01"/>',
+  door: '<path d="M6 21V4.5L15 3v18M3 21h18M15 6h3v15M11.5 12h.01"/>',
+  file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12 11.5v3.5M12 18h.01"/>',
+  mask: '<path d="M4 6c5-2 11-2 16 0 0 8-3 13-8 13S4 14 4 6z"/><path d="M8 10.5h2M14 10.5h2M9.5 15a4 4 0 0 0 5 0"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 3-3 4 4"/>',
+  up: '<path d="M12 19V6M6.5 11 12 5.5 17.5 11"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  siren: '<path d="M7 18v-5a5 5 0 0 1 10 0v5M5 21h14M5 18h14M12 5V3M5 8 3.5 6.5M19 8l1.5-1.5"/>',
+  flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-5.5-4-9-2 1-3.5 3-3.5 5C9 10 8.5 9 8.5 8 7 9.6 6 12 6 15a6 6 0 0 0 6 6z"/>',
+  idcard: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14.5 10h3.5M14.5 14h3.5"/>',
+  trash: '<path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>',
+  chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+  hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v5.5M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6c-3 0-4.3-1.5-6-5l-1-2a1.4 1.4 0 0 1 2.4-1.3L8 14"/>'
+}).map(e => [e[0], '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + e[1] + '</svg>'])));
+
+const AM_UNITS = [[1, 'seconds'], [60, 'minutes'], [3600, 'hours'], [86400, 'days']];
+const AM_ACTION_ICONS = { delete: 'trash', hide: 'eye', reply: 'chat', dm: 'chat', report: 'megaphone', strike: 'bolt', warn: 'bell', timeout: 'clock', hold: 'hand', quarantine: 'lock', addrole: 'tag', removerole: 'tag', rename: 'idcard', slowmode: 'clock', lock: 'lock', kick: 'logout', softban: 'logout', ban: 'shield' };
+const AM_LADDER_HIDE = ['strike'];
+let UNSAVED = null;
+let OPEN_POP = null;
+const AM_SAY = {
+  flood: ['someone sends'], hopping: ['someone posts in'], repeat: ['someone sends the same thing', 'time', 'times'], mentions: ['someone sends'],
+  everyone: ['someone tries to ping everyone', 'time', 'times'], ghost: ['someone deletes', 'ping', 'pings'], uploads: ['someone sends'], stickers: ['someone sends'],
+  emojis: ['someone uses'], linkflood: ['someone posts'], lines: ['someone sends'], reactions: ['someone adds'], voice: ['someone switches voice channels', 'time', 'times'],
+  length: ['a message has'], stretch: ['a message repeats one letter', 'time in a row', 'times in a row'], glitch: ['a message has'], spoilers: ['a message has'], bigtext: ['a message has'],
+  words: ['someone uses', 'word from this list', 'words from this list'], links: ['someone posts', 'blocked link', 'blocked links'],
+  invites: ['someone posts', 'blocked invite', 'blocked invites'], filetypes: ['someone sends', 'blocked file', 'blocked files']
+};
+
+window.addEventListener('beforeunload', e => { if (UNSAVED && UNSAVED()) { e.preventDefault(); e.returnValue = ''; } });
+
+function leaveOk() {
+  if (UNSAVED && UNSAVED() && !confirm('You have changes that are not saved. Leave without saving them?')) return false;
+  UNSAVED = null;
+  return true;
+}
+
+function copyOf(value) { return JSON.parse(JSON.stringify(value)); }
+function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => b.toString(16).padStart(2, '0')).join(''); }
+function textChannels(channels) { return channels.filter(c => !c.kind || c.kind === 'text'); }
+function placeName(c) { return (c.kind === 'category' ? '📁 ' : c.kind === 'voice' ? '🔊 ' : '#') + c.name; }
+
+function saveBar(main) {
+  const text = el('span', { class: 'am-bar-text' });
+  const save = el('button', { class: 'btn btn-primary btn-small', type: 'button', text: 'Save changes' });
+  const drop = smallBtn('Discard');
+  const msg = el('span', { class: 'am-bar-msg', role: 'status' });
+  const bar = el('div', { class: 'am-bar', role: 'region', 'aria-label': 'Unsaved changes' }, [el('i', { class: 'am-bar-dot', 'aria-hidden': 'true' }), text, msg, drop, save]);
+  const dirty = new Map();
+  function draw() {
+    const names = Array.from(dirty.values()).map(x => x.label);
+    bar.classList.toggle('show', names.length > 0);
+    text.textContent = names.length ? 'Not saved yet: ' + (names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(', ')) : '';
+  }
+  bar.mark = (key, label, saver) => { msg.textContent = ''; dirty.set(key, { label: label, saver: saver }); draw(); };
+  main.classList.add('has-bar');
+  bar.clear = key => { dirty.delete(key); draw(); };
+  bar.dirty = () => dirty.size > 0;
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    msg.className = 'am-bar-msg';
+    msg.textContent = 'Saving...';
+    const jobs = new Map();
+    const before = new Map(dirty);
+    dirty.forEach((x, key) => { if (!jobs.has(x.saver)) jobs.set(x.saver, []); jobs.get(x.saver).push(key); });
+    try {
+      for (const [saver, keys] of jobs) {
+        await saver(keys);
+        keys.forEach(k => { if (dirty.get(k) === before.get(k)) dirty.delete(k); });
+      }
+      msg.textContent = '';
+      draw();
+      flashSaved(main);
+    } catch (e) {
+      if (e.loggedOut) { UNSAVED = null; return showLogin(e.message, true); }
+      msg.className = 'am-bar-msg bad';
+      msg.textContent = e.message;
+      draw();
+    } finally {
+      save.disabled = false;
+    }
+  });
+  drop.addEventListener('click', () => { if (confirm('Throw away every change you have not saved?')) { UNSAVED = null; main.reload(); } });
+  main.appendChild(bar);
+  UNSAVED = () => bar.isConnected && dirty.size > 0;
+  return bar;
+}
+
+function flashSaved(main) {
+  const note = el('div', { class: 'am-saved', role: 'status', text: '✓ Saved. It works from the next message on.' });
+  main.appendChild(note);
+  setTimeout(() => note.classList.add('go'), 2200);
+  setTimeout(() => note.remove(), 2700);
+}
+
+function popMenu(button, build, cls) {
+  const box = el('div', { class: 'am-pop' + (cls ? ' ' + cls : ''), hidden: '' });
+  const wrap = el('span', { class: 'am-pop-wrap' }, [button, box]);
+  const guard = outsideGuard(wrap, () => set(false));
+  button.setAttribute('aria-expanded', 'false');
+  function set(open) {
+    if (open === !box.hidden) return;
+    if (open && OPEN_POP) OPEN_POP.close();
+    OPEN_POP = open ? wrap : null;
+    box.hidden = !open;
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const panel = wrap.closest('.dash-panel');
+    if (panel) panel.classList.toggle('am-top', open);
+    guard.off();
+    if (!open) return;
+    box.replaceChildren();
+    build(box, () => { set(false); button.focus(); });
+    guard.on();
+    const at = wrap.getBoundingClientRect();
+    box.style.marginLeft = Math.round(Math.max(12, Math.min(at.left, window.innerWidth - 12 - box.offsetWidth)) - at.left) + 'px';
+    box.classList.toggle('up', at.bottom + box.offsetHeight + 20 > window.innerHeight && at.top > box.offsetHeight + 80);
+    const first = box.querySelector('input, button, select');
+    if (first) first.focus({ preventScroll: true });
+  }
+  button.addEventListener('click', e => { e.stopPropagation(); set(box.hidden); });
+  box.addEventListener('click', e => e.stopPropagation());
+  wrap.close = () => set(false);
+  return wrap;
+}
+
+function amNumber(value, min, max, label, onChange) {
+  const input = el('input', { class: 'am-num', type: 'number', min: String(min), max: String(max), step: '1', inputmode: 'numeric', 'aria-label': label });
+  input.value = String(value);
+  const fit = () => { input.style.width = Math.max(2, input.value.length) + 1.6 + 'ch'; };
+  input.addEventListener('input', () => {
+    fit();
+    const n = parseInt(input.value, 10);
+    const ok = isFinite(n) && n >= min && n <= max;
+    input.classList.toggle('bad', !ok);
+    if (ok) onChange(n);
+  });
+  input.addEventListener('blur', () => {
+    let n = parseInt(input.value, 10);
+    if (!isFinite(n)) n = min;
+    n = Math.max(min, Math.min(max, n));
+    if (String(n) !== input.value) { input.value = String(n); onChange(n); }
+    input.classList.remove('bad');
+    fit();
+  });
+  fit();
+  return input;
+}
+
+function amSpan(seconds, opts, onChange) {
+  const units = AM_UNITS.filter(u => u[0] <= opts.max && u[0] >= (opts.least || 1));
+  let unit = units.slice().reverse().find(u => seconds && seconds % u[0] === 0) || units[0];
+  const wrap = el('span', { class: 'am-span' });
+  const pick = el('select', { class: 'am-unit', 'aria-label': opts.label + ' unit' });
+  if (opts.zero) pick.appendChild(el('option', { value: '0', text: opts.zero }));
+  units.forEach(u => pick.appendChild(el('option', { value: String(u[0]), text: u[1] })));
+  const names = n => Array.from(pick.options).forEach(o => { const u = units.find(x => String(x[0]) === o.value); if (u) o.textContent = n === 1 ? u[1].slice(0, -1) : u[1]; });
+  let number = null;
+  function draw() {
+    wrap.replaceChildren();
+    if (opts.zero && !seconds) { pick.value = '0'; wrap.append(pick); return; }
+    if (opts.lead) wrap.append(opts.lead + ' ');
+    const now = Math.max(1, Math.round(seconds / unit[0]));
+    number = amNumber(now, 1, Math.floor(opts.max / unit[0]), opts.label, n => { seconds = Math.max(opts.min || 1, n * unit[0]); names(n); onChange(seconds); });
+    names(now);
+    pick.value = String(unit[0]);
+    wrap.append(number, ' ', pick);
+  }
+  pick.addEventListener('change', () => {
+    const next = Number(pick.value);
+    if (!next) seconds = 0;
+    else {
+      const count = seconds ? Math.max(1, Math.round(seconds / unit[0])) : (opts.first || 5);
+      unit = units.find(u => u[0] === next);
+      seconds = Math.max(opts.min || 1, Math.min(opts.max, count * next));
+    }
+    onChange(seconds);
+    draw();
+    pick.focus();
+  });
+  draw();
+  return wrap;
+}
+
+function amMinutes(minutes, min, max, zero, label, onChange) {
+  return amSpan(minutes * 60, { min: Math.max(1, min) * 60, max: max * 60, least: 60, zero: zero, label: label, first: 10 }, s => onChange(Math.round(s / 60)));
+}
+
+function amState(value, onChange, label) {
+  const names = { off: 'Off', test: 'Test', on: 'On' };
+  const wrap = el('div', { class: 'am-state', role: 'radiogroup', 'aria-label': label });
+  function draw() {
+    wrap.dataset.mode = value;
+    wrap.replaceChildren.apply(wrap, Object.keys(names).map(k => {
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': k === value ? 'true' : 'false', class: k === value ? 'on' : '', text: names[k], title: { off: 'Nexus ignores this', test: 'Nexus writes down what it would do, but does nothing', on: 'Nexus acts on it' }[k] });
+      b.addEventListener('click', e => { e.stopPropagation(); if (k !== value) { value = k; draw(); onChange(k); wrap.querySelector('.on').focus(); } });
+      return b;
+    }));
+  }
+  wrap.set = v => { value = v; draw(); };
+  draw();
+  return wrap;
+}
+
+function amPicker(items, ids, onChange, placeholder, max, prefix) {
+  const names = {};
+  items.forEach(x => { names[x.id] = x.name; });
+  const chips = el('div', { class: 'chips' });
+  const sel = el('select', { class: 'search dash-select', 'aria-label': placeholder });
+  function draw() {
+    chips.replaceChildren.apply(chips, ids.map(id => chip((names[id] ? (prefix || '') + names[id] : 'Deleted'), () => { ids.splice(ids.indexOf(id), 1); draw(); onChange(); })));
+    if (!ids.length) chips.appendChild(el('span', { class: 'chip-none', text: 'None picked' }));
+    sel.replaceChildren(el('option', { value: '', text: ids.length >= max ? 'Up to ' + max : placeholder }));
+    items.filter(x => ids.indexOf(x.id) < 0).forEach(x => sel.appendChild(el('option', { value: x.id, text: (prefix || '') + x.name })));
+    sel.disabled = ids.length >= max;
+  }
+  sel.addEventListener('change', () => { if (sel.value) { ids.push(sel.value); draw(); onChange(); } });
+  draw();
+  return el('div', { class: 'picker' }, [chips, sel]);
+}
+
+function scopeText(scope, items, all, prefix) {
+  if (!scope.ids.length) return all;
+  const names = scope.ids.map(id => { const x = items.find(i => i.id === id); return x ? prefix + x.name : 'deleted'; });
+  const shown = names.slice(0, 2).join(', ') + (names.length > 2 ? ' +' + (names.length - 2) : '');
+  return (scope.mode === 'only' ? 'only ' : all + ' but ') + shown;
+}
+
+function amScope(scope, items, all, prefix, onChange, title) {
+  const button = el('button', { type: 'button', class: 'am-pill' });
+  const draw = () => { button.textContent = scopeText(scope, items, all, prefix); button.classList.toggle('set', scope.ids.length > 0); };
+  const wrap = popMenu(button, (box, close) => {
+    const mode = segmented([['except', 'Everywhere except'], ['only', 'Only in these']], scope.mode, title);
+    if (prefix === '@') mode.querySelectorAll('.seg-opt').forEach((b, i) => { b.textContent = ['Everyone except', 'Only these'][i]; });
+    mode.onpick = v => { scope.mode = v; draw(); onChange(); };
+    const done = smallBtn('Done');
+    done.addEventListener('click', close);
+    box.append(el('b', { class: 'am-pop-title', text: title }), mode, amPicker(items, scope.ids, () => { draw(); onChange(); }, prefix === '@' ? 'Add a role...' : 'Add a channel or category...', 50, prefix), done);
+  }, 'wide');
+  draw();
+  return wrap;
+}
+
+const AM_WHO = { all: 'for everyone', joined: 'people who joined in the last', account: 'accounts made in the last', roleless: 'people with no roles' };
+
+function amWho(who, onChange) {
+  const button = el('button', { type: 'button', class: 'am-pill' });
+  const draw = () => {
+    button.textContent = who.kind === 'joined' || who.kind === 'account' ? (who.kind === 'joined' ? 'joined in the last ' : 'account under ') + plural(who.days, 'day') : AM_WHO[who.kind];
+    button.classList.toggle('set', who.kind !== 'all');
+  };
+  const wrap = popMenu(button, (box, close) => {
+    const days = el('div', { class: 'am-row' });
+    const pick = select([{ id: 'all', name: 'Everyone' }, { id: 'joined', name: 'Newer members' }, { id: 'account', name: 'New Discord accounts' }, { id: 'roleless', name: 'People with no roles' }]);
+    pick.value = who.kind;
+    const show = () => {
+      days.replaceChildren();
+      if (who.kind === 'joined' || who.kind === 'account') {
+        if (!who.days) who.days = 7;
+        days.append(who.kind === 'joined' ? 'Joined in the last ' : 'Account made in the last ', amNumber(who.days, 1, 3650, 'Days', n => { who.days = n; draw(); onChange(); }), ' days');
+      }
+    };
+    pick.addEventListener('change', () => { who.kind = pick.value; show(); draw(); onChange(); });
+    show();
+    const done = smallBtn('Done');
+    done.addEventListener('click', close);
+    box.append(el('b', { class: 'am-pop-title', text: 'Who this is for' }), pick, days, done);
+  }, 'wide');
+  draw();
+  return wrap;
+}
+
+function amActionFields(action, info, ctx, onChange) {
+  const out = [];
+  info.fields.forEach(f => {
+    if (f.id === 'minutes') {
+      const zero = f.min === 0 ? { ban: 'for good', quarantine: 'until staff release them', addrole: 'for good', removerole: 'for good' }[action.do] || 'for good' : null;
+      out.push(el('span', { class: 'am-field' }, [zero && !action.minutes ? '' : 'for ', amMinutes(action.minutes, f.min, f.max, zero, info.name, n => { action.minutes = n; onChange(); })]));
+    } else if (f.id === 'days') {
+      out.push(el('span', { class: 'am-field' }, ['and delete ', amNumber(action.days, f.min, f.max, 'Days of messages', n => { action.days = n; onChange(); }), ' days of messages']));
+    } else if (f.id === 'points') {
+      const word = el('span', { text: action.points === 1 ? ' strike' : ' strikes' });
+      out.push(el('span', { class: 'am-field' }, [amNumber(action.points, f.min, f.max, 'Strikes', n => { action.points = n; word.textContent = n === 1 ? ' strike' : ' strikes'; onChange(); }), word]));
+    } else if (f.id === 'seconds') {
+      const reply = action.do === 'reply';
+      out.push(el('span', { class: 'am-field' }, [reply ? 'gone after ' : 'to ', amNumber(action.seconds, f.min, f.max, 'Seconds', n => { action.seconds = n; onChange(); }), ' seconds', reply ? el('small', { class: 'am-dim', text: ' (0 keeps it)' }) : '']));
+    } else if (f.kind === 'role') {
+      const sel = select(ctx.roles.filter(r => !r.managed).map(r => ({ id: r.id, name: '@' + r.name })), 'Pick a role...');
+      sel.classList.add('am-role');
+      sel.setAttribute('aria-label', info.name);
+      sel.value = action.role || '';
+      sel.addEventListener('change', () => { action.role = sel.value; onChange(); });
+      out.push(sel);
+    } else if (f.kind === 'text') {
+      const input = f.max > 100 ? el('textarea', { class: 'search am-text', rows: '1', maxlength: String(f.max) }) : el('input', { class: 'search am-text', type: 'text', maxlength: String(f.max) });
+      input.value = action.text || '';
+      input.setAttribute('aria-label', info.name + ' text');
+      input.placeholder = action.do === 'dm' ? 'Leave empty for the normal message, or write your own' : 'What should Nexus say?';
+      const grow = () => { if (f.max > 100) { input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight + 2) + 'px'; } };
+      input.addEventListener('input', () => { action.text = input.value; grow(); onChange(); });
+      requestAnimationFrame(grow);
+      out.push(input);
+    }
+  });
+  return out;
+}
+
+function amActions(list, ctx, onChange) {
+  const wrap = el('div', { class: 'am-wire' });
+  const known = {};
+  ctx.actions.forEach(a => { known[a.id] = a; });
+  function add(id) {
+    const info = known[id];
+    const action = { do: id };
+    info.fields.forEach(f => { action[f.id] = f.kind === 'role' ? '' : f.value; });
+    list.push(action);
+    draw();
+    onChange();
+  }
+  function draw() {
+    wrap.replaceChildren();
+    list.forEach((action, i) => {
+      const info = known[action.do];
+      if (!info) return;
+      const x = el('button', { type: 'button', class: 'am-x', 'aria-label': 'Remove ' + info.name, title: 'Remove', text: '×' });
+      x.addEventListener('click', () => { list.splice(i, 1); draw(); onChange(); });
+      const long = info.fields.some(f => f.kind === 'text');
+      wrap.appendChild(el('div', { class: 'am-node tone-' + info.tone + (long ? ' long' : '') }, [
+        el('span', { class: 'am-dot' }, [dIcon(AM_ACTION_ICONS[action.do] || 'bolt')]),
+        el('div', { class: 'am-node-body' }, [el('b', { text: action.do === 'strike' ? 'Give' : info.name, title: info.about })].concat(amActionFields(action, info, ctx, onChange))), x
+      ]));
+    });
+    const free = ctx.actions.filter(a => !list.some(x => x.do === a.id && !a.fields.some(f => f.kind === 'role')) && (ctx.ladder ? AM_LADDER_HIDE.indexOf(a.id) < 0 && !a.message : true) && (ctx.member ? !a.message : true));
+    const button = el('button', { type: 'button', class: 'am-add' + (list.length ? '' : ' need') }, [el('span', { class: 'am-dot plus', text: '+' }), el('span', { text: list.length ? 'And then...' : 'Pick what happens' })]);
+    button.disabled = list.length >= 8;
+    wrap.appendChild(popMenu(button, (box, close) => {
+      const find = textInput('', { placeholder: 'Find an action', 'aria-label': 'Find an action' });
+      const items = el('div', { class: 'am-menu' });
+      const show = () => {
+        const q = find.value.trim().toLowerCase();
+        items.replaceChildren.apply(items, free.filter(a => !q || (a.name + ' ' + a.about).toLowerCase().includes(q)).map(a => {
+          const b = el('button', { type: 'button', class: 'am-item tone-' + a.tone }, [el('span', { class: 'am-dot' }, [dIcon(AM_ACTION_ICONS[a.id] || 'bolt')]), el('span', {}, [el('b', { text: a.name }), el('small', { text: a.about })])]);
+          b.addEventListener('click', () => { close(); add(a.id); });
+          return b;
+        }));
+        if (!items.firstChild) items.appendChild(el('p', { class: 'srv-empty', text: 'Nothing matches that.' }));
+      };
+      find.addEventListener('input', show);
+      find.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = items.querySelector('button'); if (b) b.click(); } });
+      show();
+      box.append(find, items);
+    }, 'menu'));
+  }
+  draw();
+  return wrap;
+}
+
+function amUnitWord(spec, n) { return n === 1 ? spec.one || spec.unit : spec.unit; }
+function amSayWord(spec, n) { const say = AM_SAY[spec.id] || []; return say[1] ? (n === 1 ? say[1] : say[2]) : amUnitWord(spec, n); }
+
+function amSentence(cond, spec, onChange) {
+  if (spec.fixed) return [spec.sentence || 'someone does this'];
+  const word = el('span', { text: '' });
+  const number = amNumber(cond.n, spec.n[0], spec.n[1], spec.name + ' limit', n => { cond.n = n; word.textContent = amSayWord(spec, n); onChange(); });
+  word.textContent = amSayWord(spec, cond.n);
+  if (spec.percent) return [spec.percent + ' ', number, spec.tail || '% sure or more'];
+  if (spec.under) return ['the account is under ', number, ' days old'];
+  const out = spec.id === 'caps' ? ['a message is ', number, '% capitals or more'] : [(spec.lead || (AM_SAY[spec.id] || ['someone reaches'])[0]) + ' ', number, ' ', word];
+  if (spec.s) {
+    out.push(' ', amSpan(cond.s, { min: spec.s[0], max: spec.s[1], zero: spec.s[0] === 0 ? 'in one message' : null, lead: 'in', label: spec.name + ' time', first: 10 }, s => { cond.s = s; onChange(); }));
+  }
+  if (spec.per) {
+    const per = el('select', { class: 'am-unit', 'aria-label': 'Where to count' }, [el('option', { value: 'server', text: 'across the server' }), el('option', { value: 'channel', text: 'in one channel' })]);
+    per.value = cond.per || 'server';
+    per.addEventListener('change', () => { cond.per = per.value; onChange(); });
+    out.push(' ', per);
+  }
+  return out;
+}
+
+function amCondition(cond, spec, ctx, onChange, onRemove, onCopy) {
+  const kids = [el('span', { class: 'am-when', text: 'When' }), el('span', { class: 'am-say' }, amSentence(cond, spec, onChange))];
+  const extras = el('span', { class: 'am-extras' });
+  if (!ctx.simple) extras.append(amWho(cond.who, onChange));
+  if (!ctx.simple && ctx.places) extras.append(amScope(cond.channels, ctx.places, 'in every channel', '', onChange, 'Where this counts'));
+  const tools = el('span', { class: 'am-tools' });
+  if (onCopy) { const copy = el('button', { type: 'button', class: 'am-x', title: 'Copy this condition', 'aria-label': 'Copy this condition' }, [dIcon('copy')]); copy.addEventListener('click', onCopy); tools.append(copy); }
+  if (onRemove) { const x = el('button', { type: 'button', class: 'am-x', title: 'Remove this condition', 'aria-label': 'Remove this condition' }, [dIcon('trash')]); x.addEventListener('click', onRemove); tools.append(x); }
+  return el('div', { class: 'am-cond', 'data-cond': cond.id || '' }, [el('div', { class: 'am-head' }, kids.concat([extras, tools])), amActions(cond.actions, ctx, onChange)]);
+}
+
+function blankCondition(spec) {
+  const cond = { id: newId(), n: spec.start ? spec.start[0] : spec.n[0], s: spec.start && spec.s ? spec.start[1] : 0, who: { kind: 'all' }, channels: { mode: 'except', ids: [] }, actions: [] };
+  if (spec.per) cond.per = 'server';
+  return cond;
+}
+
+function amConditions(list, spec, ctx, cap, onChange) {
+  const wrap = el('div', { class: 'am-conds' });
+  function draw() {
+    wrap.replaceChildren();
+    list.forEach((cond, i) => {
+      const alone = spec.fixed && list.length === 1;
+      wrap.appendChild(amCondition(cond, spec, ctx, onChange, alone && ctx.keep ? null : () => { list.splice(i, 1); draw(); onChange(); },
+        spec.fixed ? null : () => { if (list.length < cap) { list.splice(i + 1, 0, Object.assign(copyOf(cond), { id: newId() })); draw(); onChange(); } }));
+    });
+    if (spec.fixed && list.length) return;
+    const add = el('button', { type: 'button', class: 'am-new' }, [el('span', { text: '+' }), el('span', { text: list.length ? 'Another condition' : 'Add a condition' }), el('small', { text: list.length + ' of ' + cap })]);
+    add.disabled = list.length >= cap;
+    add.addEventListener('click', () => {
+      const cond = blankCondition(spec);
+      const last = list[list.length - 1];
+      if (last && !spec.fixed) { cond.n = Math.min(spec.n[1], last.n * 2); cond.s = last.s; }
+      list.push(cond);
+      draw();
+      onChange();
+      const made = wrap.querySelector('[data-cond="' + cond.id + '"] .am-add');
+      if (made) made.focus({ preventScroll: true });
+    });
+    wrap.appendChild(add);
+  }
+  draw();
+  wrap.redraw = draw;
+  return wrap;
+}
+
+function healthNotes(notes) {
+  const box = el('div', { class: 'am-health' });
+  box.set = list => box.replaceChildren.apply(box, (list || []).map(t => el('div', { class: 'callout warn', text: t })));
+  box.set(notes);
+  return box;
+}
+
+function amChannelSelect(channels, value, placeholder, onChange, label) {
+  const sel = select(chanOptions(textChannels(channels)), placeholder);
+  sel.setAttribute('aria-label', label);
+  sel.value = value || '';
+  sel.addEventListener('change', () => onChange(sel.value || null));
+  return sel;
+}
+
+function amRoleSelect(roles, value, placeholder, onChange, label, plain) {
+  const sel = select(roles.filter(r => !plain || !r.managed).map(r => ({ id: r.id, name: '@' + r.name })), placeholder);
+  sel.setAttribute('aria-label', label);
+  sel.value = value || '';
+  sel.addEventListener('change', () => onChange(sel.value || null));
+  return sel;
+}
+
+function amSwitch(text, about, value, onChange) {
+  const t = toggle(text, value);
+  t.input.addEventListener('change', () => onChange(t.input.checked));
+  return el('div', { class: 'am-switch' }, [t, about ? el('p', { class: 'hint small', text: about }) : null].filter(Boolean));
+}
+
+function amLasted(s) { return s < 60 ? 'less than a minute' : fmtLeft(s); }
+
+function amTimeline(events) {
+  if (!events.length) return el('p', { class: 'hint small', text: 'Nothing was written down.' });
+  const start = events[0][0];
+  return el('ol', { class: 'am-time' }, events.map(e => {
+    const mine = /^Nexus: /.test(e[1]);
+    const gap = Math.max(0, e[0] - start);
+    return el('li', { class: mine ? 'by-nexus' : '' }, [el('time', { text: new Date(e[0] * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' }) }), el('span', { text: e[1].replace(/^Nexus: /, '') }), el('small', { text: '+' + (gap < 60 ? gap + 's' : Math.floor(gap / 60) + 'm ' + gap % 60 + 's') })]);
+  }));
+}
+
+const AM_FILTERS = [['all', 'All'], ['on', 'In use'], ['speed', 'Speed and floods'], ['message', 'Message shape'], ['list', 'Your lists']];
+const AM_PRESETS = [['relaxed', 'Relaxed', 'Only steps in when it gets really bad. Good for small groups of friends.'], ['balanced', 'Balanced', 'Stops floods, mass pings and risky files without getting in the way.'], ['strict', 'Strict', 'Low limits, no other server invites, no shouting. Good for big public servers.']];
+
 function buildAutomod(main, guild, data) {
-  const amPanel = section('a-am-filters', 'Filters', 'Each filter runs from 0 (off) to 10 (strictest). Changes take effect within a few seconds.');
-  if (data.lockdown) amPanel.appendChild(el('div', { class: 'callout warn', text: 'A raid lockdown is running right now. End it in Discord with -automod raidend.' }));
-  const sliders = {};
-  Object.keys(AUTOMOD_NAMES).filter(type => type in data.levels).forEach(type => {
-    const value = el('b', { class: 'level-value', text: data.levels[type] ? String(data.levels[type]) : 'Off' });
-    const range = el('input', { type: 'range', min: '0', max: '10', step: '1', 'aria-label': AUTOMOD_NAMES[type] });
-    range.value = data.levels[type];
-    range.addEventListener('input', () => { value.textContent = range.value === '0' ? 'Off' : range.value; });
-    sliders[type] = range;
-    amPanel.appendChild(el('div', { class: 'level-row' }, [el('span', { text: AUTOMOD_NAMES[type] }), range, value]));
-  });
-  const logSel = select(chanOptions(data.channels), 'No log channel');
-  logSel.value = data.log_channel || '';
-  const amSave = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save filters' });
-  const amMsg = status();
-  amSave.addEventListener('click', () => run(amSave, amMsg, () => send('PUT', guildPath(guild.id, '/automod'), {
-    levels: Object.fromEntries(Object.keys(sliders).map(type => [type, +sliders[type].value])),
-    log_channel: logSel.value || null
-  })));
-  amPanel.appendChild(el('label', { class: 'field-label', text: 'Where AutoMod posts what it did' }));
-  amPanel.appendChild(logSel);
-  amPanel.appendChild(el('div', { style: 'margin-top:14px' }, [amSave]));
-  amPanel.appendChild(amMsg);
-  main.appendChild(amPanel);
+  const bar = saveBar(main);
+  const S = data.sections;
+  const ctx = { actions: data.actions, roles: data.roles, places: data.channels.map(c => ({ id: c.id, name: placeName(c) })), data: data, guild: guild, bar: bar };
+  const lanes = {};
+  const put = (name, label) => bar.mark(name, label, saveSection);
+  async function saveSection(keys) {
+    for (const key of keys) {
+      const out = await send('PUT', guildPath(guild.id, '/automod/section/' + key), { rev: S[key].rev, data: S[key].data });
+      S[key].rev = out.rev;
+    }
+  }
+  async function saveRules(keys) {
+    const rules = {};
+    keys.forEach(k => { rules[k.slice(5)] = S.rules.data[k.slice(5)]; });
+    const out = await send('PUT', guildPath(guild.id, '/automod/rules'), { rev: S.rules.rev, rules: rules });
+    S.rules.rev = out.rev;
+  }
 
+  amTop(main, guild, data, ctx, lanes);
+  amRules(main, guild, data, ctx, lanes, id => bar.mark('rule:' + id, data.rules.find(r => r.id === id).name, saveRules));
+  amScam(main, data, ctx, () => put('scam', 'Scam Guard'));
+  amHacked(main, data, ctx, () => put('hacked', 'Compromised detector'));
+  amStrikes(main, guild, data, ctx, () => put('strikes', 'Strikes'));
   buildHoneypot(main, guild, data);
+  amLab(main, guild, data, ctx, lanes);
+  amSettings(main, guild, data, ctx, () => put('general', 'Settings'));
+  amActivity(main, guild, data);
+}
 
-  const wlPanel = section('a-am-whitelist', 'Whitelist', 'AutoMod filters ignore these roles and members completely. The honeypot has its own list above.');
-  const wlChips = el('div', { class: 'chips' });
-  const wlMsg = status();
-  let wl = data.whitelist.slice();
-  const wlRoleLimit = data.whitelist_role_limit || 25;
-  async function wlChange(id, kind, on, name) {
-    const out = await run(null, wlMsg, () => send('PUT', guildPath(guild.id, '/automod/whitelist'), { id: id, kind: kind, on: on }));
-    if (!out) return;
-    if (on) wl.push({ id: id, kind: kind, name: name || id });
-    else wl = wl.filter(x => x.id !== id);
-    drawWl();
+function amTop(main, guild, data, ctx, lanes) {
+  const S = data.sections;
+  const rules = Object.values(S.rules.data);
+  const on = rules.filter(r => r.mode === 'on').length;
+  const test = rules.filter(r => r.mode === 'test').length;
+  const word = m => ({ on: 'On', test: 'Test mode', off: 'Off' }[m] || 'Off');
+  const guards = [
+    ['Rules', on ? plural(on, 'rule') + ' on' + (test ? ', ' + test + ' in test' : '') : test ? test + ' in test mode' : 'None on yet', on ? 'on' : test ? 'test' : 'off', 'bolt', () => jumpTo('a-am-rules')],
+    ['Scam Guard', word(S.scam.data.mode), S.scam.data.mode, 'link', () => jumpTo('a-am-scam')],
+    ['Compromised detector', word(S.hacked.data.mode), S.hacked.data.mode, 'key', () => jumpTo('a-am-hacked')],
+    ['Impersonation guard', data.guards.guard === 'off' ? 'Off' : plural(data.guards.guarded, 'person', 'people') + ' protected', data.guards.guard, 'mask', () => main.go('profiles', 'a-pf-guard')],
+    ['Honeypot', data.honeypot.channel ? 'On' : 'Off', data.honeypot.channel ? 'on' : 'off', 'ghost', () => jumpTo('a-honeypot')],
+    ['Raid detector', word(data.guards.raids), data.guards.raids, 'siren', () => main.go('raids')],
+    ['Anti-nuke', word(data.guards.nuke), data.guards.nuke, 'flame', () => main.go('nuke')],
+    ['AI moderation', data.guards.ai ? 'On' : 'Off', data.guards.ai ? 'on' : 'off', 'ai', () => main.go('moderation', 'a-ai-mod')],
+    ['Image safety', data.guards.images ? 'On' : 'Off', data.guards.images ? 'on' : 'off', 'image', () => main.go('moderation', 'a-img-safety')],
+    ['Profile checks', data.guards.profiles ? plural(data.guards.profiles, 'check') + ' on' : 'Off', data.guards.profiles ? 'on' : 'off', 'idcard', () => main.go('profiles')]
+  ];
+  const line = el('div', { class: 'am-guards' }, guards.map(g => {
+    const b = el('button', { type: 'button', class: 'am-guard ' + g[2] }, [el('span', { class: 'am-orb' }, [dIcon(g[3])]), el('b', { text: g[0] }), el('small', { text: g[1] })]);
+    b.addEventListener('click', g[4]);
+    return b;
+  }));
+  const msg = status();
+  const cards = el('div', { class: 'am-presets' }, AM_PRESETS.map(p => {
+    const b = el('button', { type: 'button', class: 'am-preset' }, [el('b', { text: p[1] }), el('small', { text: p[2] })]);
+    b.addEventListener('click', async () => {
+      if (!leaveOk()) return;
+      const used = rules.some(r => r.mode !== 'off');
+      if (!confirm('Add the ' + p[1] + ' rules? ' + (used ? 'Rules you already set up stay exactly as they are.' : 'You can change every limit and action afterwards.'))) return;
+      const out = await run(b, msg, () => send('POST', guildPath(guild.id, '/automod/preset'), { preset: p[0] }), 'Added.');
+      if (out) main.reload();
+    });
+    return b;
+  }));
+  const fold = el('details', { class: 'fold' }, [el('summary', {}, [el('span', { text: 'Start from ready-made rules' }), el('small', { text: 'Fills in rules you have not touched. Yours stay as they are.' })]), el('div', { class: 'fold-body' }, [cards, msg])]);
+  if (!on && !test) fold.open = true;
+  main.appendChild(section('a-am-status', 'Your protection', 'Everything that guards this server, and whether it is on. Pick one to set it up.', [healthNotes(data.health), line, fold]));
+}
+
+function ruleSummary(rule, spec) {
+  if (spec.group === 'list') {
+    if (!rule.groups.length) return spec.about;
+    return rule.groups.map(g => g.name + ' (' + (g.kind === 'allow' ? 'only ' : '') + plural(g.entries.length, spec.noun) + ')').slice(0, 3).join(', ') + (rule.groups.length > 3 ? ' and more' : '');
   }
-  const wlRole = select([], 'Add a role...');
-  const wlUser = textInput('', { placeholder: 'Member user ID', inputmode: 'numeric' });
-  const wlAdd = el('button', { class: 'btn btn-outline', type: 'button', text: 'Add member' });
-  function drawWl() {
-    wlChips.replaceChildren();
-    wl.forEach(x => wlChips.appendChild(chip((x.kind === 'role' ? '@' : '') + x.name, () => wlChange(x.id, x.kind, false))));
-    if (!wl.length) wlChips.appendChild(el('span', { class: 'hint', text: 'Nobody is whitelisted.' }));
-    const roleFull = wl.filter(x => x.kind === 'role').length >= wlRoleLimit;
-    wlRole.replaceChildren(el('option', { value: '', text: roleFull ? 'Up to ' + wlRoleLimit + ' roles' : 'Add a role...' }));
-    wlRole.disabled = roleFull;
-    data.roles.filter(r => !wl.some(x => x.id === r.id)).forEach(r => wlRole.appendChild(el('option', { value: r.id, text: r.name })));
-  }
-  wlRole.addEventListener('change', () => {
-    const r = data.roles.find(x => x.id === wlRole.value);
-    if (r) wlChange(r.id, 'role', true, r.name);
+  if (!rule.conditions.length) return spec.about;
+  if (spec.fixed) return spec.about;
+  return rule.conditions.slice(0, 3).map(c => (spec.id === 'caps' ? c.n + '% capitals' : c.n + ' ' + amUnitWord(spec, c.n)) + (c.s ? ' in ' + spanWords(c.s) : '')).join('  ·  ');
+}
+
+function spanWords(s) {
+  const u = AM_UNITS.slice().reverse().find(x => s % x[0] === 0);
+  const n = s / u[0];
+  return n + ' ' + (n === 1 ? u[1].slice(0, -1) : u[1]);
+}
+
+function amRules(main, guild, data, ctx, lanes, mark) {
+  const panel = section('a-am-rules', 'Rules', 'Set your own limits and wire them to what should happen. A rule can have several conditions, so a small flood gets a notice and a big one gets a timeout. Test shows staff what would happen without doing it.');
+  const filter = segmented(AM_FILTERS, 'all', 'Which rules to show');
+  const list = el('div', { class: 'am-lanes' });
+  data.rules.forEach(spec => {
+    const rule = data.sections.rules.data[spec.id];
+    const lane = amLane(guild, rule, spec, ctx, data, () => mark(spec.id));
+    lanes[spec.id] = lane;
+    list.appendChild(lane);
   });
-  wlAdd.addEventListener('click', () => { if (wlUser.value.trim()) { wlChange(wlUser.value.trim(), 'member', true); wlUser.value = ''; } });
-  wlPanel.appendChild(wlChips);
-  wlPanel.appendChild(el('div', { class: 'dash-row', style: 'margin-top:10px' }, [wlRole, wlUser, wlAdd]));
-  wlPanel.appendChild(wlMsg);
-  drawWl();
-  main.appendChild(wlPanel);
+  const none = emptyRow('No rules here yet.');
+  function show() {
+    let seen = 0;
+    data.rules.forEach(spec => {
+      const rule = data.sections.rules.data[spec.id];
+      const ok = filter.value === 'all' || (filter.value === 'on' ? rule.mode !== 'off' : spec.group === filter.value);
+      lanes[spec.id].hidden = !ok;
+      if (ok) seen++;
+    });
+    none.hidden = seen > 0;
+  }
+  filter.onpick = show;
+  show();
+  panel.append(filter, list, none);
+  main.appendChild(panel);
+}
 
-  const lkPanel = section('a-am-links', 'Blocked links', 'Every link is allowed unless its site is on this list. Blocking a site also blocks its subdomains and every page on it. Use example.* to block it on every ending, or invites to block Discord invites.');
-  const lkChips = el('div', { class: 'chips' });
-  const lkMsg = status();
-  let links = (data.links || []).slice();
-  const lkLimit = data.links_limit || 75;
-  function drawLinks() {
-    lkChips.replaceChildren();
-    links.forEach(site => lkChips.appendChild(chip(site, () => lkChange(site, false))));
-    if (!links.length) lkChips.appendChild(el('span', { class: 'hint', text: 'Nothing is blocked. Every link is allowed.' }));
+function amLane(guild, rule, spec, ctx, data, onChange) {
+  const sum = el('small', { class: 'am-lane-sum' });
+  const count = el('span', { class: 'am-count' });
+  const state = amState(rule.mode, v => { rule.mode = v; draw(); if (v !== 'off' && !size()) open(true); onChange(); }, spec.name);
+  const head = el('div', { class: 'am-lane-head' });
+  const button = el('button', { type: 'button', class: 'am-lane-open', 'aria-expanded': 'false' }, [el('span', { class: 'am-orb' }, [dIcon(spec.icon)]), el('span', { class: 'am-lane-text' }, [el('b', { text: spec.name }), sum]), count, dIcon('caret', 'am-caret')]);
+  head.append(button, state);
+  const body = el('div', { class: 'am-lane-body', hidden: '' });
+  const lane = el('div', { class: 'am-lane', 'data-rule': spec.id }, [head, body]);
+  lane.turnOn = () => { if (rule.mode === 'off') { rule.mode = 'on'; state.set('on'); } };
+  let built = false;
+  const size = () => (spec.group === 'list' ? rule.groups.length : rule.conditions.length);
+  function changed() { draw(); onChange(); }
+  function draw() {
+    lane.dataset.mode = rule.mode;
+    sum.textContent = ruleSummary(rule, spec);
+    const n = size();
+    count.textContent = n ? n + (spec.group === 'list' ? (n === 1 ? ' list' : ' lists') : (n === 1 ? ' condition' : ' conditions')) : '';
+    lane.classList.toggle('idle', rule.mode !== 'off' && !n);
+    lane.classList.toggle('fresh', sum.textContent === spec.about);
   }
-  async function lkChange(site, on) {
-    const out = await run(null, lkMsg, () => send('PUT', guildPath(guild.id, '/automod/links'), { site: site, on: on }));
-    if (!out) return false;
-    links = Array.isArray(out.links) ? out.links : links;
-    drawLinks();
-    return true;
+  function build() {
+    built = true;
+    body.appendChild(el('p', { class: 'hint', text: spec.about }));
+    if (spec.group === 'list') { body.appendChild(amGroups(guild, rule, spec, ctx, data, changed)); return; }
+    const top = el('div', { class: 'am-row am-scope' }, ['Counts for ', amScope(rule.roles, data.roles, 'everyone', '@', changed, 'Who this rule is for'), ' in ', amScope(rule.channels, ctx.places, 'every channel', '', changed, 'Where this rule works')]);
+    body.appendChild(top);
+    spec.options.forEach(o => {
+      if (o.kind === 'flag') body.appendChild(amSwitch(o.label, null, rule.options[o.id], v => { rule.options[o.id] = v; changed(); }));
+      else body.appendChild(el('p', { class: 'am-row' }, [o.label + ' ', amNumber(rule.options[o.id], o.min, o.max, o.label, n => { rule.options[o.id] = n; changed(); })]));
+    });
+    if (spec.fixed) spec.sentence = 'someone posts one by accident';
+    body.appendChild(amConditions(rule.conditions, spec, Object.assign({}, ctx, { member: spec.event === 'member' }), data.limits.conditions, changed));
   }
-  const lkInput = textInput('', { placeholder: 'example.com', maxlength: '120', 'aria-label': 'Site to block' });
-  const lkAdd = el('button', { class: 'btn btn-outline', type: 'button', text: 'Block site' });
-  async function addSite() {
-    const site = lkInput.value.trim();
-    if (!site) return;
-    if (links.length >= lkLimit) { lkMsg.set('The list can hold ' + lkLimit + ' sites. Remove some first.', 'bad'); return; }
-    if (await lkChange(site, true)) lkInput.value = '';
+  function open(want) {
+    if (!built) build();
+    body.hidden = !want;
+    lane.classList.toggle('open', want);
+    button.setAttribute('aria-expanded', want ? 'true' : 'false');
   }
-  lkAdd.addEventListener('click', addSite);
-  lkInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSite(); } });
-  lkPanel.appendChild(lkChips);
-  lkPanel.appendChild(el('div', { class: 'dash-row', style: 'margin-top:10px' }, [lkInput, lkAdd]));
-  lkPanel.appendChild(lkMsg);
-  drawLinks();
-  main.appendChild(lkPanel);
+  button.addEventListener('click', () => open(body.hidden));
+  lane.openUp = () => open(true);
+  lane.pulse = kind => { lane.classList.remove('hit', 'miss'); void lane.offsetWidth; if (kind) lane.classList.add(kind); };
+  draw();
+  return lane;
+}
+
+function amGroups(guild, rule, spec, ctx, data, onChange) {
+  const wrap = el('div', { class: 'am-groups' });
+  const cap = data.limits.groups;
+  function draw() {
+    wrap.replaceChildren();
+    rule.groups.forEach((g, i) => wrap.appendChild(amGroup(guild, g, spec, ctx, data, onChange, () => {
+      if (g.entries.length && !confirm('Delete the list "' + g.name + '"?')) return;
+      rule.groups.splice(i, 1);
+      draw();
+      onChange();
+    })));
+    const add = el('button', { type: 'button', class: 'am-new' }, [el('span', { text: '+' }), el('span', { text: rule.groups.length ? 'Another list' : 'Make a list' }), el('small', { text: rule.groups.length + ' of ' + cap })]);
+    add.disabled = rule.groups.length >= cap;
+    add.addEventListener('click', () => {
+      const g = { id: newId(), name: { words: 'Blocked words', links: 'Blocked sites', invites: 'Other servers', filetypes: 'Risky files' }[spec.id] + (rule.groups.length ? ' ' + (rule.groups.length + 1) : ''), on: true, kind: spec.id === 'invites' ? 'allow' : 'block', roles: { mode: 'except', ids: [] }, channels: { mode: 'except', ids: [] }, conditions: [Object.assign(blankCondition(spec), { actions: [{ do: 'delete' }] })], entries: spec.id === 'filetypes' ? ['exe', 'scr', 'bat', 'cmd', 'msi', 'vbs', 'js', 'jar', 'ps1', 'lnk', 'apk'] : [] };
+      if (spec.id === 'words') Object.assign(g, { match: 'whole', tricks: true, names: false });
+      if (spec.id === 'invites') g.own = true;
+      rule.groups.push(g);
+      wrap.closest('.am-lane').turnOn();
+      draw();
+      onChange();
+    });
+    wrap.appendChild(add);
+  }
+  draw();
+  return wrap;
+}
+
+function amGroup(guild, g, spec, ctx, data, onChange, onDelete) {
+  const name = textInput(g.name, { maxlength: '40', 'aria-label': 'List name' });
+  name.classList.add('am-title');
+  name.addEventListener('input', () => { g.name = name.value; onChange(); });
+  const on = toggle('On', g.on);
+  on.input.addEventListener('change', () => { g.on = on.input.checked; box.classList.toggle('off', !g.on); onChange(); });
+  const del = el('button', { type: 'button', class: 'am-x', title: 'Delete this list', 'aria-label': 'Delete this list' }, [dIcon('trash')]);
+  del.addEventListener('click', onDelete);
+  const kids = [el('div', { class: 'am-group-head' }, [name, on, del])];
+  if (spec.id !== 'words') {
+    const words = { links: [['block', 'Block these sites'], ['allow', 'Block every link except these']], invites: [['allow', 'Block every server except these'], ['block', 'Only block these servers']], filetypes: [['block', 'Block these types'], ['allow', 'Block everything except these']] }[spec.id];
+    const kind = segmented(words, g.kind, 'What the list does');
+    kind.onpick = v => { g.kind = v; onChange(); };
+    kids.push(kind);
+  }
+  kids.push(spec.id === 'invites' ? amInvites(guild, g, onChange) : amEntries(g, spec, data, onChange));
+  if (spec.id === 'invites') kids.push(amSwitch("Always allow this server's own invites", null, g.own, v => { g.own = v; onChange(); }));
+  if (spec.id === 'links') kids.push(el('p', { class: 'hint small', text: 'A site covers its subdomains and every page. Use example.* for every ending, or example.com/page for one page.' }));
+  if (spec.id === 'words') {
+    const match = select(data.matches.map(m => ({ id: m.id, name: m.name + (m.id === 'regex' && data.tier !== 'pro' ? ' (Pro)' : '') })));
+    match.value = g.match;
+    match.setAttribute('aria-label', 'How words match');
+    match.addEventListener('change', () => { if (match.value === 'regex' && data.tier !== 'pro') { match.value = g.match; alert('Regex needs the Pro plan.'); return; } g.match = match.value; onChange(); });
+    kids.push(el('div', { class: 'am-group-opts' }, [field('How words match', match),
+      amSwitch('See through tricks', 'Catches fr33, f r e e, freeeee and letters from other alphabets.', g.tricks, v => { g.tricks = v; onChange(); }),
+      amSwitch('Check names too', 'Profile checks use this list for usernames and server tags.', g.names, v => { g.names = v; onChange(); })]));
+  }
+  kids.push(el('div', { class: 'am-row am-scope' }, ['Counts for ', amScope(g.roles, data.roles, 'everyone', '@', onChange, 'Who this list is for'), ' in ', amScope(g.channels, ctx.places, 'every channel', '', onChange, 'Where this list works')]));
+  kids.push(amConditions(g.conditions, spec, ctx, data.limits.conditions, onChange));
+  const box = el('div', { class: 'am-group' + (g.on ? '' : ' off') }, kids);
+  return box;
+}
+
+function amEntries(g, spec, data, onChange) {
+  const wrap = el('div', { class: 'am-entries' });
+  const cap = { words: data.limits.words, links: data.limits.links, tags: 100 }[spec.id] || 200;
+  const tidy = { links: t => t.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, ''), filetypes: t => t.toLowerCase().replace(/^[.*]+/, '') }[spec.id] || (t => t);
+  const input = textInput('', { maxlength: '4000', placeholder: { words: 'Type words or phrases, split with commas', links: 'example.com, example.*', filetypes: 'exe, zip', tags: 'The tag, like WOLF' }[spec.id], 'aria-label': 'Add to the list' });
+  const add = smallBtn('Add');
+  const asText = smallBtn('Edit as text');
+  const chips = el('div', { class: 'chips am-chips' });
+  const count = el('span', { class: 'count-hint' });
+  const area = el('textarea', { class: 'search', rows: '8', 'aria-label': 'The whole list, one per line', hidden: '' });
+  let all = false;
+  const clean = text => Array.from(new Set(text.split(/[\n,]+/).map(s => tidy(s.trim())).filter(Boolean)));
+  function draw() {
+    count.textContent = g.entries.length.toLocaleString() + ' in this list, ' + cap.toLocaleString() + ' allowed in total';
+    const shown = all ? g.entries : g.entries.slice(0, 60);
+    chips.replaceChildren.apply(chips, shown.map(e => chip(e, () => { g.entries = g.entries.filter(x => x !== e); draw(); onChange(); })));
+    if (!g.entries.length) chips.appendChild(el('span', { class: 'chip-none', text: 'Nothing in this list yet' }));
+    if (g.entries.length > shown.length) {
+      const more = smallBtn('Show all ' + g.entries.length);
+      more.addEventListener('click', () => { all = true; draw(); });
+      chips.appendChild(more);
+    }
+  }
+  function push() {
+    const fresh = clean(input.value).filter(x => g.entries.indexOf(x) < 0);
+    if (!fresh.length) { input.value = ''; return; }
+    g.entries = g.entries.concat(fresh);
+    input.value = '';
+    draw();
+    onChange();
+  }
+  add.addEventListener('click', push);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); push(); } });
+  asText.addEventListener('click', () => {
+    const opening = area.hidden;
+    if (opening) area.value = g.entries.join('\n');
+    else { g.entries = Array.from(new Set(area.value.split('\n').map(s => tidy(s.trim())).filter(Boolean))); draw(); onChange(); }
+    area.hidden = !opening;
+    chips.hidden = opening;
+    input.disabled = opening;
+    add.disabled = opening;
+    asText.textContent = opening ? 'Done' : 'Edit as text';
+  });
+  draw();
+  wrap.append(el('div', { class: 'dash-row' }, [input, add, asText]), chips, area, count);
+  return wrap;
+}
+
+function amInvites(guild, g, onChange) {
+  const chips = el('div', { class: 'chips am-chips' });
+  const input = textInput('', { maxlength: '200', placeholder: 'discord.gg/...', 'aria-label': 'Invite to a server' });
+  const add = smallBtn('Add server');
+  const msg = status();
+  function draw() {
+    chips.replaceChildren.apply(chips, g.entries.map(e => chip(e.name, () => { g.entries = g.entries.filter(x => x.id !== e.id); draw(); onChange(); })));
+    if (!g.entries.length) chips.appendChild(el('span', { class: 'chip-none', text: 'No servers picked' }));
+  }
+  async function push() {
+    if (!input.value.trim()) return;
+    const out = await run(add, msg, () => send('POST', guildPath(guild.id, '/automod/invite'), { invite: input.value.trim() }), ' ');
+    if (!out) return;
+    msg.set('');
+    input.value = '';
+    if (!g.entries.some(e => e.id === out.id)) { g.entries.push(out); draw(); onChange(); }
+  }
+  add.addEventListener('click', push);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); push(); } });
+  draw();
+  return el('div', { class: 'am-entries' }, [el('div', { class: 'dash-row' }, [input, add]), msg, chips]);
+}
+
+function amScam(main, data, ctx, mark) {
+  const d = data.sections.scam.data;
+  const state = amState(d.mode, v => { d.mode = v; mark(); }, 'Scam Guard');
+  const spec = { id: 'scam', name: 'Scam Guard', unit: 'out of 100 or more', n: [10, 100], start: [50, 0], lead: 'the scam risk is' };
+  const layers = el('div', { class: 'am-layers' }, data.layers.map(l => amSwitch(l.name, l.about, d.layers[l.id], v => { d.layers[l.id] = v; mark(); })));
+  const sites = amEntries({ get entries() { return d.trusted; }, set entries(v) { d.trusted = v; } }, { id: 'links' }, { limits: { links: 200 } }, mark);
+  const feed = data.feed.count ? data.feed.count.toLocaleString() + ' known scam sites, updated ' + fmtWhen(data.feed.updated) + '.' : 'The scam list is still downloading.';
+  main.appendChild(section('a-am-scam', 'Scam Guard', 'Gives every link and message a risk from 0 to 100 and tells you why. Staff and skipped roles are checked too, because hacked accounts are often trusted ones.', [
+    el('div', { class: 'am-row' }, [state, el('span', { class: 'hint small', text: feed })]), layers,
+    el('h4', { class: 'tk-sub', text: 'What happens' }), el('p', { class: 'hint small', text: 'The highest condition that fits is the one Nexus uses.' }),
+    amConditions(d.conditions, spec, ctx, data.limits.conditions, mark),
+    el('p', { class: 'am-row' }, ["Also delete the same link from their last ", amNumber(d.sweep, 0, 60, 'Minutes to look back', n => { d.sweep = n; mark(); }), ' minutes, in every channel']),
+    amSwitch('Skip the people and channels your rules skip', 'Best left off. A hacked moderator can do the most damage.', d.skip_exempt, v => { d.skip_exempt = v; mark(); }),
+    el('h4', { class: 'tk-sub', text: 'Sites you trust' }), sites
+  ]));
+}
+
+function amAiLine(main, info, name) {
+  if (info.plan.locked) return el('span');
+  if (!info.ready) return el('div', { class: 'callout warn', text: 'AI is not set up on Nexus right now, so this part is paused.' });
+  const change = smallBtn('Change model');
+  change.addEventListener('click', () => main.go('ai'));
+  return el('div', { class: 'am-model' }, [el('span', { class: 'ai-chip', text: info.model }), info.effort ? el('small', { text: 'Effort: ' + info.effort }) : el('span'), change, el('span', { class: 'am-model-use', text: aiTokens(info.used) + ' tokens used today by ' + name + ', ' + aiTokens(info.usage.left) + ' left for everything' })]);
+}
+
+function amHacked(main, data, ctx, mark) {
+  const d = data.sections.hacked.data;
+  const info = data.hacked_ai;
+  const spec = { id: 'hacked', name: 'Compromised detector', unit: 'out of 100 or more', n: [30, 100], start: [60, 0], lead: 'the risk that an account was hacked is' };
+  const signs = el('div', { class: 'am-layers' }, data.signs.map(l => amSwitch(l.name, l.about, d.signs[l.id], v => { d.signs[l.id] = v; mark(); })));
+  main.appendChild(section('a-am-hacked', 'Compromised detector', 'Spots members whose account was hacked, like someone who suddenly posts a MrBeast giveaway everywhere. It adds up the signs, removes the posts, and keeps the account quiet until staff let it back in.', [
+    el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Compromised detector'), el('span', { class: 'hint small', text: 'If Scam Guard catches the same message, you get one log entry, not two.' })]), signs,
+    amAiLine(main, info, 'this detector'),
+    info.plan.locked ? el('p', { class: 'hint small', text: 'On Plus and Pro, AI also reads new scam pictures. Everything else here is free.' }) : el('p', { class: 'am-row' }, ['AI may use up to ', amNumber(d.budget, 5, 100, 'Share of tokens', n => { d.budget = n; mark(); }), "% of this server's daily tokens to read suspicious pictures"]),
+    el('h4', { class: 'tk-sub', text: 'What happens' }), el('p', { class: 'hint small', text: 'The highest condition that fits is used. If only the AI is sure, Nexus holds the account instead of kicking or banning it.' }),
+    amConditions(d.conditions, spec, ctx, data.limits.conditions, mark),
+    el('p', { class: 'am-row' }, ['Also delete the same thing from their last ', amNumber(d.sweep, 0, 60, 'Minutes to look back', n => { d.sweep = n; mark(); }), ' minutes, in every channel']),
+    el('p', { class: 'am-row' }, ['Only check people who have been here for at least ', amNumber(d.days, 0, 365, 'Days in the server', n => { d.days = n; mark(); }), ' days. Brand new members are more likely spammers, and Scam Guard handles those']),
+    amSwitch('Skip the people and channels your rules skip', 'Best left off. A hacked moderator can do the most damage.', d.skip_exempt, v => { d.skip_exempt = v; mark(); })
+  ]));
+}
+
+function amPeople(guild, ids, known, cap, empty, suggest, mark) {
+  const list = el('div', { class: 'am-people' });
+  const tips = el('div', { class: 'am-suggest' });
+  const input = textInput('', { maxlength: '100', placeholder: 'Username or user ID', 'aria-label': 'Add a person' });
+  const add = smallBtn('Add');
+  const msg = status();
+  function put(p) {
+    known[p.id] = p;
+    if (ids.indexOf(p.id) < 0 && ids.length < cap) { ids.push(p.id); mark(); }
+    draw();
+  }
+  function draw() {
+    list.replaceChildren.apply(list, ids.map(id => {
+      const p = known[id] || { name: 'Not in this server' };
+      const x = el('button', { type: 'button', class: 'am-x', 'aria-label': 'Remove ' + p.name, text: '×' });
+      x.addEventListener('click', () => { ids.splice(ids.indexOf(id), 1); draw(); mark(); });
+      return el('span', { class: 'am-person' + (p.user ? '' : ' gone') }, [el('i', { 'aria-hidden': 'true', text: (Array.from(p.name)[0] || '?').toUpperCase() }), el('span', {}, [el('b', { text: p.name }), el('small', { text: p.user || id })]), x]);
+    }));
+    if (!ids.length) list.appendChild(el('span', { class: 'chip-none', text: empty }));
+    const free = (suggest || []).filter(p => ids.indexOf(p.id) < 0);
+    tips.replaceChildren.apply(tips, free.length ? [el('span', { text: 'Your staff:' })].concat(free.map(p => { const b = smallBtn('+ ' + p.name); b.addEventListener('click', () => put(p)); return b; })) : []);
+    input.disabled = add.disabled = ids.length >= cap;
+  }
+  async function find() {
+    if (!input.value.trim()) return;
+    const p = await run(add, msg, () => send('POST', guildPath(guild.id, '/profiles/find'), { user: input.value.trim() }), ' ');
+    if (!p) return;
+    msg.set('');
+    input.value = '';
+    put(p);
+  }
+  add.addEventListener('click', find);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); find(); } });
+  draw();
+  return el('div', {}, [list, el('div', { class: 'dash-row' }, [input, add]), msg, tips]);
+}
+
+function amGuard(main, guild, data, bar) {
+  const G = data.guard;
+  const d = G.data;
+  const mark = () => bar.mark('guard', 'Impersonation guard', async () => { const out = await send('PUT', guildPath(guild.id, '/profiles/guard'), { rev: G.rev, data: d }); G.rev = out.rev; });
+  const known = {};
+  G.people.concat(G.suggest).forEach(p => { known[p.id] = p; });
+  const locked = G.ai.plan.locked;
+  const parts = el('div', { class: 'am-layers' }, G.parts.map(p => {
+    const row = amSwitch(p.name, p.about, d.parts[p.id], v => { d.parts[p.id] = v; mark(); });
+    if (p.paid && locked) {
+      row.classList.add('locked');
+      row.querySelector('input').disabled = true;
+      row.querySelector('.dash-toggle').appendChild(el('span', { class: 'gtag am-paid', text: 'Plus' }));
+    }
+    return row;
+  }));
+  const spec = { id: 'guard', name: 'Impersonation guard', n: G.n, start: [70, 0], percent: 'someone looks', tail: '% like a protected person or more' };
+  const ctx = { actions: data.actions, roles: data.roles, member: true };
+  main.appendChild(section('a-pf-guard', 'Impersonation guard', 'Pick the people others like to copy, such as you and your staff. Nexus compares everyone else with them and scores how alike they are.', [
+    el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Impersonation guard'), el('span', { class: 'hint small', text: 'Test mode tells staff who it would flag, without touching anyone.' })]),
+    el('h4', { class: 'tk-sub', text: 'People to protect' }), amPeople(guild, d.people, known, G.most, 'Nobody yet. Add someone to start.', G.suggest, mark),
+    el('h4', { class: 'tk-sub', text: 'What it compares' }), parts,
+    el('p', { class: 'hint small', text: 'Discord does not let any bot read bios, so Nexus can not compare those.' }),
+    G.status_ready ? el('span') : el('div', { class: 'callout', text: 'Status text is not compared yet. Nexus still needs Presence Intent from Discord, and starts by itself once it has it.' }),
+    amAiLine(main, G.ai, 'this guard'),
+    locked ? planLock('Comparing pictures', G.ai.plan, 'Finds copied profile pictures and banners, even edited ones, with the help of AI. Names and status text are free.') : el('p', { class: 'am-row' }, ['AI may use up to ', amNumber(d.budget, 5, 100, 'Share of tokens', n => { d.budget = n; mark(); }), "% of this server's daily tokens. Exact copies are found without it"]),
+    el('h4', { class: 'tk-sub', text: 'What happens' }), el('p', { class: 'hint small', text: 'The same name alone is 75%, because two people can share a name. Swapped letters, a new account or a copied picture push it higher.' }),
+    amConditions(d.conditions, spec, ctx, data.conditions, mark),
+    el('div', { class: 'am-row' }, [amSwitch('When someone joins', null, d.join, v => { d.join = v; mark(); }), amSwitch('When someone changes their profile', null, d.change, v => { d.change = v; mark(); })]),
+    el('h4', { class: 'tk-sub', text: 'People who may look alike' }), el('p', { class: 'hint small', text: 'For second accounts and people who really share a name. If staff undo or release someone, or press Looks fine, Nexus adds them here.' }),
+    amPeople(guild, d.allowed, known, G.most_allowed, 'Nobody', null, mark)
+  ]));
+}
+
+function amStrikes(main, guild, data, ctx, mark) {
+  const d = data.sections.strikes.data;
+  const track = el('div', { class: 'am-ladder' });
+  const inner = Object.assign({}, ctx, { ladder: true });
+  function draw() {
+    track.replaceChildren();
+    d.steps.sort((a, b) => a.n - b.n).forEach((step, i) => {
+      const x = el('button', { type: 'button', class: 'am-x', title: 'Remove this step', 'aria-label': 'Remove this step' }, [dIcon('trash')]);
+      x.addEventListener('click', () => { d.steps.splice(i, 1); draw(); mark(); });
+      const num = amNumber(step.n, 1, 500, 'Strikes for this step', n => { step.n = n; mark(); });
+      num.addEventListener('blur', () => { const at = d.steps.map(s => s.n).join(); if (at !== d.steps.map(s => s.n).slice().sort((a, b) => a - b).join()) draw(); });
+      track.appendChild(el('div', { class: 'am-step', style: '--i:' + i }, [el('div', { class: 'am-step-top' }, [el('span', { class: 'am-orb' }, [num]), el('b', { text: step.n === 1 ? 'strike' : 'strikes' }), x]), amActions(step.actions, inner, mark)]));
+    });
+    if (d.steps.length < 12) {
+      const add = el('button', { type: 'button', class: 'am-new tall' }, [el('span', { text: '+' }), el('span', { text: 'Add a step' })]);
+      add.addEventListener('click', () => { const last = d.steps[d.steps.length - 1]; d.steps.push({ id: newId(), n: last ? last.n + 5 : 3, actions: [] }); draw(); mark(); });
+      track.appendChild(add);
+    }
+  }
+  draw();
+  const board = el('div', {});
+  function people(rows) {
+    if (!rows.length) { board.replaceChildren(emptyRow('Nobody has strikes right now.')); return; }
+    board.replaceChildren(el('div', { class: 'tk-table-wrap' }, [el('table', { class: 'tk-table' }, [el('thead', {}, [el('tr', {}, ['Member', 'Strikes', 'Last one', ''].map(t => el('th', { text: t })))]), el('tbody', {}, rows.map(p => {
+      const clear = smallBtn('Clear');
+      clear.setAttribute('aria-label', 'Clear the strikes of ' + p.name);
+      clear.addEventListener('click', async () => { const out = await run(clear, msg, () => send('POST', guildPath(guild.id, '/automod/strikes/clear'), { user: p.id }), 'Cleared.'); if (out) people(out.strikes); });
+      return el('tr', {}, [el('td', { text: p.name }), el('td', { text: String(p.total) }), el('td', { text: fmtDay(p.last) }), el('td', {}, [clear])]);
+    }))])]));
+  }
+  const msg = status();
+  people(data.strikes);
+  const days = amSpan(d.days * 86400, { min: 86400, max: 3650 * 86400, least: 86400, zero: 'never', label: 'How long strikes last', lead: 'after', first: 30 }, s => { d.days = Math.round(s / 86400); mark(); });
+  main.appendChild(section('a-am-strikes', 'Strikes', 'Small things add up. Give strikes in any rule, and this ladder decides what happens when someone reaches a step.', [
+    el('p', { class: 'am-row' }, ['Strikes go away ', days]), track, el('h4', { class: 'tk-sub', text: 'Who has strikes' }), board, msg
+  ]));
+}
+
+function amLab(main, guild, data, ctx, lanes) {
+  const text = el('textarea', { class: 'search', rows: '3', maxlength: '2000', placeholder: 'Type or paste a message, like: fr33 n1tr0 https://dlscord-gift.com', 'aria-label': 'Message to test' });
+  const go = el('button', { class: 'btn btn-primary', type: 'button', text: 'Test it' });
+  const out = el('div', { class: 'am-result', 'aria-live': 'polite' });
+  const live = () => { const r = {}; Object.keys(data.sections.rules.data).forEach(k => { if (data.sections.rules.data[k].mode !== 'off') r[k] = data.sections.rules.data[k]; }); return r; };
+  go.addEventListener('click', async () => {
+    if (!text.value.trim()) { text.focus(); return; }
+    go.disabled = true;
+    try {
+      const res = await send('POST', guildPath(guild.id, '/automod/test'), { text: text.value, rules: live() });
+      Object.keys(lanes).forEach(k => lanes[k].pulse(res.hits.some(h => h.rule === k) ? 'hit' : null));
+      const names = {};
+      data.actions.forEach(a => { names[a.id] = a.short; });
+      const rows = res.hits.map(h => el('div', { class: 'am-hit' }, [el('b', { text: h.name }), el('span', { text: h.detail }), el('span', { class: 'am-hit-acts' }, h.actions.map(a => el('span', { class: 'gtag', text: names[a] || a })))]));
+      const risk = res.scam.score;
+      const meter = el('div', { class: 'am-risk' + (risk >= 80 ? ' high' : risk >= 50 ? ' mid' : '') }, [el('span', { class: 'am-risk-top' }, [el('b', { text: 'Scam risk' }), el('span', { text: risk + ' out of 100' })]), el('span', { class: 'meter', role: 'img', 'aria-label': 'Scam risk ' + risk + ' out of 100' }, [el('i', { style: 'width:' + risk + '%' })])].concat(res.scam.reasons.map(r => el('small', { text: r }))));
+      out.replaceChildren.apply(out, (rows.length ? rows : [el('p', { class: 'hint', text: 'No rule catches this one.' })]).concat([meter]));
+    } catch (e) {
+      if (e.loggedOut) return showLogin(e.message, true);
+      out.replaceChildren(el('p', { class: 'dash-msg bad', text: e.message }));
+    } finally { go.disabled = false; }
+  });
+  main.appendChild(section('a-am-lab', 'Test lab', 'Type a message and see what would happen. This uses what you see on this page, even if you have not saved it.', [text, el('div', { class: 'form-actions' }, [go]), out]));
+}
+
+function amBars(rows) {
+  const max = Math.max.apply(null, rows.map(r => r[1]).concat([1]));
+  return el('div', { class: 'am-bars' }, rows.map(r => el('div', { class: 'am-barrow', title: r[0] + ': ' + r[1].toLocaleString() + (r[2] ? ', ' + r[2] + ' undone' : '') }, [el('span', { text: r[0] }), el('span', { class: 'am-track' }, [el('i', { style: 'width:' + Math.max(1.5, r[1] / max * 100) + '%' })]), el('b', { text: r[1].toLocaleString() })])));
+}
+
+function amSettings(main, guild, data, ctx, mark) {
+  const d = data.sections.general.data;
+  const msg = status();
+  const log = amChannelSelect(data.channels, data.log_channel, 'No log channel', async v => { const out = await run(null, msg, () => send('PUT', guildPath(guild.id, '/automod/log'), { channel: v })); if (out) data.log_channel = v; }, 'Log channel');
+  const report = amChannelSelect(data.channels, d.report_channel, 'Same as the log channel', v => { d.report_channel = v; mark(); }, 'Report channel');
+  const ping = amRoleSelect(data.roles, d.report_role, 'Nobody', v => { d.report_role = v; mark(); }, 'Role to ping for reports');
+  const jail = amRoleSelect(data.roles, d.quarantine_role, 'Not set', v => { d.quarantine_role = v; make.hidden = !!v; mark(); }, 'Quarantine role', true);
+  const make = smallBtn('Make one for me');
+  make.hidden = !!d.quarantine_role;
+  make.addEventListener('click', async () => {
+    if (!confirm('Nexus makes a Quarantine role and a #quarantine channel, then hides every other channel from that role. Go ahead?')) return;
+    const out = await run(make, msg, () => send('POST', guildPath(guild.id, '/automod/quarantine')), 'Done. Nexus is hiding your channels from the new role now.');
+    if (!out) return;
+    data.roles.push({ id: out.role.id, name: out.role.name, managed: false });
+    jail.appendChild(el('option', { value: out.role.id, text: '@' + out.role.name }));
+    jail.value = out.role.id;
+    d.quarantine_role = out.role.id;
+    data.sections.general.rev = out.rev;
+    make.hidden = true;
+  });
+
+  const chips = el('div', { class: 'chips' });
+  const skipMsg = status();
+  let skip = data.exempt.slice();
+  async function change(id, kind, on) {
+    const out = await run(null, skipMsg, () => send('PUT', guildPath(guild.id, '/automod/exempt'), { id: id, kind: kind, on: on }));
+    if (out) { skip = out.exempt; draw(); }
+  }
+  const role = select([], 'Add a role...');
+  const chan = select([], 'Add a channel or category...');
+  const who = textInput('', { placeholder: 'Member user ID', inputmode: 'numeric', 'aria-label': 'Member user ID' });
+  const addWho = smallBtn('Add member');
+  function draw() {
+    chips.replaceChildren.apply(chips, skip.map(x => chip((x.kind === 'role' ? '@' : x.kind === 'channel' ? '#' : '') + x.name, () => change(x.id, x.kind, false))));
+    if (!skip.length) chips.appendChild(el('span', { class: 'chip-none', text: 'Nobody extra is skipped' }));
+    role.replaceChildren(el('option', { value: '', text: 'Add a role...' }));
+    data.roles.filter(r => !skip.some(x => x.id === r.id)).forEach(r => role.appendChild(el('option', { value: r.id, text: '@' + r.name })));
+    chan.replaceChildren(el('option', { value: '', text: 'Add a channel or category...' }));
+    ctx.places.filter(c => !skip.some(x => x.id === c.id)).forEach(c => chan.appendChild(el('option', { value: c.id, text: c.name })));
+  }
+  role.addEventListener('change', () => { if (role.value) change(role.value, 'role', true); });
+  chan.addEventListener('change', () => { if (chan.value) change(chan.value, 'channel', true); });
+  addWho.addEventListener('click', () => { if (who.value.trim()) { change(who.value.trim(), 'member', true); who.value = ''; } });
+  draw();
+
+  main.appendChild(section('a-am-skip', 'Who is skipped, and where things go', null, [
+    amSwitch('Skip staff', 'People who can manage messages, manage the server, or time members out. Scam Guard still checks them.', d.skip_staff, v => { d.skip_staff = v; mark(); }),
+    el('p', { class: 'field-label', text: 'Also skip' }), chips, el('div', { class: 'dash-row' }, [role, chan, who, addWho]), skipMsg,
+    el('h4', { class: 'tk-sub', text: 'Where Nexus writes' }),
+    el('div', { class: 'dash-grid' }, [field('Log: everything AutoMod does', log), field('Reports: what staff should look at', report), field('Ping this role for reports', ping)]),
+    amSwitch('Show the message in the log', 'Turn this off if your log channel should not repeat what people said.', d.show_text, v => { d.show_text = v; mark(); }),
+    el('h4', { class: 'tk-sub', text: 'Quarantine and safety' }),
+    el('div', { class: 'dash-grid' }, [el('div', { class: 'dash-field' }, [el('label', { class: 'field-label', text: 'Quarantine role' }), el('div', { class: 'dash-row' }, [jail, make])])]),
+    el('p', { class: 'am-row' }, ['Never punish more than ', amNumber(d.max_actions, 1, 200, 'Safety limit', n => { d.max_actions = n; mark(); }), ' people a minute. After that Nexus only deletes messages and tells staff.']), msg
+  ]));
+}
+
+function amActivity(main, guild, data) {
+  const seg = segmented([['7', '7 days'], ['30', '30 days'], ['90', '90 days']], '30', 'How far back');
+  const body = el('div', {}, [el('p', { class: 'hint', text: 'Loading...' })]);
+  const msg = status();
+  const held = el('div', {});
+  function drawHeld(rows) {
+    if (!rows.length) { held.replaceChildren(); return; }
+    held.replaceChildren(el('h4', { class: 'tk-sub', text: 'In quarantine' }), el('div', { class: 'case-list' }, rows.map(p => {
+      const free = smallBtn('Release');
+      free.addEventListener('click', async () => { const out = await run(free, msg, () => send('POST', guildPath(guild.id, '/automod/release'), { user: p.id }), 'Released.'); if (out) drawHeld(out.held); });
+      return el('div', { class: 'case-row' }, [el('div', { class: 'case-head' }, [el('b', { text: p.name }), el('span', { class: 'gtag', text: p.why }), el('span', { class: 'case-when', text: fmtWhen(p.at) }), free])]);
+    })));
+  }
+  drawHeld(data.held);
+  async function load() {
+    let d;
+    try { d = await dashFetch(guildPath(guild.id, '/automod/activity?days=' + seg.value)); } catch (e) { if (e.loggedOut) return showLogin(e.message, true); body.replaceChildren(el('p', { class: 'dash-msg bad', text: e.message })); return; }
+    const total = d.rules.reduce((n, r) => n + r.hits, 0);
+    if (!total && !d.recent.length) { body.replaceChildren(el('div', { class: 'empty-card', text: 'AutoMod has not had to do anything yet.' })); return; }
+    const max = Math.max.apply(null, d.series.concat([1]));
+    const chart = el('div', { class: 'bars', role: 'img', 'aria-label': total + ' in the last ' + d.days + ' days' }, d.series.map((v, i) => el('span', { class: 'bar', title: fmtDay(d.now - (d.series.length - 1 - i) * 86400) + ': ' + v, style: 'height:' + Math.max(2, Math.round(v / max * 100)) + '%' })));
+    const names = {};
+    data.actions.forEach(a => { names[a.id] = a.short; });
+    const kids = d.advice.map(a => el('div', { class: 'callout', text: a.text }));
+    kids.push(el('p', { class: 'am-big' }, ['Nexus stepped in ', el('b', { text: total.toLocaleString() }), total === 1 ? ' time.' : ' times.']), chart, el('div', { class: 'bars-axis' }, [el('span', { text: d.days + ' days ago' }), el('span', { text: 'Today' })]), amBars(d.rules.map(r => [r.name, r.hits, r.undone])), el('h4', { class: 'tk-sub', text: 'Latest' }));
+    kids.push(el('div', { class: 'case-list' }, d.recent.map(r => el('div', { class: 'case-row' + (r.undone ? ' undone' : '') }, [
+      el('div', { class: 'case-head' }, [el('span', { class: 'case-type', text: r.rule }), el('b', { class: 'log-who', text: r.name }), r.undone ? el('span', { class: 'gtag ok', text: 'Undone' }) : el('span'), el('span', { class: 'case-when', text: fmtWhen(r.at) })]),
+      el('p', { text: r.detail }), r.did.length ? el('p', { class: 'case-dur', text: r.did.map(x => names[x] || x).join(', ') + (r.case ? ' · Case ' + r.case : '') }) : el('span')
+    ]))));
+    body.replaceChildren.apply(body, kids);
+  }
+  seg.onpick = load;
+  main.appendChild(section('a-am-activity', 'Activity', 'What AutoMod did, and how often staff undid it. Messages themselves are never kept.', [seg, msg, held, body]));
+  load();
+}
+
+const RD_TEXT = { calm: 'Nothing unusual.', watch: 'Something looks odd. Nexus is watching closely.', guard: 'This looks like a raid starting.', lockdown: 'Under attack. The server is locked down.' };
+
+function buildRaids(main, guild, data) {
+  const bar = saveBar(main);
+  const d = data.data;
+  const health = healthNotes(data.health);
+  const mark = () => bar.mark('raids', 'Raid detector', async () => {
+    const out = await send('PUT', guildPath(guild.id, '/raids/settings'), { rev: data.rev, data: d });
+    data.rev = out.rev;
+    health.set(out.health);
+  });
+  const names = {};
+  data.stages.forEach(s => { names[s.id] = s.name; });
+  const track = el('div', { class: 'am-track4' });
+  const info = el('div', { class: 'am-live', 'aria-live': 'polite' });
+  const act = el('button', { class: 'btn btn-primary', type: 'button' });
+  const msg = status();
+  const past = el('div', {});
+  let live = data.live;
+  function drawLive() {
+    const at = data.stages.findIndex(s => s.id === live.stage);
+    track.replaceChildren.apply(track, data.stages.map((s, i) => el('div', { class: 'am-stage ' + s.id + (i === at ? ' now' : i < at ? ' done' : '') }, [el('span', { class: 'am-orb' }, [dIcon(['shield', 'eye', 'siren', 'lock'][i])]), el('b', { text: s.name })])));
+    const kids = [el('p', { class: 'am-big' }, [el('b', { text: names[live.stage] }), '. ' + RD_TEXT[live.stage]]),
+      el('div', { class: 'am-risk' + (live.score >= d.levels.lockdown ? ' high' : live.score >= d.levels.guard ? ' mid' : '') }, [el('span', { class: 'am-risk-top' }, [el('b', { text: 'Raid score' }), el('span', { text: live.score + ' out of 100' })]), el('span', { class: 'meter', role: 'img', 'aria-label': 'Raid score ' + live.score }, [el('i', { style: 'width:' + live.score + '%' })])].concat(live.why.map(w => el('small', { text: w }))))];
+    if (live.stage !== 'calm') {
+      kids.push(el('p', { class: 'hint small', text: [plural(live.joins, 'person', 'people') + ' joined since it started', live.raiders + ' suspected', live.turned + ' turned away', live.removed + ' removed'].join(' · ') + (live.calm_at ? '. Calms down ' + fmtIn(live.calm_at) + ' if it stays quiet.' : '. Stays on until someone ends it.') }));
+      if (live.applied && live.applied.length) kids.push(el('div', { class: 'chips' }, live.applied.map(a => el('span', { class: 'gtag', text: a }))));
+      kids.push(amTimeline(live.timeline || []));
+    } else kids.push(el('p', { class: 'hint small', text: plural(live.joins_hour, 'person', 'people') + ' joined in the last hour.' }));
+    info.replaceChildren.apply(info, kids);
+    act.textContent = live.stage === 'calm' ? 'Lock the server down now' : 'End raid mode';
+    act.className = 'btn ' + (live.stage === 'calm' ? 'btn-outline danger' : 'btn-primary');
+  }
+  act.addEventListener('click', async () => {
+    const start = live.stage === 'calm';
+    if (start && !confirm('Lock the server down? Nexus runs everything in your Lockdown stage, and it stays on until someone ends it.')) return;
+    const out = await run(act, msg, () => send('POST', guildPath(guild.id, '/raids/mode'), { on: start }), start ? 'Locked down.' : 'Raid mode is off.');
+    if (out) { live = out.live; drawLive(); drawPast(out.past); }
+  });
+  (async () => {
+    while (true) {
+      await new Promise(done => setTimeout(done, live.stage === 'calm' ? 10000 : 4000));
+      if (!info.isConnected) return;
+      if (document.hidden) continue;
+      try { live = (await dashFetch(guildPath(guild.id, '/raids/live'))).live; drawLive(); } catch (e) { if (e.loggedOut) return; }
+    }
+  })();
+  function drawPast(rows) {
+    if (!rows.length) { past.replaceChildren(el('div', { class: 'empty-card', text: 'No raids so far. Let us hope it stays that way.' })); return; }
+    past.replaceChildren.apply(past, rows.map(r => el('details', { class: 'fold' }, [
+      el('summary', {}, [el('span', { text: r.title.replace('Raid: ', 'Reached ') }), el('small', { text: fmtWhen(r.started) + (r.ended ? ', lasted ' + amLasted(r.ended - r.started) : ', still going') + ' · ' + plural(r.joins, 'join') + ', ' + r.raiders + ' suspected' })]),
+      el('div', { class: 'fold-body' }, [el('div', { class: 'chips' }, r.reasons.map(x => el('span', { class: 'gtag', text: x }))), amTimeline(r.timeline)])
+    ])));
+  }
+  drawLive();
+  drawPast(data.past);
+  main.appendChild(section('a-rd-live', 'Right now', null, [health, el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Raid detector'), el('span', { class: 'hint small', text: 'Test mode tells staff what it would do, without doing it.' })]), track, info, el('div', { class: 'form-actions' }, [act]), msg]));
+
+  const list = el('div', { class: 'am-signals' });
+  function drawSignals() {
+    list.replaceChildren();
+    d.signals.forEach((s, i) => {
+      const spec = data.signals.find(x => x.id === s.kind);
+      const kind = el('select', { class: 'am-unit', 'aria-label': 'What to count' }, data.signals.map(x => el('option', { value: x.id, text: x.text })));
+      kind.value = s.kind;
+      kind.addEventListener('change', () => { s.kind = kind.value; const n = data.signals.find(x => x.id === s.kind); s.n = Math.max(n.n[0], Math.min(n.n[1], s.n)); s.s = Math.max(n.s[0], Math.min(n.s[1], s.s)); drawSignals(); mark(); });
+      const stage = el('select', { class: 'am-unit stage ' + s.stage, 'aria-label': 'Stage' }, data.stages.slice(1).map(x => el('option', { value: x.id, text: x.name })));
+      stage.value = s.stage;
+      stage.addEventListener('change', () => { s.stage = stage.value; stage.className = 'am-unit stage ' + s.stage; mark(); });
+      const kids = [el('span', { class: 'am-when', text: 'When' }), amNumber(s.n, spec.n[0], spec.n[1], 'How many', n => { s.n = n; mark(); }), kind];
+      if (s.kind !== 'joins' && s.kind !== 'newjoins') {
+        const from = el('select', { class: 'am-unit', 'aria-label': 'From who' }, [el('option', { value: '', text: 'by new members' }), el('option', { value: '1', text: 'by anyone' })]);
+        from.value = s.all ? '1' : '';
+        from.addEventListener('change', () => { s.all = !!from.value; mark(); });
+        kids.push(from);
+      }
+      kids.push(amSpan(s.s, { min: spec.s[0], max: spec.s[1], label: 'Time', lead: 'in' }, n => { s.s = n; mark(); }), el('span', { class: 'am-arrow', text: '→ go to' }), stage);
+      const x = el('button', { type: 'button', class: 'am-x', title: 'Remove', 'aria-label': 'Remove this condition' }, [dIcon('trash')]);
+      x.addEventListener('click', () => { d.signals.splice(i, 1); drawSignals(); mark(); });
+      list.appendChild(el('div', { class: 'am-signal' }, kids.concat([el('span', { class: 'am-tools' }, [x])])));
+    });
+    const add = el('button', { type: 'button', class: 'am-new' }, [el('span', { text: '+' }), el('span', { text: 'Add a condition' }), el('small', { text: d.signals.length + ' of 20' })]);
+    add.disabled = d.signals.length >= 20;
+    add.addEventListener('click', () => { d.signals.push({ id: newId(), kind: 'joins', n: 10, s: 30, stage: 'guard', all: false }); drawSignals(); mark(); });
+    list.appendChild(add);
+  }
+  drawSignals();
+  const levels = el('p', { class: 'am-row' });
+  const drawLevels = () => { levels.replaceChildren('Go to Watch at ', amNumber(d.levels.watch, 10, 100, 'Watch score', n => { d.levels.watch = n; mark(); }), ', Guard at ', amNumber(d.levels.guard, 10, 100, 'Guard score', n => { d.levels.guard = n; mark(); }), ' and Lockdown at ', amNumber(d.levels.lockdown, 10, 100, 'Lockdown score', n => { d.levels.lockdown = n; mark(); }), ' out of 100'); levels.classList.toggle('dim', !d.smart); };
+  drawLevels();
+  main.appendChild(section('a-rd-signals', 'What sets it off', 'Use the smart score, your own conditions, or both. The highest stage that fits wins.', [
+    amSwitch('Smart raid score', 'Looks at how fast people join compared to normal, how new their accounts are, missing avatars, matching names, copied messages, pings and honeypot hits. A shoutout from a big creator brings joins but not the rest, so it stays low.', d.smart, v => { d.smart = v; drawLevels(); mark(); }), levels, el('h4', { class: 'tk-sub', text: 'Your own conditions' }), list
+  ]));
+
+  const known = {};
+  data.actions.forEach(a => { known[a.id] = a; });
+  const cols = el('div', { class: 'am-stagecols' }, data.stages.slice(1).map((s, i) => {
+    const acts = d.stages[s.id];
+    const nodes = el('div', { class: 'am-wire' });
+    function draw() {
+      nodes.replaceChildren();
+      acts.forEach((a, k) => {
+        const info2 = known[a.do];
+        const x = el('button', { type: 'button', class: 'am-x', 'aria-label': 'Remove ' + info2.name, text: '×' });
+        x.addEventListener('click', () => { acts.splice(k, 1); draw(); mark(); });
+        const f = info2.fields.map(q => (q.id === 'minutes' ? el('span', { class: 'am-field' }, ['for ', amMinutes(a.minutes, q.min, q.max, null, info2.name, n => { a.minutes = n; mark(); })]) : el('span', { class: 'am-field' }, ['to ', amNumber(a.seconds, q.min, q.max, info2.name, n => { a.seconds = n; mark(); }), ' seconds'])));
+        nodes.appendChild(el('div', { class: 'am-node tone-' + (/ban|kick/.test(a.do) ? 'hard' : 'firm') }, [el('span', { class: 'am-dot' }), el('div', { class: 'am-node-body' }, [el('b', { text: info2.name, title: info2.about })].concat(f)), x]));
+      });
+      const button = el('button', { type: 'button', class: 'am-add' }, [el('span', { class: 'am-dot plus', text: '+' }), el('span', { text: acts.length ? 'And then...' : 'Only tell staff' })]);
+      nodes.appendChild(popMenu(button, (box, close) => {
+        const items = data.actions.filter(a => !acts.some(x => x.do === a.id)).map(a => {
+          const b = el('button', { type: 'button', class: 'am-item' }, [el('span', {}, [el('b', { text: a.name }), el('small', { text: a.about })])]);
+          b.addEventListener('click', () => { close(); const made = { do: a.id }; a.fields.forEach(f => { made[f.id] = f.value; }); acts.push(made); draw(); mark(); });
+          return b;
+        });
+        box.append(el('div', { class: 'am-menu' }, items));
+      }, 'menu'));
+    }
+    draw();
+    return el('div', { class: 'am-stagecol ' + s.id }, [el('div', { class: 'am-stagecol-top' }, [el('span', { class: 'am-orb' }, [dIcon(['eye', 'siren', 'lock'][i])]), el('b', { text: s.name })]), nodes]);
+  }));
+  main.appendChild(section('a-rd-stages', 'What happens at each stage', 'Staff are told every time. Each stage also does everything from the stages before it, and Nexus puts it all back when things calm down.', [cols]));
+
+  const places = data.channels.map(c => ({ id: c.id, name: placeName(c) }));
+  main.appendChild(section('a-rd-settings', 'Settings', null, [
+    el('p', { class: 'am-row' }, ['Step down one stage after ', amNumber(d.calm, 1, 1440, 'Quiet minutes', n => { d.calm = n; mark(); }), ' quiet minutes']),
+    el('p', { class: 'am-row' }, ['An account is new for its first ', amNumber(d.new_days, 1, 365, 'New account days', n => { d.new_days = n; mark(); }), ' days, and someone is a new member for ', amNumber(d.newcomer, 5, 10080, 'New member minutes', n => { d.newcomer = n; mark(); }), ' minutes after joining']),
+    el('div', { class: 'am-row' }, ['Lockdown closes ', amScope(d.lock, places, 'every channel', '', mark, 'Which channels to lock')]),
+    el('div', { class: 'dash-grid' }, [field('Post raid alerts in', amChannelSelect(data.channels, d.channel, 'The AutoMod report channel', v => { d.channel = v; mark(); }, 'Raid alert channel')), field('Ping this role', amRoleSelect(data.roles, d.role, 'The AutoMod report role', v => { d.role = v; mark(); }, 'Role to ping'))]),
+    amSwitch('Tell members why chat is locked', 'Posts a short message in your system channel.', d.notice, v => { d.notice = v; mark(); }), amSwitch('DM the server owner', null, d.dm_owner, v => { d.dm_owner = v; mark(); })
+  ]));
+  main.appendChild(section('a-rd-past', 'Past raids', 'Open one to see it second by second.', [past]));
+}
+
+function buildNuke(main, guild, data) {
+  const bar = saveBar(main);
+  const d = data.data;
+  const mine = data.owner;
+  const health = healthNotes(data.health);
+  const check = el('div', {});
+  const mark = () => bar.mark('nuke', 'Anti-nuke', async () => {
+    const out = await send('PUT', guildPath(guild.id, '/nuke/settings'), { rev: data.rev, data: d });
+    data.rev = out.rev;
+    data.trusted = out.trusted;
+    health.set(out.health);
+    drawCheck(out.security);
+  });
+  const lockable = s => { if (!mine) s.querySelectorAll('input, select, textarea, button:not([data-free])').forEach(x => { x.disabled = true; }); return s; };
+
+  const gauges = el('div', { class: 'am-gauges', 'aria-live': 'polite' });
+  const top = () => Math.max.apply(null, d.steps.map(s => s.n).concat([100]));
+  function drawGauges(rows) {
+    if (!rows.length) { gauges.replaceChildren(el('div', { class: 'empty-card', text: 'Everyone is cool. Staff and bots show up here when they delete, ban or change things quickly.' })); return; }
+    gauges.replaceChildren.apply(gauges, rows.map(g => el('div', { class: 'am-gauge' + (g.heat >= top() ? ' high' : d.steps.some(s => g.heat >= s.n) ? ' mid' : '') }, [el('span', { class: 'am-risk-top' }, [el('b', { text: g.name }), g.bot ? el('span', { class: 'gtag', text: 'Bot' }) : el('span'), el('span', { text: g.heat + ' heat' })]), el('span', { class: 'meter', role: 'img', 'aria-label': g.heat + ' heat' }, [el('i', { style: 'width:' + Math.min(100, g.heat / top() * 100) + '%' })]), el('small', { text: 'Last: ' + g.last })])));
+  }
+  drawGauges(data.gauges);
+  (async () => { while (true) { await new Promise(done => setTimeout(done, 6000)); if (!gauges.isConnected) return; if (document.hidden) continue; try { drawGauges((await dashFetch(guildPath(guild.id, '/nuke/live'))).gauges); } catch (e) { if (e.loggedOut) return; } } })();
+  main.appendChild(section('a-nk-live', 'Heat right now', 'Every risky action adds heat to whoever did it, and it cools down over time. Bots count too, because hacked bots are a common way to nuke a server.', [
+    health, mine ? el('span') : el('div', { class: 'callout', text: 'Only ' + data.owner_name + ', the server owner, can change this page. That way a hacked admin can not turn it off.' }),
+    lockable(el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Anti-nuke'), el('span', { class: 'hint small', text: 'Test mode tells you what it would do, without touching anyone.' })])), gauges
+  ]));
+
+  const known = {};
+  data.actions.forEach(a => { known[a.id] = a; });
+  const steps = el('div', { class: 'am-steps' });
+  function drawSteps() {
+    steps.replaceChildren();
+    d.steps.forEach((s, i) => {
+      const x = el('button', { type: 'button', class: 'am-x', title: 'Remove', 'aria-label': 'Remove this step' }, [dIcon('trash')]);
+      x.addEventListener('click', () => { d.steps.splice(i, 1); drawSteps(); mark(); });
+      const picks = el('div', { class: 'am-picks' }, data.actions.map(a => {
+        const b = el('button', { type: 'button', class: 'am-choice' + (s.actions.indexOf(a.id) >= 0 ? ' on' : ''), 'aria-pressed': s.actions.indexOf(a.id) >= 0 ? 'true' : 'false', title: a.about }, [el('b', { text: a.name }), !a.free && data.plan.locked ? el('small', { text: 'Plus' }) : el('span')]);
+        b.addEventListener('click', () => { const at = s.actions.indexOf(a.id); if (at >= 0) s.actions.splice(at, 1); else s.actions.push(a.id); b.classList.toggle('on', at < 0); b.setAttribute('aria-pressed', at < 0 ? 'true' : 'false'); mark(); });
+        return b;
+      }));
+      steps.appendChild(el('div', { class: 'am-heatstep', style: '--h:' + Math.min(1, s.n / top()) }, [el('div', { class: 'am-head' }, [el('span', { class: 'am-when', text: 'At' }), amNumber(s.n, 10, 1000, 'Heat', n => { s.n = n; mark(); }), ' heat', el('span', { class: 'am-tools' }, [x])]), picks]));
+    });
+    if (d.steps.length < 6) {
+      const add = el('button', { type: 'button', class: 'am-new' }, [el('span', { text: '+' }), el('span', { text: 'Add a step' })]);
+      add.addEventListener('click', () => { const last = d.steps[d.steps.length - 1]; d.steps.push({ id: newId(), n: last ? last.n + 50 : 50, actions: ['alert'] }); drawSteps(); mark(); });
+      steps.appendChild(add);
+    }
+  }
+  drawSteps();
+  main.appendChild(lockable(section('a-nk-steps', 'What happens as it heats up', 'Add steps and pick what Nexus does at each one.', [steps, el('dl', { class: 'am-key' }, data.actions.map(a => el('div', {}, [el('dt', { text: a.name }), el('dd', { text: a.about })]))), data.plan.locked ? planLock('Stopping a nuke by itself', data.plan, 'Take roles away, kick, ban and rebuild everything without waiting for you. Alerts and the buttons on them are free.') : el('span')])));
+
+  const heat = el('div', { class: 'am-heat' }, data.heat.map(g => el('div', { class: 'am-heatgroup' }, [el('b', { text: g.name })].concat(g.items.map(it => {
+    const fill = el('i', { style: 'width:' + Math.min(100, d.heat[it.id]) + '%' });
+    return el('label', { class: 'am-heatrow' }, [el('span', { text: it.name }), el('span', { class: 'am-track' }, [fill]), el('span', { class: 'am-plus' }, ['+', amNumber(d.heat[it.id], 0, 1000, it.name, n => { d.heat[it.id] = n; fill.style.width = Math.min(100, n) + '%'; mark(); })])]);
+  })))));
+  main.appendChild(lockable(section('a-nk-heat', 'How much heat things add', 'Set anything to 0 to ignore it. With 30 for deleting a channel, the fourth one in a row passes 100.', [heat, el('p', { class: 'am-row' }, ['Everyone cools down by ', amNumber(d.cool, 1, 1000, 'Cooling', n => { d.cool = n; mark(); }), ' heat a minute'])])));
+
+  const trust = el('div', { class: 'case-list' });
+  function drawTrust() {
+    trust.replaceChildren();
+    if (!d.trusted.length) trust.appendChild(emptyRow('Nobody. Everyone builds up full heat, which is the safest.'));
+    d.trusted.forEach((t, i) => {
+      const who = data.trusted.find(x => x.id === t.id) || data.people.find(x => x.id === t.id) || { name: t.id };
+      const x = el('button', { type: 'button', class: 'am-x', 'aria-label': 'Remove ' + who.name, text: '×' });
+      x.addEventListener('click', () => { d.trusted.splice(i, 1); drawTrust(); mark(); });
+      trust.appendChild(el('div', { class: 'case-row' }, [el('div', { class: 'am-head' }, [el('b', { text: who.name }), who.bot ? el('span', { class: 'gtag', text: 'Bot' }) : el('span'), el('span', { class: 'am-row' }, ['builds up ', amNumber(t.share, 0, 100, 'Heat share', n => { t.share = n; mark(); }), '% of the usual heat']), el('span', { class: 'am-tools' }, [x])])]));
+    });
+  }
+  drawTrust();
+  const add = select(data.people.map(p => ({ id: p.id, name: p.name + (p.bot ? ' (bot)' : '') })), 'Trust someone...');
+  add.setAttribute('aria-label', 'Trust someone');
+  add.addEventListener('change', () => { if (add.value && !d.trusted.some(t => t.id === add.value)) { d.trusted.push({ id: add.value, share: 50 }); drawTrust(); mark(); } add.value = ''; });
+  main.appendChild(lockable(section('a-nk-trust', 'People and bots you trust', 'Give a mod bot or a co-owner more room. 0% means Nexus never acts on them, so use it carefully.', [trust, el('div', { class: 'dash-row', style: 'margin-top:12px' }, [add])])));
+
+  const msg = status();
+  const chan = select(data.channels.map(c => ({ id: c.id, name: placeName(c) })), 'No tripwire channel');
+  chan.setAttribute('aria-label', 'Tripwire channel');
+  chan.value = d.trip_channel || '';
+  chan.addEventListener('change', () => { d.trip_channel = chan.value || null; mark(); });
+  const role = amRoleSelect(data.roles, d.trip_role, 'No tripwire role', v => { d.trip_role = v; mark(); }, 'Tripwire role', true);
+  const make = smallBtn('Make both for me');
+  make.addEventListener('click', async () => {
+    const out = await run(make, msg, () => send('POST', guildPath(guild.id, '/nuke/tripwire')), 'Done. Leave them alone, and tell your admins not to touch them.');
+    if (!out) return;
+    data.rev = out.rev;
+    d.trip_channel = out.trip_channel;
+    d.trip_role = out.trip_role;
+    if (!Array.from(chan.options).some(o => o.value === out.trip_channel)) chan.appendChild(el('option', { value: out.trip_channel, text: '#server-backup' }));
+    if (!Array.from(role.options).some(o => o.value === out.trip_role)) role.appendChild(el('option', { value: out.trip_role, text: '@Server Backup' }));
+    chan.value = out.trip_channel;
+    role.value = out.trip_role;
+  });
+  main.appendChild(lockable(section('a-nk-trip', 'Tripwires', 'A hidden channel and an unused role that nobody has a reason to touch. Anyone who changes or deletes one gets the tripwire heat at once.', [el('div', { class: 'dash-grid' }, [field('Channel', chan), field('Role', role)]), el('div', { class: 'form-actions' }, [make]), msg,
+    el('h4', { class: 'tk-sub', text: 'Alerts' }), el('div', { class: 'dash-grid' }, [field('Post alerts in', amChannelSelect(data.channels, d.channel, 'The AutoMod report channel', v => { d.channel = v; mark(); }, 'Alert channel')), field('Ping this role', amRoleSelect(data.roles, d.role, 'The AutoMod report role', v => { d.role = v; mark(); }, 'Role to ping'))]), amSwitch('DM the server owner', 'If the alert channel gets deleted, the owner is told anyway.', d.dm_owner, v => { d.dm_owner = v; mark(); })])));
+
+  function drawCheck(s) {
+    const bad = s.items.filter(i => !i.ok);
+    const good = s.items.filter(i => i.ok);
+    check.replaceChildren(el('div', { class: 'am-score' }, [ringMeter(s.score, ''), el('div', {}, [el('p', { class: 'am-big' }, [el('b', { text: s.score >= 85 ? 'Well protected' : s.score >= 60 ? 'Decent, with a few gaps' : 'Easy to attack' })]), el('p', { class: 'hint', text: bad.length ? 'Fix these first, the biggest is at the top.' : 'Nothing left to fix. Nice work.' })])]),
+      el('ul', { class: 'am-checks' }, bad.sort((a, b) => b.points - a.points).map(i => el('li', {}, [el('b', { text: i.title }), el('small', { text: i.fix })]))),
+      el('ul', { class: 'am-goods' }, good.map(i => el('li', { text: '✓ ' + i.title }))));
+  }
+  drawCheck(data.security);
+  main.appendChild(section('a-nk-check', 'Security check', 'How hard this server is to attack, and what to fix.', [check]));
+
+  main.appendChild(section('a-nk-reach', 'Blast radius', 'If one of these accounts were hacked, this is what it could reach. Take away what they do not need.', [
+    data.staff.length ? el('div', { class: 'am-reach' }, data.staff.map(p => el('details', { class: 'fold' }, [
+      el('summary', {}, [el('span', {}, [p.name + ' ', p.bot ? el('span', { class: 'gtag', text: 'Bot' }) : '', p.above ? el('span', { class: 'gtag no', text: 'Above Nexus' }) : '']), el('small', { text: 'Could delete ' + plural(p.channels, 'channel') + ' and ' + plural(p.roles, 'role') + ', and remove ' + plural(p.members, 'member') }), el('span', { class: 'meter', role: 'img', 'aria-label': 'Reach ' + p.score + ' out of 100' }, [el('i', { style: 'width:' + p.score + '%' })])]),
+      el('div', { class: 'fold-body' }, [el('div', { class: 'chips' }, p.powers.map(x => el('span', { class: 'gtag' + (x === 'Administrator' ? ' no' : ''), text: x }))), el('p', { class: 'hint small', text: p.above ? 'Nexus can not stop them, because their highest role is above the Nexus role.' : p.admin && p.bot ? 'Most bots do not need Administrator. Check what it uses, then give it only that.' : p.admin ? 'Administrator skips every channel permission. Consider giving only what they need.' : 'Review these permissions now and then.' })])
+    ]))) : el('div', { class: 'empty-card', text: 'Nobody but the owner has dangerous permissions.' }), data.staff_total > data.staff.length ? el('p', { class: 'hint small', text: 'Showing the ' + data.staff.length + ' with the most reach, out of ' + data.staff_total + '.' }) : el('span')
+  ]));
+  main.appendChild(section('a-nk-past', 'Past incidents', 'Open one to see every step.', [data.past.length ? el('div', {}, data.past.map(r => el('details', { class: 'fold' }, [el('summary', {}, [el('span', { text: r.title }), el('small', { text: fmtWhen(r.started) })]), el('div', { class: 'fold-body' }, [amTimeline(r.timeline)])]))) : el('div', { class: 'empty-card', text: 'Nothing yet.' })]));
+}
+
+function buildProfiles(main, guild, data) {
+  const bar = saveBar(main);
+  const d = data.data;
+  const mark = () => bar.mark('profiles', 'Profile checks', async () => { const out = await send('PUT', guildPath(guild.id, '/profiles/settings'), { rev: data.rev, data: d }); data.rev = out.rev; });
+  const ctx = { actions: data.actions, roles: data.roles, member: true, simple: true, keep: true };
+  amGuard(main, guild, data, bar);
+  const lanes = el('div', { class: 'am-lanes' }, data.checks.map(c => {
+    const item = d.checks[c.id];
+    const spec = { id: c.id, name: c.name, n: c.n, start: [c.start, 0], fixed: c.fixed, unit: c.unit, under: c.under, percent: c.unit === '% sure' ? 'the safety model is' : null, sentence: { words: 'a name has a blocked word', links: 'a name has an ad in it', staff: 'a name copies staff', unreadable: 'a name can not be read', hoist: 'a name starts with symbols', tag: 'someone wears a blocked tag', blank: 'someone has no avatar' }[c.id] };
+    const lane = el('div', { class: 'am-lane', 'data-mode': item.mode });
+    const body = el('div', { class: 'am-lane-body', hidden: '' });
+    const state = amState(item.mode, v => { item.mode = v; lane.dataset.mode = v; mark(); }, c.name);
+    const button = el('button', { type: 'button', class: 'am-lane-open', 'aria-expanded': 'false' }, [el('span', { class: 'am-orb' }, [dIcon(c.icon)]), el('span', { class: 'am-lane-text' }, [el('b', { text: c.name }), el('small', { class: 'am-lane-sum', text: c.about })]), dIcon('caret', 'am-caret')]);
+    let built = false;
+    button.addEventListener('click', () => {
+      if (!built) {
+        built = true;
+        if (c.id === 'words' && !data.word_lists) body.appendChild(el('div', { class: 'callout', text: 'Turn on "Check names too" on one of your Words lists on the AutoMod page first.' }));
+        if ((c.id === 'ai' || c.id === 'avatar') && !data.ready) body.appendChild(el('div', { class: 'callout warn', text: 'AI is not set up on Nexus right now, so this check is paused.' }));
+        if (c.id === 'tag') body.appendChild(amEntries({ get entries() { return d.tags; }, set entries(v) { d.tags = v; } }, { id: 'tags' }, { limits: {} }, mark));
+        body.appendChild(amConditions(item.conditions, spec, ctx, c.fixed ? 1 : 5, mark));
+      }
+      body.hidden = !body.hidden;
+      lane.classList.toggle('open', !body.hidden);
+      button.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+    });
+    lane.append(el('div', { class: 'am-lane-head' }, [button, state]), body);
+    return lane;
+  }));
+  main.appendChild(section('a-pf-checks', 'Checks', 'Nexus looks at names, avatars, server tags and account age. Pictures are checked by ' + data.model + ', and people your AutoMod rules skip are skipped here too.', [
+    data.can_rename ? el('span') : el('div', { class: 'callout warn', text: 'Nexus needs Manage Nicknames to change names.' }),
+    el('div', { class: 'am-row' }, [amSwitch('When someone joins', null, d.join, v => { d.join = v; mark(); }), amSwitch('When someone changes their profile', null, d.change, v => { d.change = v; mark(); })]), lanes
+  ]));
+
+  const box = el('div', { 'aria-live': 'polite' });
+  const msg = status();
+  const look = el('button', { class: 'btn btn-primary', type: 'button', text: 'Look at everyone' });
+  const act = el('button', { class: 'btn btn-outline danger', type: 'button', text: 'Look and run the actions' });
+  const stop = smallBtn('Stop');
+  function draw(job) {
+    const busy = job && !job.finished;
+    look.disabled = act.disabled = !!busy;
+    stop.hidden = !busy;
+    if (!job) { box.replaceChildren(); return; }
+    const pct = Math.round(job.done / Math.max(1, job.total) * 100);
+    box.replaceChildren(el('div', { class: 'meter', role: 'img', 'aria-label': pct + '% done' }, [el('i', { style: 'width:' + pct + '%' })]), el('p', { class: 'am-big' }, [el('b', { text: plural(job.count, 'profile') }), ' stood out, from ' + job.done.toLocaleString() + ' of ' + job.total.toLocaleString() + ' members.' + (job.act ? ' Nexus acted on ' + job.acted + '.' : '')]),
+      el('div', { class: 'case-list' }, job.found.map(f => el('div', { class: 'case-row' }, [el('div', { class: 'case-head' }, [el('b', { text: f.name }), el('code', { text: f.id })])].concat(f.why.map(w => el('p', { text: w })))))));
+  }
+  async function follow() {
+    while (box.isConnected) {
+      let r;
+      try { r = await dashFetch(guildPath(guild.id, '/profiles/scan')); } catch (e) { msg.set(e.message, 'bad'); return; }
+      draw(r.scan);
+      if (!r.scan || r.scan.finished) { msg.set(''); return; }
+      await new Promise(done => setTimeout(done, 1500));
+    }
+  }
+  async function begin(button, doIt) {
+    if (bar.dirty()) { msg.set('Save your changes first.', 'bad'); return; }
+    if (doIt && !confirm('Run the actions on everyone who stands out? This can rename, time out or remove people, so look without acting first.')) return;
+    const out = await run(button, msg, () => send('POST', guildPath(guild.id, '/profiles/scan'), { act: doIt }), 'Looking...');
+    if (out) { draw(out.scan); follow(); }
+  }
+  look.addEventListener('click', () => begin(look, false));
+  act.addEventListener('click', () => begin(act, true));
+  stop.addEventListener('click', () => run(stop, msg, () => send('POST', guildPath(guild.id, '/profiles/scan'), { stop: true }), 'Stopping...'));
+  draw(data.scan);
+  if (data.scan && !data.scan.finished) follow();
+  main.appendChild(section('a-pf-scan', 'Look at everyone', 'Checks the ' + data.members.toLocaleString() + ' people already in the server. It includes the impersonation guard, and skips the two safety model checks so it stays fast.', [el('div', { class: 'form-actions' }, [look, act, stop]), msg, box]));
+
+  const who = textInput('', { maxlength: '100', placeholder: 'Username or user ID', 'aria-label': 'Member to check' });
+  const go = smallBtn('Check');
+  const out = el('div', { 'aria-live': 'polite' });
+  const oneMsg = status();
+  async function one() {
+    if (!who.value.trim()) return;
+    const r = await run(go, oneMsg, () => send('POST', guildPath(guild.id, '/profiles/check'), { user: who.value.trim() }), ' ');
+    if (!r) return;
+    oneMsg.set('');
+    out.replaceChildren(el('div', { class: 'case-row' }, [el('div', { class: 'case-head' }, [el('b', { text: r.name }), el('code', { text: r.user })]), el('p', { text: 'Account made ' + fmtDay(r.made) + (r.joined ? ', joined ' + fmtDay(r.joined) : '') })].concat(r.found.length ? r.found.map(f => el('p', { text: f.name + ': ' + f.detail.replace(/<t:(\d+):R>/g, (m, t) => fmtDay(+t)) })) : [el('p', { text: 'Nothing stands out.' })])));
+  }
+  go.addEventListener('click', one);
+  who.addEventListener('keydown', e => { if (e.key === 'Enter') one(); });
+  main.appendChild(section('a-pf-one', 'Check one person', 'Runs the impersonation guard and every check that is on, including the AI ones.', [el('div', { class: 'dash-row' }, [who, go]), oneMsg, el('div', { class: 'am-gap' }, [out])]));
+}
+
+function eyesTopics(list, topics, ctx, n, mark) {
+  return el('div', { class: 'am-lanes' }, topics.map(t => {
+    const item = list[t.id];
+    const spec = { id: t.id, name: t.name, n: n, start: [80, 0], percent: 'it is' };
+    const lane = el('div', { class: 'am-lane', 'data-mode': item.mode });
+    const body = el('div', { class: 'am-lane-body', hidden: '' });
+    const button = el('button', { type: 'button', class: 'am-lane-open', 'aria-expanded': 'false' }, [el('span', { class: 'am-lane-text' }, [el('b', { text: t.name }), el('small', { class: 'am-lane-sum', text: t.about })]), dIcon('caret', 'am-caret')]);
+    let built = false;
+    button.addEventListener('click', () => {
+      if (!built) { built = true; body.appendChild(amConditions(item.conditions, spec, ctx, 5, mark)); }
+      body.hidden = !body.hidden;
+      lane.classList.toggle('open', !body.hidden);
+      button.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+    });
+    lane.append(el('div', { class: 'am-lane-head' }, [button, amState(item.mode, v => { item.mode = v; lane.dataset.mode = v; mark(); }, t.name)]), body);
+    return lane;
+  }));
+}
+
+function buildEyes(main, guild, data) {
+  const E = data.eyes;
+  if (!E) return;
+  const bar = saveBar(main);
+  const places = E.places.map(c => ({ id: c.id, name: placeName(c) }));
+  const ctx = { actions: E.actions, roles: data.roles, places: places };
+  const saver = (part, path) => async () => { const out = await send('PUT', guildPath(guild.id, '/moderation/' + path), { rev: E[part].rev, data: E[part].data }); E[part].rev = out.rev; };
+  const saveText = saver('ai', 'ai');
+  const saveImages = saver('images', 'images');
+  const markText = () => bar.mark('ai', 'AI moderation', saveText);
+  const markImages = () => bar.mark('images', 'Image safety', saveImages);
+  const a = E.ai.data;
+  const kids = [];
+  if (E.plan.locked) {
+    kids.push(planLock('AI moderation', E.plan, 'An AI that reads messages with the chat around them, so it can tell a joke between friends from someone being bullied.'));
+  } else {
+    const on = toggle('Turn on AI moderation', a.enabled);
+    on.input.addEventListener('change', () => { a.enabled = on.input.checked; rest.hidden = !a.enabled; markText(); });
+    const change = smallBtn('Change model');
+    change.addEventListener('click', () => main.go('ai'));
+    const share = E.usage.limit ? Math.min(100, Math.round(E.used / E.usage.limit * 100)) : 0;
+    const scan = el('div', { class: 'am-scans', role: 'radiogroup', 'aria-label': 'What it reads' }, E.scans.map(s => {
+      const b = el('button', { type: 'button', class: 'am-preset' + (s.id === a.scan ? ' on' : ''), role: 'radio', 'aria-checked': s.id === a.scan ? 'true' : 'false' }, [el('b', { text: s.name }), el('small', { text: s.about })]);
+      b.addEventListener('click', () => { a.scan = s.id; scan.querySelectorAll('.am-preset').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); joined.hidden = s.id !== 'new'; markText(); });
+      return b;
+    }));
+    const joined = el('p', { class: 'am-row' }, ['Someone is new for ', amNumber(a.joined, 1, 365, 'Days', n => { a.joined = n; markText(); }), ' days after joining']);
+    joined.hidden = a.scan !== 'new';
+    const rules = el('textarea', { class: 'search', rows: '4', maxlength: '1500', placeholder: 'For example: No politics. No spoilers for new episodes outside #spoilers. English only in #general.', 'aria-label': 'Your server rules' });
+    rules.value = a.rules;
+    rules.addEventListener('input', () => { a.rules = rules.value; markText(); });
+    const rest = el('div', {}, [
+      el('p', { class: 'field-label', text: 'What it reads' }), scan, joined,
+      el('div', { class: 'am-row' }, ['It checks ', amScope(a.roles, data.roles, 'everyone', '@', markText, 'Who it checks'), ' in ', amScope(a.channels, places, 'every channel', '', markText, 'Where it works')]),
+      el('p', { class: 'am-row' }, ['Before it decides, it also reads the ', amNumber(a.context, 0, 20, 'Messages of context', n => { a.context = n; markText(); }), ' messages before, so it knows what the chat was about']),
+      amSwitch('Skip staff', null, a.skip_staff, v => { a.skip_staff = v; markText(); }),
+      el('label', { class: 'field-label', text: 'Your server rules, in your own words (optional)' }), rules, el('p', { class: 'hint small', text: 'Turn on "Your own rules" below to use this. Pick "Every message", because the free safety model can not know your rules.' }),
+      el('h4', { class: 'tk-sub', text: 'What it looks for' }), el('p', { class: 'hint small', text: 'The AI says how sure it is, and the highest condition that fits is used. AI can be wrong, so it can never kick or ban by itself. Hold keeps someone quiet until a person decides.' }),
+      eyesTopics(a.topics, E.topics, ctx, E.topic_n, markText),
+      el('p', { class: 'am-row' }, ['It may use up to ', amNumber(a.budget, 5, 100, 'Share of tokens', n => { a.budget = n; markText(); }), "% of this server's daily tokens"]),
+      amSwitch('Use the free safety model when tokens run out', 'It has no context, so it only catches the obvious things.', a.fallback, v => { a.fallback = v; markText(); })
+    ]);
+    rest.hidden = !a.enabled;
+    kids.push(E.ready ? el('span') : el('div', { class: 'callout warn', text: 'AI is not set up on Nexus right now, so this is paused. Your settings are still saved.' }),
+      el('div', { class: 'am-model' }, [el('span', { class: 'ai-chip', text: E.model }), E.effort ? el('small', { text: 'Effort: ' + E.effort }) : el('span'), change, el('span', { class: 'am-model-use', text: aiTokens(E.used) + ' tokens used today by AI moderation (' + share + '%), ' + aiTokens(E.usage.left) + ' left for everything' })]), on, rest);
+  }
+  main.appendChild(section('a-ai-mod', 'AI moderation', 'Your messages go to the AI with a note that this is Discord, and with the messages around them. Names, IDs, links, emails and phone numbers are taken out first. OpenAI does not train on them, and deletes its safety logs within 30 days.', kids));
+
+  const im = E.images.data;
+  const on2 = toggle('Turn on image safety', im.enabled);
+  on2.input.addEventListener('change', () => { im.enabled = on2.input.checked; rest2.hidden = !im.enabled; markImages(); });
+  const rest2 = el('div', {}, [
+    el('div', { class: 'am-row' }, ['It checks ', amScope(im.roles, data.roles, 'everyone', '@', markImages, 'Whose images'), ' in ', amScope(im.channels, places, 'every channel', '', markImages, 'Where it works')]),
+    amSwitch('Skip age-restricted channels', null, im.skip_nsfw, v => { im.skip_nsfw = v; markImages(); }), amSwitch('Check pictures inside links', null, im.links, v => { im.links = v; markImages(); }), amSwitch('Skip staff', null, im.skip_staff, v => { im.skip_staff = v; markImages(); }),
+    el('h4', { class: 'tk-sub', text: 'What it looks for' }), eyesTopics(im.topics, E.image_topics, ctx, E.image_n, markImages)
+  ]);
+  rest2.hidden = !im.enabled;
+  main.appendChild(section('a-img-safety', 'Image safety', 'Checks images, GIFs, stickers and video thumbnails. Nexus never saves the picture or shows it in your log, only what it was flagged for.', [
+    el('div', { class: 'am-model' }, [el('span', { class: 'ai-chip', text: E.image_model }), el('small', { text: 'This model is made for safety checks, so it can not be changed. It is free and uses no tokens.' }), el('span', { class: 'am-model-use', text: aiTokens(E.images_used) + ' of ' + aiTokens(E.images_limit) + ' checks used today' })]), on2, rest2
+  ]));
 }
 
 function buildHoneypot(main, guild, data) {
@@ -1925,7 +3346,7 @@ function buildHoneypot(main, guild, data) {
   panel.appendChild(el('div', { class: 'hp-state' }, [state]));
   panel.appendChild(warn);
 
-  const chan = select(chanOptions(data.channels), 'Off (no honeypot)');
+  const chan = select(chanOptions(textChannels(data.channels)), 'Off (no honeypot)');
   chan.value = hp.channel || '';
   const action = segmented(HP_ACTIONS, hp.action, 'What happens to them');
   const length = select(L.timeouts.map(m => ({ id: String(m), name: minutesLabel(m) })));
@@ -1938,7 +3359,7 @@ function buildHoneypot(main, guild, data) {
   const notice = toggle('Post a pinned warning in the channel telling people not to type there', hp.notice);
   const bots = toggle('Ignore other bots', hp.ignore_bots);
   const exempt = rolePicker(roles, L.max_roles, 'Add a role to skip...', null, hp.exempt_roles);
-  const log = select(chanOptions(data.channels), 'Use the AutoMod log channel');
+  const log = select(chanOptions(textChannels(data.channels)), 'Use the AutoMod log channel');
   log.value = hp.log_channel || '';
   const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save honeypot' });
   const msg = status();
@@ -3097,13 +4518,13 @@ function giveawayCard(main, guild, g, i) {
 const PAGE_TINT = 'blurple';
 const POLL_COLORS = ['#5865F2', '#57F287', '#FEE75C', '#EB459E', '#ED4245', '#4FC3E0', '#F0B232', '#9B59B6', '#1ABC9C', '#E67E22', '#95A5A6', '#3498DB', '#2ECC71', '#E91E63', '#F1C40F', '#00BCD4', '#8BC34A', '#FF7043', '#7E57C2', '#BDBDBD'];
 
-function ringMeter(pct) {
+function ringMeter(pct, unit) {
   const r = 26;
   const c = 2 * Math.PI * r;
   const off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
   const box = el('span', { class: 'ring', 'aria-hidden': 'true' });
   box.innerHTML = '<svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="26"/><circle class="ring-fg" cx="32" cy="32" r="26" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>';
-  box.appendChild(el('b', {}, [String(pct), el('small', { text: '%' })]));
+  box.appendChild(el('b', {}, [String(pct), el('small', { text: unit === undefined ? '%' : unit })]));
   return box;
 }
 
@@ -5770,9 +7191,18 @@ function aiTipCard(model, data) {
 }
 
 function buildAI(main, guild, data) {
+  const fixed = (data.fixed || []).map(f => {
+    const row = el('button', { class: 'ai-feat fixed-model', type: 'button' }, [
+      el('span', { class: 'ai-feat-text' }, [el('b', { text: f.name }), el('small', { text: f.about })]),
+      el('span', { class: 'ai-feat-pick' }, [el('span', { class: 'ai-chip' }, [dIcon('lock'), f.model]), el('small', { text: 'Can\'t be changed' })])
+    ]);
+    row.addEventListener('click', () => main.go(f.page, f.page === 'moderation' ? 'a-img-safety' : undefined));
+    return row;
+  });
   if (data.locked) {
     main.appendChild(section('a-ai-models', 'AI', null, [
-      planLock('AI features', data.plan, 'Pick AI models, use the ask command, get ticket summaries and AI reactions, and manage token limits.')
+      planLock('AI features', data.plan, 'Pick AI models, use the ask command, get AI moderation, ticket summaries and AI reactions, and manage token limits.'),
+      el('div', { class: 'ai-feats', style: 'margin-top:14px' }, fixed)
     ]));
     return;
   }
@@ -5797,7 +7227,7 @@ function buildAI(main, guild, data) {
         row.addEventListener('click', () => openAIPicker(guild, data, f, draw));
       }
       return row;
-    }));
+    }).concat(fixed));
   }
   draw();
   panel.appendChild(list);
