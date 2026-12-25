@@ -478,8 +478,7 @@ I will remind you: in 2 hours</div></div>
   <p>Quarantine takes someone's roles away and leaves them in one channel until staff decide. On the AutoMod page, under <strong>Skips and logs</strong>, press <strong>Make one for me</strong>. Nexus makes the role and a #quarantine channel, and hides your other channels from it.</p>
 
   <h2>5. Try it before it counts</h2>
-  <p>Every rule can be <strong>Off</strong>, <strong>Test</strong> or <strong>On</strong>. In Test, Nexus writes what it would have done in your log and touches nobody. Leave new rules in Test for a day or two if you're not sure.</p>
-  <p>To try one message, type it in <strong>AutoMod → Test lab</strong> and see which rules catch it.</p>
+  <p>Type a message in <strong>AutoMod → Test lab</strong> and see which rules catch it.</p>
 
   <h2>Honeypot</h2>
   <p>A honeypot is a channel your members are told to stay out of. Spam bots and hacked accounts post in every channel they can see, so anyone who posts there is almost always one of them. Set it up in the dashboard under <strong>Server admin → AutoMod → Honeypot</strong>.</p>
@@ -505,7 +504,7 @@ I will remind you: in 2 hours</div></div>
   <h2>Tuning it over the first week</h2>
   <ol>
     <li>Open <strong>AutoMod → Activity</strong> every few days. It shows which rules do the most, and how often your staff undid them.</li>
-    <li>Undoing one rule a lot? Raise its limit, or switch it to Test.</li>
+    <li>Undoing one rule a lot? Raise its limit, or turn it off.</li>
     <li>Something keeps getting through? Add a condition instead of making the whole rule stricter. A lower limit just for people who joined this week works well.</li>
   </ol>
 
@@ -874,7 +873,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <p>A rule is made of conditions. A condition has a limit and a list of actions, and it reads like a sentence:</p>
   <div class="callout">When someone sends <strong>6 messages</strong> in <strong>5 seconds</strong>, delete the messages, then give 1 strike.</div>
   <p>One rule can have several conditions, so a small flood gets a notice and a big one gets a timeout. A condition can also count only for newer members, new Discord accounts or people with no roles, and only in the channels you pick.</p>
-  <p>Every rule is <strong>Off</strong>, <strong>Test</strong> or <strong>On</strong>. In Test, Nexus writes what it would have done in your log and does nothing else. You build rules on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, or start from a preset with <code>-automod preset balanced</code>.</p>
+  <p>Every rule is <strong>Off</strong> or <strong>On</strong>. You build rules on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, or start from a preset with <code>-automod preset balanced</code>.</p>
 
   <h2>The rules</h2>
   <div class="table-wrap">
@@ -1131,7 +1130,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
     </tbody>
   </table>
   </div>
-  <p>Each one can be Off, Test or On, and has its own actions. People your AutoMod rules skip are skipped here too, also by the impersonation guard.</p>
+  <p>Each one can be Off or On, and has its own actions. People your AutoMod rules skip are skipped here too, also by the impersonation guard.</p>
 
   <h2>Checking people who are already here</h2>
   <p>On the <strong>Profile checks</strong> page of the dashboard, <strong>Look at everyone</strong> lists every profile that stands out without touching anyone. To look at one person, use the dashboard or a command:</p>
@@ -2281,8 +2280,8 @@ Translated with Google Translate</div></div>
 
   <h2>AutoMod and logging</h2>
   <ul>
-    <li><strong>AutoMod isn't catching anything.</strong> Check that the rule is On and not in Test, and that the person isn't staff or on the whitelist. Run <code>-automod test</code> with the message to see which rules it breaks. See <a class="inline" href="#/automod">AutoMod</a>.</li>
-    <li><strong>AutoMod is deleting too much.</strong> Raise the limit, or switch the rule to Test. Press Undo on the log entry to take an action back.</li>
+    <li><strong>AutoMod isn't catching anything.</strong> Check that the rule is On, and that the person isn't staff or on the whitelist. Run <code>-automod test</code> with the message to see which rules it breaks. See <a class="inline" href="#/automod">AutoMod</a>.</li>
+    <li><strong>AutoMod is deleting too much.</strong> Raise the limit, or turn the rule off. Press Undo on the log entry to take an action back.</li>
     <li><strong>Anti-nuke didn't stop someone.</strong> Their role is above the Nexus role, or your plan only sends alerts. See <a class="inline" href="#/anti-nuke">Anti-nuke</a>.</li>
     <li><strong>Nothing appears in the log channel.</strong> Nexus needs to view and send messages and embeds there. Re-run the <code>-log</code> command for that event and confirm the channel. See <a class="inline" href="#/logging">Logging</a>.</li>
   </ul>
