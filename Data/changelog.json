@@ -124,5 +124,11 @@
     "type": "fix",
     "date": "2026-12-19",
     "text": "- Bug Fixes:\n  - A data wipe no longer deletes a server's redeemed premium keys.\n  - Polls, giveaways, reminders, timed roles and stats cleanup keep running after a database pause instead of stopping until a restart.\n  - Closing tickets from the dashboard, snapshot restores and donor roles no longer get dropped before they finish.\n  - Ticket staff message counts are no longer lost or counted twice.\n  - Fixed crashes in -reminder list, -cases, -unmute, -unwarn, -myhistory and -channelinfo.\n  - The starboard now only accepts real emojis, and big reaction-role menus post properly.\n  - Typos in commands now show a usage hint instead of an error."
+  },
+  {
+    "title": "Version 2.1",
+    "type": "new",
+    "date": "2026-12-25",
+    "text": "The **largest** update yet, a complete revamp of auto-moderation and changes to general moderation.\n- AutoMod rules\n  - 24 rules, including message floods, mentions, blocked words, links, invites and file types.\n  - Set your own limits and pick what happens: delete, strike, time out, quarantine, kick, ban and more.\n- Strikes: like warnings they add up and you choose what happens when a user gets one\n- Scam Guard: gives messages a risk score, using a list of over 40,000 known scam sites. It also spots copies of real sites and checks where short links go.\n- Compromised detector: finds hacked accounts posting scams, like fake MrBeast giveaways\n- Impersonation guard: pick who to protect, and Nexus looks for people copying their name or status text. Profile pictures and banners are checked too.\n- Raid detector: watches for unusual joins, messages, pings and then locks the server down in stages.\n- Anti-nuke: Uses a heat system which increases and decreases, choose actions at each heat level\n- Profile checks: finds bad names, unsafe avatars, fake staff and brand new accounts.\n- AI moderation\n  - Reads messages to check things like hate and bullying, messages are **not** used to train models.\n  - Image safety checks pictures on every plan: 100 / 1,000 / 5,000 checks a day (on Free / Plus / Pro).\n  - AI moderator cannot kick or ban by itself.\n- New commands: automod preset, automod test, automod raidmode, automod release, strikes and profilecheck.\n- Right-click a message and pick Apps to report it to staff."
   }
 ]
