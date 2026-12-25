@@ -215,6 +215,90 @@
   },
   {
     "commands": [
+      "-automod preset"
+    ],
+    "phrases": [
+      "set up automod",
+      "ready made rules",
+      "automod preset",
+      "quick automod setup",
+      "strict rules"
+    ]
+  },
+  {
+    "commands": [
+      "-automod test"
+    ],
+    "phrases": [
+      "test my automod rules",
+      "would this message be deleted",
+      "check a message against the rules",
+      "try automod"
+    ]
+  },
+  {
+    "commands": [
+      "-automod raidmode"
+    ],
+    "phrases": [
+      "lock the server",
+      "start a lockdown",
+      "raid happening",
+      "server is being raided",
+      "panic mode",
+      "check the raid score"
+    ]
+  },
+  {
+    "commands": [
+      "-automod release"
+    ],
+    "phrases": [
+      "let someone out of quarantine",
+      "release a member",
+      "unquarantine someone",
+      "give roles back after quarantine"
+    ]
+  },
+  {
+    "commands": [
+      "-automod links"
+    ],
+    "phrases": [
+      "block a website",
+      "block links to a site",
+      "block discord invites",
+      "unblock a site",
+      "blocked links list"
+    ]
+  },
+  {
+    "commands": [
+      "-strikes"
+    ],
+    "phrases": [
+      "see strikes",
+      "how many strikes",
+      "give someone a strike",
+      "remove strikes",
+      "clear strikes",
+      "automod history"
+    ]
+  },
+  {
+    "commands": [
+      "-profilecheck"
+    ],
+    "phrases": [
+      "check a profile",
+      "is this account suspicious",
+      "someone pretending to be staff",
+      "bad username",
+      "check a new member"
+    ]
+  },
+  {
+    "commands": [
       "-automod raidend"
     ],
     "phrases": [

@@ -262,12 +262,42 @@
   {
     "id": "automod",
     "name": "AutoMod",
-    "intro": "Automatic protection against spam, scam links, raids, emoji spam and links to sites you block.",
+    "intro": "Your own rules with your own limits, plus Scam Guard, a detector for hacked accounts, strikes, raid mode and profile checks. Most of it is set up on the dashboard.",
     "commands": [
       {
-        "usage": "-automod setup [type] [level]",
+        "usage": "-automod",
         "perms": "Manage Server",
-        "desc": "Configure an automod type (0 to disable). Types: spam, scam, raids, emoji"
+        "desc": "Shows the AutoMod commands and a link to the dashboard"
+      },
+      {
+        "usage": "-automods",
+        "perms": "Manage Server",
+        "desc": "Shows your rules, what else is on, and who is skipped"
+      },
+      {
+        "usage": "-automod preset [relaxed/balanced/strict]",
+        "perms": "Manage Server",
+        "desc": "Fills in ready-made rules. Rules you already set up stay as they are"
+      },
+      {
+        "usage": "-automod test [message]",
+        "perms": "Manage Server",
+        "desc": "Shows which rules a message would break, without punishing anyone"
+      },
+      {
+        "usage": "-automod logging [#channel]",
+        "perms": "Manage Server",
+        "desc": "Sets the channel where AutoMod writes down what it did"
+      },
+      {
+        "usage": "-automod whitelist add [@user/@role]",
+        "perms": "Manage Server",
+        "desc": "Makes your rules skip a member or role"
+      },
+      {
+        "usage": "-automod whitelist remove [@user/@role]",
+        "perms": "Manage Server",
+        "desc": "Makes your rules check a member or role again"
       },
       {
         "usage": "-automod links add [site]",
@@ -290,29 +320,39 @@
         "desc": "Empties the blocked links list"
       },
       {
-        "usage": "-automod logging [#channel]",
+        "usage": "-automod raidmode [on/off/status]",
         "perms": "Manage Server",
-        "desc": "Set the channel where automod actions are logged"
-      },
-      {
-        "usage": "-automod whitelist add [@user/@role]",
-        "perms": "Manage Server",
-        "desc": "Adds a user or role to the automod whitelist"
-      },
-      {
-        "usage": "-automod whitelist remove [@user/@role]",
-        "perms": "Manage Server",
-        "desc": "Removes a user or role from the whitelist"
+        "desc": "Locks the server down, opens it again, or shows the raid score"
       },
       {
         "usage": "-automod raidend",
         "perms": "Manage Server",
-        "desc": "Ends an active raid lockdown and unlocks all channels"
+        "desc": "Ends raid mode and puts every channel back how it was"
       },
       {
-        "usage": "-automods",
-        "perms": "Manage Server",
-        "desc": "Shows all current automod settings and levels"
+        "usage": "-automod release [member]",
+        "perms": "Moderate Members",
+        "desc": "Lets someone out of quarantine and gives their roles back"
+      },
+      {
+        "usage": "-strikes [member]",
+        "perms": "Moderate Members",
+        "desc": "Shows a member's strikes and recent AutoMod history"
+      },
+      {
+        "usage": "-strikes give [member] [points] [reason]",
+        "perms": "Moderate Members",
+        "desc": "Gives strikes. Your strike ladder decides what happens when they add up"
+      },
+      {
+        "usage": "-strikes clear [member]",
+        "perms": "Moderate Members",
+        "desc": "Clears a member's strikes"
+      },
+      {
+        "usage": "-profilecheck [member]",
+        "perms": "Moderate Members",
+        "desc": "Shows what stands out about a member's name, avatar and account, and who they look like"
       }
     ]
   },
