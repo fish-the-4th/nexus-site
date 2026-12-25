@@ -20,7 +20,7 @@
     <h1>Privacy Policy</h1>
     <div class="legal-meta">
       <span><b>Effective:</b> November 28, 2026.</span>
-      <span><b>Last updated:</b> December 16, 2026.</span>
+      <span><b>Last updated:</b> December 25, 2026.</span>
     </div>
     <div class="legal-rel">
       <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/Policies/terms.html</a></span>
@@ -61,6 +61,7 @@
       <li>Nexus works with Discord IDs. It stores server settings, moderation records and the data needed for the features a server uses.</li>
       <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts and their summaries, which are encrypted and deleted after 90 days.</li>
       <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models. Questions asked with the ask command are sent to OpenAI too, and are not stored by Nexus. A closed ticket is sent to OpenAI only when someone asks for a summary of it.</li>
+      <li>If a server turns on AI moderation, image safety, the impersonation guard, the compromised detector, or the profile checks that use AI, messages, pictures, names, avatars and banners are sent to <strong>OpenAI</strong> to check them. Names, IDs, links, email addresses, phone numbers and street addresses are taken out of messages first. Nexus does not store what it checks. See section 6.</li>
       <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
       <li>If a server turns on leveling, Nexus keeps each member's XP and how much they earned each day, so they can see their history. A member's XP is deleted when they leave, unless the server chooses to keep it.</li>
       <li>Nexus counts how often its commands and features are used in each server, and keeps a log of which servers added or removed it. These counts never say who did something or what they wrote, and only the Nexus owner can see them.</li>
@@ -77,9 +78,15 @@
     <table class="ref">
       <thead><tr><th>Category</th><th>Information stored</th><th>Retention</th></tr></thead>
       <tbody>
-        <tr><td>Server settings</td><td>Prefix, join roles, ticket settings, categories, panels and permissions, logging channels and ignore list, AutoMod settings, whitelist and blocked links, honeypot settings, starboard settings, command access rules and moderation settings.</td><td>Until a server wipe</td></tr>
+        <tr><td>Server settings</td><td>Prefix, join roles, ticket settings, categories, panels and permissions, logging channels and ignore list, AutoMod, raid detector, anti-nuke, profile check and AI moderation settings (including word lists, blocked links, whitelists, trusted people, and the user IDs of people a server protects from impersonation), honeypot settings, starboard settings, command access rules and moderation settings.</td><td>Until a server wipe</td></tr>
         <tr><td>Moderation cases</td><td>Case number, moderator and member (ID and name at the time), action, reason, duration and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
         <tr><td>Active punishments</td><td>Member, server, end time and linked case for mutes and timed bans.</td><td>Until it ends or is cancelled</td></tr>
+        <tr><td>AutoMod strikes</td><td>User ID, number of strikes, the rule that gave them, and when they were given and expire.</td><td>A week after they expire. If the server turned off expiry, until staff clear them, or a server wipe</td></tr>
+        <tr><td>AutoMod actions</td><td>User ID, the rule, a short reason such as the limit that was reached, what Nexus did, the channel and message ID, the linked case, and who undid it. The message itself is not stored.</td><td>90 days</td></tr>
+        <tr><td>AutoMod totals</td><td>How many times a day each rule was used in a server, and how often staff undid it. No user IDs.</td><td>90 days</td></tr>
+        <tr><td>Quarantine</td><td>User ID, the roles that were taken away so they can be given back, the reason and the time.</td><td>Until they are released</td></tr>
+        <tr><td>Raids and anti-nuke incidents</td><td>A timeline of what happened, the user IDs of suspected raiders, and for anti-nuke the staff member or bot and what they did.</td><td>90 days</td></tr>
+        <tr><td>Scam picture fingerprints</td><td>A short code for each picture that was used in a scam, so it is recognised in every server. No picture, user ID or server ID, and the picture can't be rebuilt from it.</td><td>90 days</td></tr>
         <tr><td>Staff notes</td><td>Subject, author (ID and name), note text and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
         <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days</td></tr>
         <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days</td></tr>
@@ -149,9 +156,10 @@
 
     <h2 id="not-collect">4. Information we do not collect</h2>
     <ul>
-      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod inspects messages as they arrive to detect spam and harmful links, then discards them. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them. Leveling reads messages as they arrive to give XP, and only keeps a short fingerprint in memory for about 5 minutes to spot the same message sent twice. It is never saved.</li>
+      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod, Scam Guard, the compromised detector, AI moderation and the raid detector inspect messages as they arrive, then discard them. To spot repeated messages, AutoMod keeps a short fingerprint in memory, never the text. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them. Leveling reads messages as they arrive to give XP, and only keeps a short fingerprint in memory for about 5 minutes to spot the same message sent twice. It is never saved.</li>
       <li>Direct messages sent to the Bot.</li>
-      <li>Voice audio, or files and attachments, other than small images inside ticket transcripts.</li>
+      <li>Voice audio, or files and attachments, other than small images inside ticket transcripts. Image safety looks at a small copy of a picture and discards it. It keeps a fingerprint of the picture in memory for a while, so a repost is recognised. A picture can't be rebuilt from it.</li>
+      <li>Your Discord status. If a server turns on the impersonation guard, Nexus reads the text of custom statuses to compare them with the people the server protects. Discord also sends whether you are online and what you are playing, and Nexus does not use that. None of it is saved.</li>
       <li>Passwords, government identifiers or payment card details.</li>
       <li>Precise location, contacts or device identifiers.</li>
     </ul>
@@ -180,7 +188,9 @@
         <tr><td>Cloudflare</td><td>Domain, network protection and encrypted connections for the dashboard API, and email forwarding for nexusbothq.com.</td></tr>
         <tr><td>GitHub</td><td>Hosting for the Website, and storage of encrypted ticket transcripts. Transcripts are encrypted before they leave the Bot, and GitHub never receives the key.</td></tr>
         <tr><td>Google Translate</td><td>Only the text a user submits through the translate command, to return a translation.</td></tr>
-        <tr><td>OpenAI</td><td>When a server turns on AI reactions: the text of a message picked for a reaction, with mentions removed and no usernames or IDs attached, to choose an emoji. When someone uses the ask command: the text of their question, with mentions removed and no username or ID attached, to check that it is appropriate and answer it. When someone presses Summarise on a ticket transcript: the text of that ticket, with names, user IDs, links, email addresses and long numbers removed and no files, to write the summary. Nexus asks OpenAI not to store the reply. OpenAI does not use data sent through its API to train its models, and may keep it for up to 30 days to check for abuse before deleting it. Governed by <a href="https://openai.com/enterprise-privacy/" target="_blank" rel="noopener">OpenAI's API data privacy commitments</a>.</td></tr>
+        <tr><td>OpenAI</td><td>When a server turns on AI reactions: the text of a message picked for a reaction, with mentions removed and no usernames or IDs attached, to choose an emoji. When someone uses the ask command: the text of their question, with mentions removed and no username or ID attached, to check that it is appropriate and answer it. When someone presses Summarise on a ticket transcript: the text of that ticket, with names, user IDs, links, email addresses and long numbers removed and no files, to write the summary. When a server turns on AI moderation: the text of messages and of a few messages before them, with names replaced by letters and IDs, links, email addresses, phone numbers and street addresses removed, to decide whether they break the server's rules. When a server turns on image safety or the profile checks that use AI: small copies of images, avatars and banners, and usernames, to check them for unsafe content. When a server on a paid plan turns on the impersonation guard: small copies of the profile picture and banner of a member who looks like a protected person, and those of the protected person, without names or IDs, to decide whether one is a copy of the other. When a server on a paid plan turns on the compromised detector: small copies of pictures that may be a scam and the text posted with them, without names or IDs. Nexus asks OpenAI not to store the reply. OpenAI says it does not keep the messages, images and names sent to its free safety model. For everything else, OpenAI may keep the data for up to 30 days to check for abuse before deleting it. OpenAI does not use data sent through its API to train its models. Governed by <a href="https://openai.com/enterprise-privacy/" target="_blank" rel="noopener">OpenAI's API data privacy commitments</a>.</td></tr>
+        <tr><td>FishFish</td><td>A public list of scam websites that Scam Guard downloads. Nothing about you, your messages or your server is sent.</td></tr>
+        <tr><td>Link shorteners, such as Bitly</td><td>When someone posts a shortened link and Scam Guard is on, Nexus asks the shortener where it leads. The shortener sees the link and Nexus, never who posted it.</td></tr>
         <tr><td>Ko-fi</td><td>Processing of voluntary donations. Governed by <a href="https://more.ko-fi.com/privacy" target="_blank" rel="noopener">Ko-fi's privacy policy</a>.</td></tr>
         <tr><td>Stripe</td><td>Payment processing, tax calculation and fraud prevention for paid plans. Governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's privacy policy</a>.</td></tr>
       </tbody>
@@ -191,7 +201,7 @@
     <h2 id="access">7. Who can access information</h2>
     <ul>
       <li><strong>Server staff</strong> can view the records their permissions allow, such as cases, notes, stats and logs, for their own server only.</li>
-      <li><strong>Members</strong> can view their own moderation history and activity through commands or the dashboard.</li>
+      <li><strong>Members</strong> can view their own moderation history, AutoMod strikes and activity through commands or the dashboard.</li>
       <li><strong>Anyone in a server</strong> can view a user's game statistics, as these are not tied to a server.</li>
       <li><strong>Ticket transcripts</strong> can be read by the member who opened the ticket, anyone added to it when it closed, the support roles for its category, and members with the Manage Server or Administrator permission. They log in with Discord, and Nexus checks their access each time.</li>
       <li><strong>Server administrators</strong> can see how many AI tokens each member used that day on the dashboard, but not what they asked.</li>
@@ -202,7 +212,7 @@
     <h2 id="retention">8. Retention and deletion</h2>
     <p>We keep information only as long as needed for the purposes in this policy. Specific retention periods are listed in section 3.1. In summary:</p>
     <ul>
-      <li>activity, voice and join records are deleted automatically after 90 days;</li>
+      <li>activity, voice and join records, AutoMod actions and raid and anti-nuke incidents are deleted automatically after 90 days;</li>
       <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
       <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the key, which is deleted with the ticket record;</li>
       <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data, except for its usage counts and server log, which are deleted a year later;</li>
@@ -226,7 +236,7 @@
     <ul>
       <li><strong>Request a server wipe.</strong> The server owner can request deletion of all data tied to a server. Wipes are reviewed and confirmed before they are carried out, and cannot be undone.</li>
       <li><strong>Request your own data or its deletion.</strong> Contact us to learn what we hold about you, or to delete data such as your game statistics. Moderation records belong to the server that created them, and requests to remove them may be referred to that server's staff.</li>
-      <li><strong>Turn features off.</strong> Server administrators can disable AutoMod types and logging at any time. Activity statistics stop when the Bot is removed from the server.</li>
+      <li><strong>Turn features off.</strong> Server administrators can turn off AutoMod rules, AI moderation, image safety, profile checks, the impersonation guard, the compromised detector and logging at any time. Activity statistics stop when the Bot is removed from the server.</li>
     </ul>
     <p>We will respond to requests within 30 days. We may need to verify your identity, for example by asking you to make the request from your Discord account. You also have the right to lodge a complaint with your local data protection authority.</p>
 
