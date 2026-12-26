@@ -20,7 +20,7 @@
     <h1>Privacy Policy</h1>
     <div class="legal-meta">
       <span><b>Effective:</b> November 28, 2026.</span>
-      <span><b>Last updated:</b> December 25, 2026.</span>
+      <span><b>Last updated:</b> December 26, 2026.</span>
     </div>
     <div class="legal-rel">
       <span><b>Terms of Service:</b> <a href="terms.html">nexusbothq.com/Website/Policies/terms.html</a></span>
@@ -59,10 +59,10 @@
     <h2 id="summary">2. Summary</h2>
     <ul>
       <li>Nexus works with Discord IDs. It stores server settings, moderation records and the data needed for the features a server uses.</li>
-      <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. The one exception is ticket transcripts and their summaries, which are encrypted and deleted after 90 days.</li>
+      <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. There are two exceptions: ticket transcripts and their summaries, which are encrypted and deleted after 90 days, and a preview of up to 120 characters of messages that reach a server's starboard.</li>
       <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models. Questions asked with the ask command are sent to OpenAI too, and are not stored by Nexus. A closed ticket is sent to OpenAI only when someone asks for a summary of it.</li>
       <li>If a server turns on AI moderation, image safety, the impersonation guard, the compromised detector, or the profile checks that use AI, messages, pictures, names, avatars and banners are sent to <strong>OpenAI</strong> to check them. Names, IDs, links, email addresses, phone numbers and street addresses are taken out of messages first. Nexus does not store what it checks. See section 6.</li>
-      <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>.</li>
+      <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>, or after a year in servers with Plus or Pro.</li>
       <li>If a server turns on leveling, Nexus keeps each member's XP and how much they earned each day, so they can see their history. A member's XP is deleted when they leave, unless the server chooses to keep it.</li>
       <li>Nexus counts how often its commands and features are used in each server, and keeps a log of which servers added or removed it. These counts never say who did something or what they wrote, and only the Nexus owner can see them.</li>
       <li>We do not sell personal information, and we do not use it for advertising.</li>
@@ -88,19 +88,21 @@
         <tr><td>Raids and anti-nuke incidents</td><td>A timeline of what happened, the user IDs of suspected raiders, and for anti-nuke the staff member or bot and what they did.</td><td>90 days</td></tr>
         <tr><td>Scam picture fingerprints</td><td>A short code for each picture that was used in a scam, so it is recognised in every server. No picture, user ID or server ID, and the picture can't be rebuilt from it.</td><td>90 days</td></tr>
         <tr><td>Staff notes</td><td>Subject, author (ID and name), note text and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
-        <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days</td></tr>
-        <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days</td></tr>
-        <tr><td>Joins and leaves</td><td>User ID, event type, invite used and time.</td><td>90 days</td></tr>
+        <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days, or a year in servers with Plus or Pro</td></tr>
+        <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days, or a year in servers with Plus or Pro</td></tr>
+        <tr><td>Joins and leaves</td><td>User ID, event type, invite used and time.</td><td>90 days, or a year in servers with Plus or Pro</td></tr>
         <tr><td>Invites</td><td>Invite codes, their creators and use counts.</td><td>Until a server wipe</td></tr>
         <tr><td>Roles</td><td>Persistent roles (server, user, role) and timed roles with their expiry.</td><td>Until removed or expired</td></tr>
         <tr><td>Tickets</td><td>Ticket number, channel, category, the member who opened it, anyone added to it, who claimed and closed it, priority, answers to the ticket questions, close reason, and opening, closing and first reply times.</td><td>90 days after the ticket closes</td></tr>
         <tr><td>Ticket transcripts</td><td>When a ticket closes, an encrypted copy of its messages, including names, avatars and small images. The key to read it is kept with the ticket record and is never put in the link. See sections 6 and 7.</td><td>90 days after the ticket closes</td></tr>
         <tr><td>Ticket summaries</td><td>If someone asks for one, a short AI summary of the ticket and which model wrote it, stored encrypted.</td><td>90 days after the ticket closes</td></tr>
-        <tr><td>Ticket staff stats</td><td>How many messages each support member has sent in tickets.</td><td>Until a server wipe</td></tr>
+        <tr><td>Ticket staff stats</td><td>How many messages each support member sent in tickets each day.</td><td>90 days</td></tr>
         <tr><td>Ticket blacklist</td><td>User ID, reason, who added it and the time, for members barred from opening tickets in a server.</td><td>Until removed</td></tr>
         <tr><td>Reminders</td><td>User ID, channel, server, reminder text and times.</td><td>Until sent or deleted</td></tr>
         <tr><td>Giveaways</td><td>Giveaway details, entry requirements, host and winner IDs. Entries are read from Discord and not stored.</td><td>Until a server wipe</td></tr>
-        <tr><td>Starboard</td><td>IDs of messages already posted.</td><td>Until a server wipe</td></tr>
+        <tr><td>Starboard</td><td>IDs of messages already posted, the channel, who wrote them, how many stars they got, and the first 120 characters of the text for the starboard's top list.</td><td>Until a server wipe. The text is removed when the message is deleted</td></tr>
+        <tr><td>Server snapshots</td><td>A copy of a server's roles, channels, categories, permissions, server settings and Nexus settings at that moment, and the user ID of who took it. Permissions set for one person include that person's user ID. No messages, members, emojis or webhooks.</td><td>Until staff delete it, a newer automatic one replaces it, or a server wipe</td></tr>
+        <tr><td>Dashboard access</td><td>If a server owner limits who can open the dashboard: the user IDs of the administrators they picked.</td><td>Until the owner changes it, or a server wipe</td></tr>
         <tr><td>Reaction rules</td><td>Rule settings: channels, words to look for, emojis, member IDs and role IDs. Messages are not stored.</td><td>Until deleted by staff, or a server wipe</td></tr>
         <tr><td>AI reactions</td><td>Settings: channels, style, emojis, and the role and member IDs to skip. Messages are not stored.</td><td>Until a server wipe</td></tr>
         <tr><td>AI usage</td><td>How many AI tokens a server used each day, and the user ID of each member who used AI with how many tokens they used and for which feature. Never what they asked.</td><td>7 days</td></tr>
@@ -115,9 +117,10 @@
         <tr><td>Visit counts</td><td>How many times a day the Website and the dashboard were opened, as two plain numbers. Not tied to a person, an IP address, a device or a server.</td><td>Daily counts for about 13 months, then one all-time total</td></tr>
         <tr><td>Server log</td><td>Server ID, server name, and when the Bot was added or removed.</td><td>Until a server wipe, or a year after the Bot is removed</td></tr>
         <tr><td>Error log</td><td>Actions Nexus could not complete in a server, with a short message that may include a member's name.</td><td>Up to 200 entries for 30 days</td></tr>
-        <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>Until a server wipe</td></tr>
+        <tr><td>Dashboard changes</td><td>Server, user ID, the setting changed and the time.</td><td>90 days</td></tr>
         <tr><td>Blacklist</td><td>User ID, reason and time, for users barred from the Service.</td><td>Until removed</td></tr>
         <tr><td>Data wipe requests</td><td>Server ID and name, owner, requester, status and times.</td><td>Until the request is deleted</td></tr>
+        <tr><td>Backups</td><td>A full copy of the database is made every day, so the Service can recover from a failure. Backups are kept with the Bot and are not shared.</td><td>7 days</td></tr>
         <tr><td>Uptime history</td><td>One record per minute the Bot was online. Contains no personal information.</td><td>120 days</td></tr>
       </tbody>
     </table>
@@ -126,10 +129,11 @@
 
     <h3 id="collect-web">3.2. Information collected through the Website and dashboard</h3>
     <ul>
-      <li><strong>Discord login.</strong> When you log in with Discord, we request only the <code>identify</code> scope, which gives us your user ID, username and avatar. We do not request your email address or your list of servers. The Discord access token is discarded immediately after login.</li>
-      <li><strong>Session.</strong> Your user ID, username and avatar are held in the Bot's memory for up to 8 hours while you are logged in. They are not written to the database. Your browser stores a random session key in session storage, which is not a cookie.</li>
+      <li><strong>Discord login.</strong> When you log in with Discord, we request only the <code>identify</code> scope, which gives us your user ID, username, avatar and whether your Discord account uses two-factor authentication. We do not request your email address or your list of servers. The Discord access token is handed back to Discord and discarded immediately after login.</li>
+      <li><strong>Session.</strong> While you are logged in, the Bot's memory holds your user ID, username, avatar, whether you use two-factor authentication, your browser and system (such as Chrome on Windows), and the country Cloudflare reports for your connection. This keeps a stolen login from working anywhere else. It ends after 2 hours without use, and always after 8 hours, and is never written to the database. You can see your logins and end them on the Privacy page of your dashboard. Your browser stores a random session key in session storage, which is not a cookie.</li>
+      <li><strong>Logging in.</strong> While you log in, a cookie from our API that only lasts 10 minutes and a one-time code in your browser's local storage make sure the login was started by you. The code is removed when you finish logging in, and stops working after 15 minutes.</li>
       <li><strong>IP addresses.</strong> Your IP address is used for a short time, held in memory only, to apply rate limits and prevent abuse. It is not stored.</li>
-      <li><strong>Analytics.</strong> The Website does not use analytics services, advertising or tracking scripts, and does not set cookies. The first time you open the Website or the dashboard in a browser tab, the page tells the Bot so it can add one to a visit count (see section 3.1). Nothing about you is sent or stored with it, and your browser keeps a flag in session storage so the same tab is counted once. The usage counts in section 3.1 come from the Bot, not from your browser.</li>
+      <li><strong>Analytics.</strong> The Website does not use analytics services, advertising or tracking scripts, and does not set cookies for them. The first time you open the Website or the dashboard in a browser tab, the page tells the Bot so it can add one to a visit count (see section 3.1). Nothing about you is sent or stored with it, and your browser keeps a flag in session storage so the same tab is counted once. The usage counts in section 3.1 come from the Bot, not from your browser.</li>
     </ul>
 
     <h3 id="collect-premium">3.3. Information related to Nexus Premium</h3>
@@ -156,7 +160,7 @@
 
     <h2 id="not-collect">4. Information we do not collect</h2>
     <ul>
-      <li>The content of messages sent in servers, other than ticket transcripts. AutoMod, Scam Guard, the compromised detector, AI moderation and the raid detector inspect messages as they arrive, then discard them. To spot repeated messages, AutoMod keeps a short fingerprint in memory, never the text. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them. Leveling reads messages as they arrive to give XP, and only keeps a short fingerprint in memory for about 5 minutes to spot the same message sent twice. It is never saved.</li>
+      <li>The content of messages sent in servers, other than ticket transcripts and the short starboard preview described in section 3.1. AutoMod, Scam Guard, the compromised detector, AI moderation and the raid detector inspect messages as they arrive, then discard them. To spot repeated messages, AutoMod keeps a short fingerprint in memory, never the text. Reactor reads messages as they arrive to check reaction rules and AI reactions, then discards them. Leveling reads messages as they arrive to give XP, and only keeps a short fingerprint in memory for about 5 minutes to spot the same message sent twice. It is never saved.</li>
       <li>Direct messages sent to the Bot.</li>
       <li>Voice audio, or files and attachments, other than small images inside ticket transcripts. Image safety looks at a small copy of a picture and discards it. It keeps a fingerprint of the picture in memory for a while, so a repost is recognised. A picture can't be rebuilt from it.</li>
       <li>Your Discord status. If a server turns on the impersonation guard, Nexus reads the text of custom statuses to compare them with the people the server protects. Discord also sends whether you are online and what you are playing, and Nexus does not use that. None of it is saved.</li>
@@ -212,7 +216,8 @@
     <h2 id="retention">8. Retention and deletion</h2>
     <p>We keep information only as long as needed for the purposes in this policy. Specific retention periods are listed in section 3.1. In summary:</p>
     <ul>
-      <li>activity, voice and join records, AutoMod actions and raid and anti-nuke incidents are deleted automatically after 90 days;</li>
+      <li>AutoMod actions and raid and anti-nuke incidents are deleted automatically after 90 days, and activity, voice and join records after 90 days, or after a year in servers with Plus or Pro;</li>
+      <li>anything that is deleted, including by a server wipe, can stay in the daily backups for up to 7 more days before it is gone from those too;</li>
       <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
       <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the key, which is deleted with the ticket record;</li>
       <li>server data remains until a moderator removes it or a server wipe is completed. Removing the Bot from a server does not delete that server's data, except for its usage counts and server log, which are deleted a year later;</li>
@@ -223,8 +228,10 @@
     <h2 id="security">9. Security</h2>
     <p>We use reasonable technical and organisational measures to protect information, including:</p>
     <ul>
-      <li>accepting dashboard API traffic only through Cloudflare, over encrypted connections;</li>
+      <li>accepting dashboard API traffic only through Cloudflare, which encrypts the connection with your browser;</li>
       <li>storing session keys only as one-way hashes, and never storing Discord access tokens;</li>
+      <li>tying each dashboard login to one browser and country, ending it when it is not used, and asking for a recent login before the most sensitive changes;</li>
+      <li>letting a server owner limit which administrators can open the dashboard, and asking for two-factor authentication in servers that require it;</li>
       <li>rate limiting, permission checks on every change, and a record of dashboard changes;</li>
       <li>encrypting ticket transcripts and summaries with AES-256-GCM, with a new key for every transcript;</li>
       <li>keeping secrets such as the Bot token outside the source code.</li>
