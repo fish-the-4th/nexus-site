@@ -150,6 +150,9 @@ p.hint.small { font-size: 12.5px; margin: 10px 0 0; }
 .dash-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 16px; }
 .dash-grid.four { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.dash-msg .btn, .am-bar-msg .btn { margin-left: 8px; }
+.who-list { display: grid; gap: 8px; margin: 14px 0; }
+.who-list[hidden] { display: none; }
 .dash-field { display: flex; flex-direction: column; min-width: 0; }
 .dash-field .search, .dash-field select { width: 100%; }
 .dash-field[hidden] { display: none; }

@@ -6,6 +6,9 @@ if (FRAMED) {
 
 const DASH_API = 'https://api.nexusbothq.com';
 const TOKEN_KEY = 'nexus_dash_token';
+const PLACE_KEY = 'nexus_dash_place';
+const DASH_WAIT = 60000;
+let AT = null;
 
 function dashRoot() { return document.getElementById('dash-root'); }
 function dashClear() { const r = dashRoot(); r.replaceChildren(); return r; }
@@ -74,22 +77,44 @@ async function dashFetch(path, options) {
   const token = getToken();
   if (token) opts.headers['Authorization'] = 'Bearer ' + token;
   if (opts.body) opts.headers['Content-Type'] = 'application/json';
-  let res;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), DASH_WAIT);
+  opts.signal = ctrl.signal;
+  let res, data = {};
   try {
     res = await fetch(DASH_API + path, opts);
+    try { data = (await res.json()) || {}; } catch (e) { if (ctrl.signal.aborted) throw e; }
   } catch (e) {
-    throw new Error('Could not reach Nexus right now. Try again in a moment.');
+    throw new Error(ctrl.signal.aborted ? 'Nexus took too long to answer. Try again in a moment.' : 'Could not reach Nexus right now. Try again in a moment.');
+  } finally {
+    clearTimeout(timer);
   }
-  let data = {};
-  try { data = await res.json(); } catch (e) {}
   if (res.status === 401) {
     setToken(null);
     const err = new Error(data.error || 'Please log in again.');
     err.loggedOut = true;
     throw err;
   }
-  if (!res.ok) throw new Error(data.error || 'Something went wrong (error ' + res.status + ').');
+  if (!res.ok) {
+    const err = new Error(data.error || 'Something went wrong (error ' + res.status + ').');
+    err.code = data.code;
+    err.status = res.status;
+    throw err;
+  }
   return data;
+}
+
+function againButton() {
+  const again = smallBtn('Log in again');
+  again.addEventListener('click', async () => {
+    again.disabled = true;
+    UNSAVED = null;
+    try { if (AT) sessionStorage.setItem(PLACE_KEY, JSON.stringify({ guild: AT.guild, page: AT.page, at: Date.now() })); } catch (e) {}
+    try { await dashFetch('/auth/logout', { method: 'POST' }); } catch (e) {}
+    setToken(null);
+    if (typeof startLogin === 'function') startLogin('dashboard'); else location.assign(DASH_API + '/auth/login');
+  });
+  return again;
 }
 
 function send(method, path, body) {
@@ -116,7 +141,7 @@ function showLogin(message, isError) {
     el('img', { class: 'login-logo', src: ROOT + 'Assets/Logo/logo.png', alt: '' }),
     el('h2', { text: 'Log in to continue' }),
     el('p', { class: 'hint', text: 'Nexus only asks for your Discord username and avatar. It never sees your password, email or server list.' }),
-    el('a', { class: 'btn btn-primary btn-lg', href: DASH_API + '/auth/login', text: 'Log in with Discord' }),
+    typeof loginLink === 'function' ? loginLink('dashboard', { class: 'btn btn-primary btn-lg' }) : el('a', { class: 'btn btn-primary btn-lg', href: DASH_API + '/auth/login', text: 'Log in with Discord' }),
     el('div', { class: 'login-perks' }, perks.map((p, i) => el('div', { class: 'perk', style: '--i:' + i }, [
       el('span', { class: 'perk-ico', text: p[0] }),
       el('b', { text: p[1] }),
@@ -149,6 +174,7 @@ function failInto(root, e, keep) {
 function status() {
   const box = el('div', { class: 'dash-msg', role: 'status' });
   box.set = (text, kind) => { box.className = 'dash-msg' + (kind ? ' ' + kind : ''); box.textContent = text || ''; };
+  box.fail = e => { box.set(e.message, 'bad'); if (e.code === 'login_again') box.append(' ', againButton()); };
   return box;
 }
 
@@ -161,7 +187,7 @@ async function run(button, msg, work, okText) {
     return out;
   } catch (e) {
     if (e.loggedOut) { showLogin(e.message, true); return undefined; }
-    msg.set(e.message, 'bad');
+    msg.fail(e);
     return undefined;
   } finally {
     if (button) button.disabled = false;
@@ -544,6 +570,7 @@ function textInput(value, attrs) {
 
 async function showGuilds(user) {
   if (!leaveOk()) return;
+  AT = null;
   const frame = appFrame(user, null, null);
   const page = frame.page;
   const head = frame.head('Choose a server', 'Pick a server you manage, or open your own dashboard to see your stats and history across every server.');
@@ -668,6 +695,7 @@ const ME_BUILDERS = {
 
 async function showMe(user, page) {
   if (!leaveOk()) return;
+  AT = null;
   if (!ME_PAGES[page]) page = 'overview';
   const frame = appFrame(user, { personal: true }, page);
   const main = frame.page;
@@ -779,7 +807,7 @@ function buildMeStats(main, user, d, servers) {
       el('div', { class: 'dash-panel' }, [el('h3', { text: 'Servers you talk in most' }), topList(d.servers.filter(s => s.minutes).sort((a, b) => b.minutes - a.minutes), x => fmtMinutes(x.minutes), 'No voice time in the last 30 days.')])
     ]));
   }
-  main.appendChild(el('p', { class: 'hint', text: 'Nexus counts messages, it never saves what they say. It keeps up to 90 days of activity and deletes anything older automatically.' }));
+  main.appendChild(el('p', { class: 'hint', text: 'Nexus counts messages, it never saves what they say. It keeps 90 days of activity, or a year in servers with Plus or Pro, and deletes anything older automatically.' }));
 }
 
 function buildMeGames(main, d) {
@@ -960,7 +988,42 @@ function buildMeAccess(main, d) {
   draw();
 }
 
+function loginsSection() {
+  const list = el('div', { class: 'case-list' });
+  const about = el('p', { class: 'hint small' });
+  const others = smallBtn('Log out everywhere else');
+  const msg = status();
+  const panel = section('me-logins', 'Where you are logged in', 'Every browser that is logged in to Nexus as you. If you do not recognise one, log it out and change your Discord password.', [list, about, el('div', { class: 'form-actions' }, [others]), msg]);
+  function draw(d) {
+    list.replaceChildren.apply(list, d.sessions.map(s => el('div', { class: 'case-row' }, [
+      el('div', { class: 'case-head' }, [
+        el('span', { class: 'case-type', text: s.device + (s.country ? ' · ' + s.country : '') }),
+        s.here ? el('span', { class: 'gtag ok', text: 'This browser' }) : el('span'),
+        el('span', { class: 'case-when', text: 'Last used ' + fmtWhen(s.seen) })
+      ]),
+      el('p', { class: 'case-dur', text: 'Logged in ' + fmtWhen(s.started) })
+    ])));
+    about.textContent = 'You are logged out by yourself after ' + plural(d.idle_hours, 'hour') + ' without using it, and always after ' + plural(d.max_hours, 'hour') + '. A login only works in the browser and country it was made in. Nexus keeps this list in memory, not in its database.';
+    others.disabled = d.sessions.length < 2;
+  }
+  async function load() {
+    try { draw(await dashFetch('/api/me/sessions')); }
+    catch (e) {
+      if (e.loggedOut) return showLogin(e.message, true);
+      if (e.status === 404) return panel.remove();
+      msg.fail(e);
+    }
+  }
+  others.addEventListener('click', async () => {
+    const out = await run(others, msg, () => send('POST', '/auth/logout-others'), 'Done. Only this browser is still logged in.');
+    if (out) load();
+  });
+  load();
+  return panel;
+}
+
 function buildMePrivacy(main) {
+  main.appendChild(loginsSection());
   main.appendChild(el('section', { class: 'dash-panel soon-card' }, [
     el('span', { class: 'soon-badge', text: 'Coming soon' }),
     el('h3', { text: 'Privacy' }),
@@ -971,8 +1034,9 @@ function buildMePrivacy(main) {
 
 const ADMIN_PAGES = {
   overview: { title: 'Overview', icon: 'dash', group: 'General', keys: 'home setup stats members', items: [] },
-  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefixes, time zones, the error log, who can use each command and every change made from this dashboard.', keys: 'prefix prefixes errors commands access permissions time zone timezone convert dashboard log history changes audit', items: [
+  general: { title: 'General', icon: 'gear', group: 'General', lead: 'Your prefixes, who can open this dashboard, time zones, the error log, who can use each command and every change made from here.', keys: 'prefix prefixes errors commands access permissions time zone timezone convert dashboard log history changes audit owner admins security 2fa two-factor', items: [
     { id: 'a-prefix', label: 'Prefixes' },
+    { id: 'a-who', label: 'Dashboard access' },
     { id: 'a-times', label: 'Time zones' },
     { id: 'a-errors', label: 'Error log' },
     { id: 'a-access', label: 'Command access' },
@@ -1118,6 +1182,7 @@ async function showAdmin(user, guild, page, focus) {
   if (!leaveOk()) return;
   if (page === 'wrapped') { page = 'statistics'; focus = focus || 'a-wrapped'; }
   if (!ADMIN_PAGES[page]) page = 'overview';
+  AT = { guild: guild.id, page: page };
   const def = ADMIN_PAGES[page];
   const frame = appFrame(user, { server: guild }, page);
   const main = frame.page;
@@ -1137,6 +1202,31 @@ async function showAdmin(user, guild, page, focus) {
   ADMIN_BUILDERS[page](main, guild, data);
   frame.sections(def.items);
   if (focus) requestAnimationFrame(() => jumpTo(focus));
+}
+
+function whoSection(guild, info) {
+  const safety = el('p', { class: 'hint small', text: info.needs_2fa
+    ? 'This server asks its moderators for two-factor authentication, so Nexus only lets people in who have it turned on in Discord.'
+    : 'Want more safety? Turn on two-factor authentication for moderators in Discord, under Server Settings > Safety Setup. Nexus then asks for it here too.' });
+  if (!info.is_owner) {
+    const said = { admins: 'Everyone with the Administrator permission can open this dashboard.', picked: 'Only administrators the server owner picked can open this dashboard.', owner: 'Only the server owner can open this dashboard.' };
+    return section('a-who', 'Who can open this dashboard', (said[info.mode] || said.admins) + ' Only the server owner can change this.', [safety]);
+  }
+  const mode = segmented([['admins', 'Every administrator'], ['picked', 'People I pick'], ['owner', 'Only me']], info.mode, 'Who can open this dashboard');
+  const boxes = info.people.map(p => { const t = toggle(p.name + (p.user && p.user !== p.name ? ' (' + p.user + ')' : ''), p.picked); t.who = p.id; return t; });
+  const picks = el('div', { class: 'who-list' }, boxes.length ? boxes : [el('p', { class: 'hint', text: 'Nobody else here has the Administrator permission.' })]);
+  const save = el('button', { class: 'btn btn-primary', type: 'button', text: 'Save' });
+  const msg = status();
+  const draw = () => { picks.hidden = mode.value !== 'picked'; };
+  mode.onpick = draw;
+  draw();
+  save.addEventListener('click', () => {
+    const users = mode.value === 'picked' ? boxes.filter(t => t.input.checked).map(t => t.who) : [];
+    run(save, msg, () => send('PUT', guildPath(guild.id, '/dashboard-access'), { mode: mode.value, users: users }), 'Saved. It works right away.');
+  });
+  return section('a-who', 'Who can open this dashboard', 'Administrators can open this dashboard, change every setting and read your logs. If one of their accounts gets hacked, so can the hacker. Pick who really needs it. You always keep access.', [
+    mode, picks, safety, el('div', { class: 'form-actions' }, [save]), msg
+  ]);
 }
 
 function buildGeneral(main, guild, data) {
@@ -1178,6 +1268,8 @@ function buildGeneral(main, guild, data) {
   main.appendChild(section('a-prefix', 'Prefixes', 'The characters or short words that go before commands. Nexus answers to every prefix on this list. Each one can be up to 5 characters with no spaces. Mentioning Nexus always works too.', [
     prefixChips, prefixCount, el('div', { class: 'dash-row' }, [input, add]), msg
   ]));
+
+  if (data.dashboard_access) main.appendChild(whoSection(guild, data.dashboard_access));
 
   const times = toggle('Convert times automatically when someone writes one, like 8pm or 20:30', data.times_auto);
   const timesMsg = status();
@@ -1416,7 +1508,7 @@ function buildSnapshots(main, guild, data) {
           title, el('span', { class: 'case-when', text: fmtWhen(s.time) })
         ]),
         el('p', { class: 'case-dur', text: plural(s.roles, 'role') + ', ' + plural(s.channels, 'channel') + ', ' + fmtSize(s.size) + (s.kind === 'manual' ? '. Taken by ' + s.by + '.' : '.') }),
-        el('div', { class: 'dash-row', style: 'margin-top:8px' }, [use, ren, del]), rowMsg
+        el('div', { class: 'dash-row', style: 'margin-top:8px' }, s.can_delete === false ? [use, ren] : [use, ren, del]), rowMsg
       ]);
       use.addEventListener('click', () => { pick(s.id); jumpTo('a-snap-restore'); });
       ren.addEventListener('click', () => {
@@ -1527,6 +1619,8 @@ function buildSnapshots(main, guild, data) {
       remove_new: toggle('Delete roles and channels made after the snapshot (' + (c.new_roles.count + c.new_channels.count) + ')', false)
     };
     opts.remove_new.classList.add('danger-toggle');
+    const held = state.is_owner === false ? state.owner_options || [] : [];
+    held.forEach(k => { delete opts[k]; });
     const typed = textInput('', { placeholder: 'Type RESTORE', 'aria-label': 'Type RESTORE to confirm', maxlength: '7', spellcheck: 'false' });
     const go = el('button', { class: 'btn btn-danger', type: 'button', text: 'Restore', disabled: '' });
     const msg = status();
@@ -1548,7 +1642,7 @@ function buildSnapshots(main, guild, data) {
       el('li', { text: 'Restored channels come back empty. Messages, members and bans are not in snapshots.' }),
       el('li', { text: 'Nexus can only change roles below its own role, and only give permissions it has itself.' }),
       el('li', { text: 'Big servers can take a few minutes. You can leave this page while it runs.' })
-    ]));
+    ].concat(held.length ? [el('li', { text: 'Only the server owner can put back the server name and settings, put back anti-nuke settings, or delete newer roles and channels.' })] : [])));
     kids.push(el('div', { class: 'dash-row' }, [typed, go]));
     kids.push(msg);
     compareBox.replaceChildren.apply(compareBox, kids);
@@ -1961,6 +2055,7 @@ function saveBar(main) {
       if (e.loggedOut) { UNSAVED = null; return showLogin(e.message, true); }
       msg.className = 'am-bar-msg bad';
       msg.textContent = e.message;
+      if (e.code === 'login_again') msg.append(' ', againButton());
       draw();
     } finally {
       save.disabled = false;
@@ -3138,7 +3233,7 @@ function buildNuke(main, guild, data) {
   const trust = el('div', { class: 'case-list' });
   function drawTrust() {
     trust.replaceChildren();
-    if (!d.trusted.length) trust.appendChild(emptyRow('Nobody. Everyone builds up full heat, which is the safest.'));
+    if (!d.trusted.length) trust.appendChild(emptyRow(data.hidden ? 'Only ' + data.owner_name + ' can see who is trusted.' : 'Nobody. Everyone builds up full heat, which is the safest.'));
     d.trusted.forEach((t, i) => {
       const who = data.trusted.find(x => x.id === t.id) || data.people.find(x => x.id === t.id) || { name: t.id };
       const x = el('button', { type: 'button', class: 'am-x', 'aria-label': 'Remove ' + who.name, text: '×' });
@@ -3170,7 +3265,7 @@ function buildNuke(main, guild, data) {
     chan.value = out.trip_channel;
     role.value = out.trip_role;
   });
-  main.appendChild(lockable(section('a-nk-trip', 'Tripwires', 'A hidden channel and an unused role that nobody has a reason to touch. Anyone who changes or deletes one gets the tripwire heat at once.', [el('div', { class: 'dash-grid' }, [field('Channel', chan), field('Role', role)]), el('div', { class: 'form-actions' }, [make]), msg,
+  main.appendChild(lockable(section('a-nk-trip', 'Tripwires', 'A hidden channel and an unused role that nobody has a reason to touch. Anyone who changes or deletes one gets the tripwire heat at once.', [data.hidden ? el('div', { class: 'callout', text: 'Only ' + data.owner_name + ' can see where the tripwires are. If one is set, it stays a secret here, so a hacked admin does not know what to avoid.' }) : el('span'), el('div', { class: 'dash-grid' }, [field('Channel', chan), field('Role', role)]), el('div', { class: 'form-actions' }, [make]), msg,
     el('h4', { class: 'tk-sub', text: 'Alerts' }), el('div', { class: 'dash-grid' }, [field('Post alerts in', amChannelSelect(data.channels, d.channel, 'The AutoMod report channel', v => { d.channel = v; mark(); }, 'Alert channel')), field('Ping this role', amRoleSelect(data.roles, d.role, 'The AutoMod report role', v => { d.role = v; mark(); }, 'Role to ping'))]), amSwitch('DM the server owner', 'If the alert channel gets deleted, the owner is told anyway.', d.dm_owner, v => { d.dm_owner = v; mark(); })])));
 
   function drawCheck(s) {
@@ -4628,7 +4723,7 @@ function buildOverview(main, guild, d) {
     ovTile('Members who chatted', a.active_members, '#8fe0aa'),
     ovTile('Active channels', a.active_channels, '#c9a7f5')
   ]));
-  main.appendChild(el('p', { class: 'hint small ov-sub', text: 'Nexus counts messages and voice time, never what people say. Activity older than 90 days is deleted automatically.' }));
+  main.appendChild(el('p', { class: 'hint small ov-sub', text: 'Nexus counts messages and voice time, never what people say. Activity is deleted automatically after 90 days, or after a year with Plus or Pro.' }));
 }
 
 function emojiBit(text, emojis) {
@@ -5874,7 +5969,7 @@ function buildWrapped(main, guild, data) {
       el('div', { class: 'form-col' }, [
         el('div', { class: 'dash-grid' }, [field('Channel', chan)]),
         el('div', { class: 'wrap-kinds' }, kinds),
-        el('p', { class: 'hint small', text: 'Yearly recaps use a small monthly summary Nexus saves while a recap is turned on, since detailed activity is only kept for 90 days.' }),
+        el('p', { class: 'hint small', text: 'Yearly recaps use a small monthly summary Nexus saves while a recap is turned on, since detailed activity is only kept for 90 days, or a year with Plus or Pro.' }),
         el('div', { class: 'form-actions' }, [save]), msg
       ]),
       wrappedPreview(guild.name)
@@ -6184,7 +6279,7 @@ function buildStatistics(main, guild, data) {
   const msg = status();
   main.appendChild(el('div', { class: 'stat-bar' }, [
     el('span', { class: 'stat-bar-label', text: 'Show the last' }), pick,
-    el('span', { class: 'hint small stat-bar-note', text: 'Graphs use UTC days. Nexus keeps 90 days of activity.' })
+    el('span', { class: 'hint small stat-bar-note', text: 'Graphs use UTC days. Nexus keeps 90 days of activity, or a year with Plus or Pro.' })
   ]));
   main.appendChild(msg);
   const body = el('div', { class: 'stat-body' });
@@ -6407,7 +6502,7 @@ async function lvDo(button, msg, busy, work, okText) {
     return out;
   } catch (e) {
     if (e.loggedOut) { showLogin(e.message, true); return undefined; }
-    msg.set(e.message, 'bad');
+    msg.fail(e);
     return undefined;
   } finally {
     if (button) button.disabled = false;
@@ -7504,6 +7599,21 @@ function waitForLive(timeoutMs) {
   });
 }
 
+async function enter(user) {
+  let place = null;
+  try {
+    place = JSON.parse(sessionStorage.getItem(PLACE_KEY) || 'null');
+    sessionStorage.removeItem(PLACE_KEY);
+  } catch (e) {}
+  if (place && typeof place.guild === 'string' && Date.now() - Number(place.at) < 900000) {
+    try {
+      const guild = (await loadGuilds(true)).find(g => g.id === place.guild);
+      if (guild) return showAdmin(user, guild, place.page);
+    } catch (e) {}
+  }
+  return showGuilds(user);
+}
+
 async function startUser() {
   try {
     const me = await dashFetch('/api/me');
@@ -7526,14 +7636,15 @@ async function initDashboard() {
     Live.subscribe(live => {
       if (resumed || live.error || !(live.stats && live.stats.online)) return;
       resumed = true;
-      continueDashboard(ticket, error);
+      continueDashboard(params, error);
     });
     return;
   }
-  return continueDashboard(ticket, error);
+  return continueDashboard(params, error);
 }
 
-async function continueDashboard(ticket, error) {
+async function continueDashboard(params, error) {
+  const ticket = params.get('ticket');
   if (error) {
     const reasons = {
       state: 'That login attempt expired or did not match. Please try again.',
@@ -7547,9 +7658,10 @@ async function continueDashboard(ticket, error) {
 
   if (ticket) {
     try {
-      const out = await dashFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }) });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await dashFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof) });
       setToken(out.token);
-      return showGuilds(out.user);
+      return enter(out.user);
     } catch (e) {
       return showLogin(e.message, true);
     }
