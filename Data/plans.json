@@ -1,11 +1,11 @@
 {
   "free": [
     {
-      "text": "Moderation with cases, notes and appeals",
+      "text": "Moderation",
       "has": true
     },
     {
-      "text": "Automod, link blocking and honeypot",
+      "text": "Automod with raid and nuke protection",
       "has": true
     },
     {
@@ -21,7 +21,7 @@
       "has": true
     },
     {
-      "text": "Auto-roles, including timed roles",
+      "text": "Auto-roles",
       "has": true
     },
     {
@@ -33,7 +33,7 @@
       "has": true
     },
     {
-      "text": "Reminders, starboard and translate",
+      "text": "Reminders, starboard and basic translate",
       "has": true
     },
     {
@@ -45,15 +45,11 @@
       "has": true
     },
     {
-      "text": "Unlimited servers",
-      "has": true
-    },
-    {
       "text": "Live text translation",
       "has": false
     },
     {
-      "text": "AI features and the ask command",
+      "text": "AI features",
       "has": false
     },
     {
@@ -65,21 +61,13 @@
       "has": false
     },
     {
-      "text": "Dashboard themes",
+      "text": "0 AI Tokens",
       "has": false
     }
   ],
   "plus": [
     {
-      "text": "Live text translation",
-      "has": true
-    },
-    {
-      "text": "AI features and the ask command",
-      "has": true
-    },
-    {
-      "text": "AI moderation",
+      "text": "AI features",
       "has": true
     },
     {
@@ -91,15 +79,39 @@
       "has": true
     },
     {
-      "text": "Dashboard themes",
-      "has": true
-    },
-    {
-      "text": "Channel health scores",
-      "has": true
-    },
-    {
       "text": "Ticket summaries",
+      "has": true
+    },
+    {
+      "text": "Higher limits",
+      "has": true,
+      "link": "#limits",
+      "link_text": "limits"
+    },
+    {
+      "text": "150K AI tokens",
+      "has": true
+    },
+    {
+      "text": "Image safety scans",
+      "has": true
+    },
+    {
+      "text": "Most AI models",
+      "has": false
+    }
+  ],
+  "pro": [
+    {
+      "text": "Highest limits",
+      "has": true
+    },
+    {
+      "text": "400k AI tokens",
+      "has": true
+    },
+    {
+      "text": "All AI models",
       "has": true
     },
     {
@@ -109,13 +121,6 @@
     {
       "text": "Stage tools",
       "has": true
-    },
-    {
-      "text": "Higher limits",
-      "has": true,
-      "link": "#limits",
-      "link_text": "limits"
     }
-  ],
-  "pro": []
+  ]
 }
