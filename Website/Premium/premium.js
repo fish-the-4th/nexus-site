@@ -152,7 +152,7 @@ function buyTop(title) {
 }
 
 function buyLoginView(message) {
-  const go = el('a', { class: 'btn btn-primary btn-lg buy-wide buy-focus', href: NEXUS.api + '/auth/login?next=premium', text: 'Log in with Discord' });
+  const go = typeof loginLink === 'function' ? loginLink('premium', { class: 'btn btn-primary btn-lg buy-wide buy-focus' }) : el('a', { class: 'btn btn-primary btn-lg buy-wide buy-focus', href: NEXUS.api + '/auth/login?next=premium', text: 'Log in with Discord' });
   go.addEventListener('click', buySaveIntent);
   return [
     buyTop('Log in to pick a server'),
@@ -412,7 +412,8 @@ async function initBuy() {
   if (error) message = BUY_LOGIN_ERRORS[error] || 'Login failed. Please try again.';
   if (ticket && /^[A-Za-z0-9_-]{20,100}$/.test(ticket)) {
     try {
-      const out = await buyFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }), anon: true });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await buyFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof), anon: true });
       buyToken(out.token);
       BUY.me = out.user || null;
     } catch (e) {

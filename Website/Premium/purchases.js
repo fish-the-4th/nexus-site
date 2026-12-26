@@ -86,8 +86,18 @@ async function pmFetch(path, options) {
     err.loggedOut = true;
     throw err;
   }
-  if (!res.ok) throw new Error((body && body.error) || 'Something went wrong. Try again.');
+  if (!res.ok) {
+    const err = new Error((body && body.error) || 'Something went wrong. Try again.');
+    err.code = body && body.code;
+    throw err;
+  }
   return body || {};
+}
+
+async function pmAgain(message) {
+  try { await pmFetch('/auth/logout', { method: 'POST' }); } catch (e) {}
+  pmToken(null);
+  pmLogin(message);
 }
 
 function pmLogin(message) {
@@ -97,7 +107,7 @@ function pmLogin(message) {
     el('h2', { text: 'Log in to see your purchases' }),
     el('p', { text: 'Nexus only asks Discord for your username and avatar. It never sees your password, email or card details.' }),
     message ? el('p', { class: 'pm-error', role: 'alert', text: message }) : el('span'),
-    el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=purchases', text: 'Log in with Discord' })
+    typeof loginLink === 'function' ? loginLink('purchases', { class: 'btn btn-primary btn-lg' }) : el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=purchases', text: 'Log in with Discord' })
   ]));
 }
 
@@ -272,6 +282,7 @@ async function pmPortal(btn, flow, sub) {
     throw new Error('Could not open billing. Try again soon.');
   } catch (e) {
     if (e.loggedOut) return pmLogin(e.message);
+    if (e.code === 'login_again') return pmAgain('Changing your billing needs a login from the last hour. Log in again to continue.');
     pmNotice(e.message, 'bad');
     btn.disabled = false;
     if (label) label.textContent = old;
@@ -913,7 +924,8 @@ async function initPurchases() {
   }
   if (ticket && /^[A-Za-z0-9_-]{20,100}$/.test(ticket)) {
     try {
-      const out = await pmFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }) });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await pmFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof) });
       pmToken(out.token);
       return pmLoad(out.user);
     } catch (e) {
