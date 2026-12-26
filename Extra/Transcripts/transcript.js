@@ -62,7 +62,7 @@ function trCard(title, text, bad, buttons) {
 function trLogin(message) {
   trStore(TR_PAGE, trName);
   trCard('Log in to read this transcript', message || 'Nexus checks that you were part of this ticket or on its support team. It only asks Discord for your username and avatar.', !!message,
-    [el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=transcript', text: 'Log in with Discord' })]);
+    [typeof loginLink === 'function' ? loginLink('transcript', { class: 'btn btn-primary btn-lg' }) : el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=transcript', text: 'Log in with Discord' })]);
 }
 
 function trSwitch() {
@@ -268,6 +268,7 @@ function trRender(data, summary) {
   const title = ((t.type || 'Ticket') + (t.id ? ' #' + t.id : '')).trim();
   document.title = title + ' - Nexus transcript';
   const log = el('section', { class: 'tr-log', 'aria-label': 'Messages' });
+  if (data.whole === false) log.appendChild(el('p', { class: 'tr-empty', text: 'This ticket was too long to save in full, so older messages are missing here.' }));
   if (!messages.length) log.appendChild(el('p', { class: 'tr-empty', text: 'Nobody wrote anything in this ticket.' }));
   let last = null;
   messages.forEach(m => {
@@ -314,7 +315,8 @@ async function initTranscript() {
   let message = error ? (TR_LOGIN_ERRORS[error] || 'Login failed. Please try again.') : null;
   if (ticket && /^[A-Za-z0-9_-]{20,100}$/.test(ticket)) {
     try {
-      const out = await trFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }), anon: true });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await trFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof), anon: true });
       trStore(TR_TOKEN, out.token);
     } catch (e) { message = e.message; }
   }
