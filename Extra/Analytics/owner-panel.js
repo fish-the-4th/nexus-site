@@ -86,7 +86,7 @@ function anLogin(message) {
     el('h2', { text: 'Log in to see analytics' }),
     el('p', { text: 'Only the bot owner can open this page.' }),
     message ? el('p', { class: 'pm-error', role: 'alert', text: message }) : null,
-    el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=analytics', text: 'Log in with Discord' })
+    typeof loginLink === 'function' ? loginLink('analytics', { class: 'btn btn-primary btn-lg' }) : el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=analytics', text: 'Log in with Discord' })
   ].filter(Boolean)));
 }
 
@@ -458,7 +458,8 @@ async function initAnalytics() {
   if (error) message = AN_LOGIN_ERRORS[error] || 'Login failed. Please try again.';
   if (ticket && /^[A-Za-z0-9_-]{20,100}$/.test(ticket)) {
     try {
-      const out = await anFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }), anon: true });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await anFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof), anon: true });
       anToken(out.token);
     } catch (e) {
       message = e.message;
