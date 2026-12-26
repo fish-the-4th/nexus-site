@@ -539,6 +539,11 @@
         "desc": "Shows the server banner"
       },
       {
+        "usage": "-serversplashinfo",
+        "perms": "None",
+        "desc": "Shows the server invite background"
+      },
+      {
         "usage": "-servericoninfo",
         "perms": "None",
         "desc": "Shows the server icon"
