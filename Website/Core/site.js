@@ -81,6 +81,70 @@ async function loadAPI(path) {
   }
 }
 
+const LOGIN_TRIES = 'nexus_logins';
+const LOGIN_MINUTES = 15;
+
+function loginTries(save) {
+  try {
+    if (save) localStorage.setItem(LOGIN_TRIES, JSON.stringify(save));
+    const saved = JSON.parse(localStorage.getItem(LOGIN_TRIES) || 'null');
+    const now = Date.now();
+    return (Array.isArray(saved) ? saved : []).filter(t => t && typeof t.c === 'string' && typeof t.v === 'string' && t.at <= now && t.at > now - LOGIN_MINUTES * 60000);
+  } catch (e) { return []; }
+}
+
+function base64Url(bytes) {
+  return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function startLogin(page) {
+  const plain = NEXUS.api + '/auth/login?next=' + encodeURIComponent(page);
+  try {
+    const secret = base64Url(crypto.getRandomValues(new Uint8Array(48)));
+    const mark = base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))));
+    loginTries([{ c: mark, v: secret, at: Date.now() }].concat(loginTries()).slice(0, 5));
+    location.assign(plain + '&c=' + mark);
+  } catch (e) {
+    location.assign(plain);
+  }
+}
+
+function loginLink(page, attrs) {
+  const link = el('a', Object.assign({ href: NEXUS.api + '/auth/login?next=' + encodeURIComponent(page), text: 'Log in with Discord' }, attrs || {}));
+  let started = false;
+  const go = e => {
+    if (e.button > 1) return;
+    e.preventDefault();
+    if (started) return;
+    started = true;
+    setTimeout(() => { started = false; }, 4000);
+    startLogin(page);
+  };
+  link.addEventListener('click', go);
+  link.addEventListener('auxclick', go);
+  return link;
+}
+
+async function loginProof(params) {
+  const ticket = params.get('ticket');
+  const mark = params.get('c') || '';
+  const tries = loginTries();
+  const mine = mark ? tries.find(t => t.c === mark) : null;
+  if (mine) {
+    loginTries(tries.filter(t => t !== mine));
+    return { ticket: ticket, verifier: mine.v };
+  }
+  if (!mark && tries.length) {
+    let marked = true;
+    try { marked = (await loadAPI('/public/stats')).sign_in >= 2; } catch (e) {}
+    if (!marked) {
+      loginTries([]);
+      return { ticket: ticket };
+    }
+  }
+  throw new Error('That login was not started in this browser, so it was stopped to keep you safe. Log in again here.');
+}
+
 function safeColor(c, fallback) {
   return (typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim())) ? c.trim() : (fallback || '#5865F2');
 }
@@ -228,7 +292,14 @@ function openContact() {
     setTimeout(() => { overlay.hidden = true; }, REDUCED ? 0 : 220);
     if (last && last.focus) last.focus();
   }
-  function onKey(e) { if (e.key === 'Escape') hide(); }
+  function onKey(e) {
+    if (e.key === 'Escape') hide();
+    if (e.key !== 'Tab') return;
+    const items = Array.from(box.querySelectorAll('a, button'));
+    const first = items[0], end = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
+    else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
+  }
   close.addEventListener('click', hide);
   overlay.addEventListener('click', e => { if (e.target === overlay) hide(); });
   document.body.appendChild(overlay);
@@ -723,7 +794,7 @@ async function initHomeStats() {
     animateNumber(cmds.value, cats.reduce((n, c) => n + (c.commands || []).length, 0));
   } catch (e) { cmds.remove(); }
 
-  let fallbackDone = false;
+
   Live.subscribe(async liveData => {
     const s = liveData.stats;
     if (s && !liveData.error) {
@@ -740,13 +811,6 @@ async function initHomeStats() {
       live.classList.add('off');
       live.lastChild.textContent = 'OFFLINE';
       up.hidden = true;
-      if (!fallbackDone) {
-        fallbackDone = true;
-        try {
-          const st = await loadJSON('stats.json');
-          if (Number(st.servers) > 0 && !servers.value._val) animateNumber(servers.value, Number(st.servers));
-        } catch (e) {}
-      }
       if (!users.value._val) users.hidden = true;
     }
   });
