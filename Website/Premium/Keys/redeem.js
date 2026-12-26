@@ -64,7 +64,7 @@ function rdDate(sec) {
 function rdRoot() { return document.getElementById('rd-root'); }
 
 function rdLogin(message) {
-  const go = el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=redeem', text: 'Log in with Discord' });
+  const go = typeof loginLink === 'function' ? loginLink('redeem', { class: 'btn btn-primary btn-lg' }) : el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=redeem', text: 'Log in with Discord' });
   rdRoot().replaceChildren(el('section', { class: 'pm-card pm-login' }, [
     el('span', { class: 'pm-login-ico' }, [svgIcon('lock')]),
     el('h2', { text: 'Log in to redeem a key' }),
@@ -236,7 +236,8 @@ async function initRedeem() {
   if (error) message = RD_LOGIN_ERRORS[error] || 'Login failed. Please try again.';
   if (ticket && /^[A-Za-z0-9_-]{20,100}$/.test(ticket)) {
     try {
-      const out = await rdFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }), anon: true });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await rdFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof), anon: true });
       rdToken(out.token);
       RD.me = out.user || null;
     } catch (e) {

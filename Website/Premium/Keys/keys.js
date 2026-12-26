@@ -92,7 +92,7 @@ function kmLogin(message) {
     el('h2', { text: 'Log in to manage keys' }),
     el('p', { text: 'Only the bot owner can open the key manager.' }),
     message ? el('p', { class: 'pm-error', role: 'alert', text: message }) : null,
-    el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=keys', text: 'Log in with Discord' })
+    typeof loginLink === 'function' ? loginLink('keys', { class: 'btn btn-primary btn-lg' }) : el('a', { class: 'btn btn-primary btn-lg', href: NEXUS.api + '/auth/login?next=keys', text: 'Log in with Discord' })
   ].filter(Boolean)));
 }
 
@@ -207,7 +207,7 @@ function kmCreateCard() {
     }
   });
   return el('section', { class: 'pm-card' }, [
-    el('div', { class: 'pm-head' }, [el('h2', { text: 'Make keys' }), el('p', { text: 'Each key turns on Premium for one server per use. You only see the full key once, right after making it.' })]),
+    el('div', { class: 'pm-head' }, [el('h2', { text: 'Make keys' }), el('p', { text: 'Each key turns on Premium for one server per use. You can look at a key again later with Show key.' })]),
     el('div', { class: 'km-form' }, [
       kmField('Plan', seg),
       kmField('Lasts (days)', days, 'Empty means forever. The clock starts when it is redeemed.'),
@@ -350,8 +350,8 @@ function kmKeyCard(k) {
   const revoked = k.status === 'revoked';
   if (k.can_show) actions.push(kmButton(KM.shown[k.id] ? 'Hide key' : 'Show key', '', b => kmShowKey(k, b)));
   if (!revoked) {
-    if (k.status === 'frozen') actions.push(kmButton('Unfreeze', '', b => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'unfreeze' }, 'Unfroze key #' + k.id + '.')));
-    else actions.push(kmButton('Freeze', '', b => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'freeze' }, 'Froze key #' + k.id + '. Its servers lose Premium until you unfreeze it.')));
+    if (k.status === 'frozen' || k.bad_pins >= 5) actions.push(kmButton('Unfreeze', '', b => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'unfreeze' }, 'Unfroze key #' + k.id + '.')));
+    if (k.status !== 'frozen') actions.push(kmButton('Freeze', '', b => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'freeze' }, 'Froze key #' + k.id + '. Its servers lose Premium until you unfreeze it.')));
     if (k.grants.some(g => !g.ended_at && g.ends_at)) {
       actions.push(kmDaysBox('+ days to all', (b, n) => kmCall(b, '/api/keys/' + k.id, 'POST', { action: 'extend', days: n }, 'Added ' + n + ' days to every server on key #' + k.id + '.')));
     }
@@ -455,7 +455,8 @@ async function initKeys() {
   if (error) message = KM_LOGIN_ERRORS[error] || 'Login failed. Please try again.';
   if (ticket && /^[A-Za-z0-9_-]{20,100}$/.test(ticket)) {
     try {
-      const out = await kmFetch('/auth/session', { method: 'POST', body: JSON.stringify({ ticket }), anon: true });
+      const proof = typeof loginProof === 'function' ? await loginProof(params) : { ticket: ticket };
+      const out = await kmFetch('/auth/session', { method: 'POST', body: JSON.stringify(proof), anon: true });
       kmToken(out.token);
     } catch (e) {
       message = e.message;
