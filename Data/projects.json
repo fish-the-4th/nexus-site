@@ -125,7 +125,7 @@
     {
       "name": "Impersonation Guard",
       "description": "Checks members profiles and flags them if their profile is identical to staff members.",
-      "status": "planned"
+      "status": "launched"
     },
     {
       "name": "New Member Checkpoint",
@@ -141,11 +141,6 @@
       "name": "Sticky Messages",
       "description": "Messages that stay at the bottom of your text channels.",
       "status": "development"
-    },
-    {
-      "name": "Ticket Summaries",
-      "description": "An AI model summarizes your ticket transcripts for you.",
-      "status": "launched"
     },
     {
       "name": "AI Trivia",
