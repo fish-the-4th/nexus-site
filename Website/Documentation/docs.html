@@ -127,7 +127,7 @@
     <a class="card" href="#/logging"><h4>Logging</h4><p>Every kind of server event, sent to the channel you choose.</p></a>
     <a class="card" href="#/tickets"><h4>Tickets</h4><p>Private support channels members open with one button.</p></a>
     <a class="card" href="#/roles"><h4>Roles</h4><p>Join roles, roles that come back, and roles that expire.</p></a>
-    <a class="card" href="#/stats"><h4>Stats</h4><p>Up to 90 days of activity, turned into graphs.</p></a>
+    <a class="card" href="#/stats"><h4>Stats</h4><p>90 days of activity, or a year with Plus or Pro, turned into graphs.</p></a>
     <a class="card" href="#/giveaways"><h4>Giveaways</h4><p>Entry rules, scheduling and role pings, all from the dashboard.</p></a>
     <a class="card" href="#/reactor"><h4>Reactor</h4><p>Automatic emoji reactions, AI reactions and role menus.</p></a>
     <a class="card" href="#/leveling"><h4>Leveling</h4><p>XP for chatting and voice, role rewards, rank cards and leaderboards.</p></a>
@@ -274,6 +274,8 @@
 
   <h2>The dashboard</h2>
   <p>Everything you set up on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a> is the same setting the commands change, so you can mix and match. Members can open their own page there too, to see their stats, reminders, giveaways and moderation history.</p>
+  <p>Only the server owner and members with the Administrator permission can open a server's dashboard. The owner can narrow that down to people they pick, or to only themselves, under <strong>General &gt; Dashboard access</strong>. If your server asks its moderators for two-factor authentication, Nexus asks for it too.</p>
+  <p>You're logged out after 2 hours without using the dashboard, and always after 8 hours. The most sensitive things, like changing anti-nuke, restoring a snapshot or asking for a data wipe, need a login from the last hour. To see where you're logged in, open <strong>My dashboard &gt; Privacy</strong>.</p>
 
   <h2>Direct messages</h2>
   <p>Nexus is built for servers. In DMs, only <code>ping</code>, <code>commands</code> and <code>help</code> work. The one thing Nexus will send you privately is your own moderation history, when you run <code>-myhistory</code> in a server.</p>
@@ -285,7 +287,7 @@
   <p>People who abuse Nexus can be blacklisted. A blacklisted user gets one message the next time they try a command, and Nexus ignores them after that. Think it's a mistake? Ask in the <a class="inline" data-link="support" href="#">support server</a>.</p>
 
   <h2>Your server's data</h2>
-  <p>Settings and records are kept per server until they're removed or the server's data is wiped. Activity stats and join records are deleted after 90 days. The <a class="inline" href="../Policies/privacy.html">Privacy Policy</a> lists exactly what's kept.</p>
+  <p>Settings and records are kept per server until they're removed or the server's data is wiped. Activity stats and join records are deleted after 90 days, or after a year with Plus or Pro. The <a class="inline" href="../Policies/privacy.html">Privacy Policy</a> lists exactly what's kept.</p>
 </article>
 
 <article class="doc-page" data-doc="time-formats" data-title="Time formats">
@@ -744,7 +746,7 @@ I will remind you: in 2 hours</div></div>
   <h3>Slowmode</h3>
   <p><code>-slowmode [seconds]</code> sets how often each person can send a message in the current channel. <code>-slowmode 0</code> turns it off.</p>
   <h3>Locking</h3>
-  <p><code>-lock</code> stops <code>@everyone</code> from sending messages in the current channel, and <code>-unlock</code> reverses it. <code>-locked</code> lists every channel that's currently locked, which helps you find one you forgot about.</p>
+  <p><code>-lock</code> stops <code>@everyone</code> from sending messages in the current channel and its threads, and <code>-unlock</code> puts it back how it was. <code>-locked</code> lists every channel that's currently locked, which helps you find one you forgot about.</p>
 
   <h2>Rules that apply to every action</h2>
   <div class="table-wrap">
@@ -891,7 +893,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
     <li><strong>Links</strong> can block the sites you list, or block every link except the sites you list. A site covers its subdomains and every page. Use <code>example.*</code> for every ending.</li>
     <li><strong>Server invites</strong> can block every invite except the servers you pick. Your own server's invites are always allowed unless you turn that off.</li>
   </ul>
-  <p>Edited messages are checked too.</p>
+  <p>Edited messages are checked too. So is text that people type into commands, like a reminder or something to translate, so nobody can get Nexus to post what you blocked.</p>
 
   <h2>The actions</h2>
   <p>A condition can do up to 8 of these.</p>
@@ -1081,7 +1083,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <p>The security check scores how hard your server is to attack and tells you what to fix. Blast radius shows what each staff member and bot could destroy if their account was hacked, so you can take away what they don't need.</p>
 
   <h2>Who can change it</h2>
-  <p>Only the server owner. Other admins can look, but a hacked admin can't switch it off.</p>
+  <p>Only the server owner. Other admins can look, but they don't see who is trusted or where the tripwires are, and a hacked admin can't switch it off.</p>
 
   <h2>What it can't do</h2>
   <ul>
@@ -1270,7 +1272,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <p>After closing, Nexus does one of two things, which you pick in Settings:</p>
   <ul>
     <li><strong>Close and keep</strong> (the default). The member loses access, and staff get <strong>Reopen</strong> and <strong>Delete</strong> buttons.</li>
-    <li><strong>Close and delete.</strong> The ticket is deleted five seconds after closing.</li>
+    <li><strong>Close and delete.</strong> The ticket is deleted five seconds after closing. If its transcript can't be saved in full, Nexus keeps the channel and tells you, so nothing gets lost.</li>
   </ul>
   <p>You can also close or delete tickets from the dashboard. Closed ticket records and their transcripts are removed after 90 days.</p>
 
@@ -1375,7 +1377,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
     <li><code>-joinroles remove</code> clears the list. Nothing happens to roles people already have.</li>
   </ul>
   <p>If any role in your list is one Nexus or you can't hand out, the whole command is refused and nothing is saved, so you never end up with half a list. Join roles apply to people who join <em>after</em> you set them. To cover existing members, give them the role yourself.</p>
-  <div class="callout">If your server uses Discord's membership screening or a verification step, join roles are still given at the moment someone joins. Pair them with a role that only unlocks channels after verification, rather than one that grants broad access.</div>
+  <div class="callout">If your server uses Discord's membership screening or a verification step, join roles are still given at the moment someone joins. Pair them with a role that only unlocks channels after verification, rather than one that grants broad access. Roles with staff permissions can't be join roles.</div>
 
   <h2>Changing roles by hand</h2>
   <p>These commands change the roles of one person at a time. Each reply lists what was added, what was removed, and anything that couldn't be changed.</p>
@@ -1417,7 +1419,7 @@ Moderator: Alex</div></div>
   </table>
   </div>
   <p>When that person rejoins, Nexus gives them their persistent roles along with your join roles, as long as Nexus can still hand them out. A persistent role whose role was deleted is tidied away on its own.</p>
-  <div class="callout warn"><strong>Persistence is something you set on purpose.</strong> A role you give with <code>-role add</code> or a role another bot gives doesn't come back after a rejoin unless you also mark it with <code>-role persist add</code>.</div>
+  <div class="callout warn"><strong>Persistence is something you set on purpose.</strong> A role you give with <code>-role add</code> or a role another bot gives doesn't come back after a rejoin unless you also mark it with <code>-role persist add</code>. Roles with staff permissions can't be persistent, so someone who was removed from the team can't get them back by rejoining.</div>
 
   <h2>Timed roles</h2>
   <p>A timed role is given now and taken away automatically later. It suits event roles, trial periods, a "new member" marker, or a temporary access role.</p>
@@ -1641,7 +1643,7 @@ Roles that can always use it: @Helpers</div></div>
   </table>
   </div>
   <p>Under <strong>Who can use it</strong> you can make a menu only work for members with certain roles, or block members with certain roles. Members who can not use a button or dropdown menu are told why. On a reaction menu, Nexus takes their reaction off, and tells them why by DM if the menu has DMs turned on.</p>
-  <p>Any role can go in a menu as long as it is below Nexus's highest role and below your own highest role. Roles made by bots or integrations, and @everyone, can not be used. If a role or the message goes missing, the menu shows <strong>Needs fixing</strong> on the dashboard with what is wrong.</p>
+  <p>Any role can go in a menu as long as it is below Nexus's highest role and below your own highest role. Roles made by bots or integrations, and @everyone, can not be used. Roles that can kick, ban or manage the server can't be handed out by a menu, and a role with smaller moderator permissions needs a required role on the menu, so only your team can use it. If a role or the message goes missing, the menu shows <strong>Needs fixing</strong> on the dashboard with what is wrong.</p>
   <p>Deleting a menu on the dashboard also deletes its message, or takes Nexus's reactions off a message that was already posted. Members keep the roles they already have.</p>
 
   <h2>Limits</h2>
@@ -1724,7 +1726,7 @@ Roles that can always use it: @Helpers</div></div>
 
   <h2>Role rewards</h2>
   <p>Give members a role when they reach a level. Each level can give one role. You choose whether members keep every reward role they reach or only the one for their highest level, and whether Nexus takes reward roles away if a member drops below their level, like after XP is taken.</p>
-  <p>Nexus can only give roles below its own highest role, and you can only add roles below your own highest role. Server Booster roles, roles from apps and @everyone can not be rewards. If you add rewards after people already leveled up, press <strong>Sync everyone now</strong> to give everyone the roles that match their level. Role changes show in your audit log as <em>Level reward: level 10</em>.</p>
+  <p>Nexus can only give roles below its own highest role, and you can only add roles below your own highest role. Server Booster roles, roles from apps, roles with staff permissions and @everyone can not be rewards. If you add rewards after people already leveled up, press <strong>Sync everyone now</strong> to give everyone the roles that match their level. Role changes show in your audit log as <em>Level reward: level 10</em>.</p>
 
   <h2>Boosts and Double XP events</h2>
   <p>XP boosts give some roles or channels more XP, or less, from x0.25 to x3. A member with more than one boosted role gets the biggest boost, and a channel boost multiplies on top.</p>
@@ -1937,7 +1939,7 @@ Drop discs into the columns. First to link four in any direction wins. You play 
   <ul>
     <li>Games run on buttons, and only the people playing can use them. Anyone else who tries is told it's not their game.</li>
     <li>You have about two minutes of inactivity before a game times out. In a game against a friend, the person who stopped playing <strong>loses</strong> and the other person takes the win. Against Nexus, the game is just closed.</li>
-    <li>When a game ends, a <strong>Play again</strong> button appears for 90 seconds. In games where the first move matters, it swaps who goes first.</li>
+    <li>When a game ends, a <strong>Play again</strong> button appears for 90 seconds. In games where the first move matters, it swaps who goes first. Against a friend, you both have to press it.</li>
   </ul>
 
   <h2>Your record</h2>
@@ -1971,7 +1973,7 @@ Drop discs into the columns. First to link four in any direction wins. You play 
     <li><strong>Voice.</strong> Time in a voice channel is added when someone leaves or switches channel. Visits shorter than 10 seconds aren't counted.</li>
     <li><strong>Joins and leaves.</strong> Counted from the moment Nexus joined, along with which invite was used.</li>
   </ul>
-  <div class="callout"><strong>Stats start when Nexus does.</strong> Nexus can't see activity from before it joined your server, so a brand-new server shows little until a few days have passed. Nexus keeps <strong>90 days</strong> of activity, so a stats page can never look back further than that. Without a choice from you, it shows the last 30 days.</div>
+  <div class="callout"><strong>Stats start when Nexus does.</strong> Nexus can't see activity from before it joined your server, so a brand-new server shows little until a few days have passed. Nexus keeps <strong>90 days</strong> of activity, or a year with Plus or Pro, so a stats page can never look back further than that. Without a choice from you, it shows the last 30 days.</div>
 
   <h2>The six views</h2>
   <p>Every stats command works for anyone, so members can look at the server's activity too.</p>
@@ -2007,13 +2009,13 @@ Activity from the last 30 days
     <div class="line bot"><span class="who">Nexus</span><div>📊 Server Activity | Lumen Lounge
 Combined activity for the whole server over the last 60 days
 [ activity graph ]
-Showing the last 60 days. Nexus keeps up to 90 days of activity.</div></div>
+Showing the last 60 days. Nexus keeps 90 days of activity, or a year on Plus and Pro.</div></div>
   </div>
   <ul>
     <li>The title, the totals, the ranks and the graph all use the period you picked.</li>
     <li>You can combine it with a user or a channel, like <code>-stats user @Sam 14</code> or <code>-stats channel #general 7</code>.</li>
     <li>Graphs for 60 and 90 days space out their date labels so they stay readable.</li>
-    <li>Any other number gets a reply listing the choices. Nexus only keeps 90 days, so that is the longest you can look back.</li>
+    <li>Any other number gets a reply listing the choices. Nexus keeps 90 days, so that is the longest you can look back. Plus and Pro servers can go back a year.</li>
   </ul>
 
   <h2>Invite stats</h2>
@@ -2300,7 +2302,7 @@ Translated with Google Translate</div></div>
   <ul>
     <li><strong>Game buttons say it isn't your game.</strong> Menus belong to whoever opened them. Run <code>-games</code> for your own.</li>
     <li><strong>The buttons stopped working.</strong> Games and menus time out after a couple of minutes. Start again.</li>
-    <li><strong>Stats are empty.</strong> They start counting when Nexus joins and show 90 days at most. See <a class="inline" href="#/stats">Stats</a>.</li>
+    <li><strong>Stats are empty.</strong> They start counting when Nexus joins and show 90 days at most, or a year with Plus or Pro. See <a class="inline" href="#/stats">Stats</a>.</li>
     <li><strong>Invite stats show nothing.</strong> Nexus needs Manage Server to track invites, and the code has to belong to your server.</li>
   </ul>
 
