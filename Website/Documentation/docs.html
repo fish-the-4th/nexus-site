@@ -1617,7 +1617,7 @@ Roles that can always use it: @Helpers</div></div>
   </ul>
   <p>Messages from bots and messages with no text are always skipped. Messages that look like they are about something serious, like grief or self harm, are skipped too, and a note with a link to the message goes in your server's error log. The note never includes what the message said.</p>
   <p>AI reactions need Plus or Pro. They use your server's daily AI tokens, which every AI feature shares. If the tokens run out, AI reactions pause until they reset at midnight UTC.</p>
-  <p>AI reactions use GPT-6 Luna unless you pick another model on the <strong>AI</strong> page of the dashboard. There you can pick from GPT-4, GPT-5 and GPT-6 models and set how hard the model thinks. Bigger models and higher effort use up the daily tokens faster. If OpenAI turns down the model you picked, Nexus uses GPT-6 Luna instead.</p>
+  <p>AI reactions use GPT-6 Luna unless you pick another model on the <strong>AI</strong> page of the dashboard. There you can pick from GPT-5 and GPT-6 models and set how hard the model thinks. The GPT-6 Sol and Astra models need Pro. Bigger models and higher effort use up the daily tokens faster. If OpenAI turns down the model you picked, Nexus uses GPT-6 Luna instead.</p>
   <div class="callout"><strong>Your messages stay private.</strong> Nexus never stores these messages. The text of a message picked for a reaction is sent to OpenAI, with mentions removed and no usernames or IDs, only to choose an emoji. OpenAI does not use it to train its models. More in the <a class="inline" href="../Policies/privacy.html">Privacy Policy</a>.</div>
 
   <h2>Role menus</h2>
@@ -1894,7 +1894,7 @@ Drop discs into the columns. First to link four in any direction wins. You play 
       <tr><td>✌️ Rock Paper Scissors</td><td>Nexus or a friend</td><td>First to 3 round wins. Ties are replayed. Picks stay secret until both players lock in.</td><td><code>rps</code></td></tr>
       <tr><td>🃏 Blackjack</td><td>Solo</td><td>Get closer to 21 than the dealer without going over. Hit to draw, stand to hold.</td><td><code>bj</code> <code>21</code></td></tr>
       <tr><td>🔢 2048</td><td>Solo</td><td>Slide the board with the arrows and merge equal tiles. Reach 2048 to win, or keep going for a higher score.</td><td><code>2048</code> <code>puzzle</code></td></tr>
-      <tr><td>🧠 Trivia</td><td>Nexus or a friend</td><td>Five questions with four answers each. Correct answers score points and faster answers score more. A friend gets the same questions.</td><td><code>quiz</code></td></tr>
+      <tr><td>🧠 Trivia</td><td>Nexus or a friend</td><td>13 categories and 6 modes, from 5 quick questions to a party for 10 people. Faster answers and streaks score more. See <strong>Trivia</strong> below.</td><td><code>quiz</code></td></tr>
       <tr><td>🎯 Number Guess</td><td>Nexus or a friend</td><td>Nexus picks a secret number. You take turns guessing, and every guess narrows the range for both players.</td><td><code>guess</code> <code>ng</code></td></tr>
       <tr><td>🪢 Hangman</td><td>Nexus or a friend</td><td>Pick letters to uncover the word before the drawing is finished, or risk a full guess. Against a friend, they choose the word.</td><td><code>hm</code></td></tr>
       <tr><td>⚔️ Card Battle</td><td>Nexus or a friend</td><td>Each player gets five cards and a trump suit. You take turns leading a card, and the other player sees it before answering. The stronger card wins the round and any trump beats the other suits. First to 3 round wins.</td><td><code>cb</code> <code>cards</code> <code>war</code></td></tr>
@@ -1904,6 +1904,29 @@ Drop discs into the columns. First to link four in any direction wins. You play 
     </tbody>
   </table>
   </div>
+
+  <h2>Trivia</h2>
+  <p>Pick a mode and a category in the lobby. The categories are General, Science, Geography, History, Animals, Gaming, Movies &amp; TV, Music, Sports, Food, Technology, Books &amp; myths and Maths, or choose Mixed for a bit of everything.</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Mode</th><th>Play with</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td>⚡ Quick</td><td>Nexus or a friend</td><td>5 questions.</td></tr>
+      <tr><td>🎯 Classic</td><td>Nexus or a friend</td><td>10 questions.</td></tr>
+      <tr><td>🏃 Marathon</td><td>Nexus or a friend</td><td>20 questions.</td></tr>
+      <tr><td>⚖️ True or false</td><td>Nexus or a friend</td><td>10 statements. Decide if each one is true.</td></tr>
+      <tr><td>❤️ Survival</td><td>Solo</td><td>You have 3 lives and up to 30 questions. It starts easy and gets harder. Get 15 right to win.</td></tr>
+      <tr><td>🎉 Party</td><td>2 to 10 people</td><td>10 questions. Anyone in the channel can press Join, and the host starts the game. The most points wins.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Points.</strong> A right answer is worth 100, plus up to 50 for speed and up to 50 for a streak.</li>
+    <li><strong>Help.</strong> When you play alone you can use <strong>50:50</strong>, which removes two wrong answers, and <strong>+10 seconds</strong>, once each per game. Nobody gets help against other people. True or false has no 50:50.</li>
+    <li><strong>What you missed.</strong> When you play alone, the end of the game lists questions you got wrong with the right answers.</li>
+    <li><strong>Fewer repeats.</strong> Nexus avoids questions you had recently. If a category runs out at your difficulty, it uses the closest one.</li>
+    <li>If nobody answers three questions in a row, the game ends.</li>
+  </ul>
 
   <h2>What the difficulties change</h2>
   <p>Each game tunes difficulty in its own way, and the lobby spells it out before you start. A few examples:</p>
@@ -2187,12 +2210,25 @@ Channel: #general</div></div>
   <p class="lead">The everyday tools that don't belong to a bigger feature: translation, speaking as the bot, the prefix, a latency check and the built-in help.</p>
 
   <h2>Ask Nexus AI</h2>
-  <p>Anyone can ask a question with <code>-ask</code>, like <code>-ask why is the sky blue?</code>. Everyone gets 10 questions a day, and each server gets 100 a day in total. Both reset at midnight UTC. Questions can be up to 1,000 characters. It works on every plan and uses your server's daily AI tokens. Every answer says which model wrote it and how many tokens are left today.</p>
+  <p>On a server with Plus or Pro, anyone can ask a question with <code>-ask</code>, like <code>-ask why is the sky blue?</code>. Everyone gets 10 questions a day, and each server gets 100 a day in total. Both reset at midnight UTC. Questions can be up to 1,000 characters. It needs Plus or Pro and uses your server's daily AI tokens. Every answer says which model wrote it and how many tokens are left today.</p>
   <p>A safety filter checks every question and every answer. Inappropriate ones are blocked, and a blocked question still counts towards your 10. Admins can choose who can use <code>-ask</code> under Command access on the dashboard. AI can be wrong, so check anything important.</p>
 
   <h3>AI tokens and limits</h3>
-  <p>Tokens measure how much AI gets used. Longer questions and answers use more. Each server gets 40,000 a day on Free, 150,000 on Plus and 400,000 on Pro, and they reset at midnight UTC. Bigger models use them up faster.</p>
+  <p>Tokens measure how much AI gets used. Longer questions and answers use more. Each server gets 150,000 a day on Plus and 400,000 on Pro, and they reset at midnight UTC. Free has no AI tokens. Bigger models use them up faster.</p>
   <p>On the <strong>AI</strong> page of the dashboard, admins can see what was used today and set a daily limit for everyone, a role or a member. A member's own limit comes first, then their highest role limit, then the limit for everyone. A limit of 0 stops them using AI. Limits cover <code>-ask</code> and ticket summaries.</p>
+
+  <h3>AI models</h3>
+  <p>Every AI feature starts on GPT-6 Luna, the cheapest one. Admins can pick another model for each feature on the <strong>AI</strong> page of the dashboard, and choose how hard it thinks.</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Plan</th><th>Models</th></tr></thead>
+    <tbody>
+      <tr><td>Plus and Pro</td><td>GPT-5.2, GPT-5.4, GPT-5.4 Mini, GPT-5.5, GPT-5.6 Luna, GPT-5.6 Terra, GPT-5.6 Sol, GPT-6 Luna and GPT-6.1 Terra</td></tr>
+      <tr><td>Pro only</td><td>GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6 Astra, GPT-6.2 Astra and GPT-6.3 Astra</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>If a server goes from Pro to Plus, features using a Pro model switch to GPT-6 Luna. The choice is remembered in case the server gets Pro again.</p>
 
   <h2>Translate</h2>
   <p>Anyone can translate text between languages, with the language names written out in full.</p>
