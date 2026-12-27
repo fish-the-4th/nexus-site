@@ -2,7 +2,7 @@ const AN_TOKEN = 'nexus_dash_token';
 const AN_ZONE = 'America/New_York';
 const AN_PERIODS = [[7, '7 days'], [14, '14 days'], [30, '30 days'], [60, '60 days'], [90, '90 days'], [180, '180 days'], [365, '365 days'], [0, 'All time']];
 const AN_WINDOWS = ['7d', '14d', '30d', '60d', '90d', '180d', '365d', 'All'];
-const AN_PLANS = { free: 'Free', plus: 'Plus', pro: 'Pro' };
+const AN_PLANS = { free: 'Free', pro: 'Pro' };
 const AN_PAGE = 25;
 const AN_LOGIN_ERRORS = {
   state: 'That login attempt expired or did not match. Please try again.',
@@ -341,7 +341,7 @@ function anHealthCard() {
 
 function anServersCard() {
   const cols = [['name', 'Server'], ['added', 'Added (Eastern)'], ['plan', 'Plan'], ['members', 'Members']].concat(AN_WINDOWS.map((w, i) => ['uses' + i, w]));
-  const order = ['free', 'plus', 'pro'];
+  const order = ['free', 'pro'];
   const value = (s, key) => key === 'name' ? s.name.toLowerCase() : key === 'added' ? s.added_at || 0 : key === 'plan' ? order.indexOf(s.plan) : key === 'members' ? s.members : s.uses[Number(key.slice(4))];
   const head = el('tr');
   const body = el('tbody');
