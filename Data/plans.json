@@ -46,23 +46,27 @@
     },
     {
       "text": "Live text translation",
-      "has": false
+      "has": true
     },
     {
       "text": "AI features",
-      "has": false
+      "has": true
     },
     {
       "text": "AI moderation",
-      "has": false
+      "has": true
     },
     {
       "text": "Server snapshots",
-      "has": false
+      "has": true
     },
     {
       "text": "0 AI Tokens",
-      "has": false
+      "has": true
+    },
+    {
+      "text": "100 Image Scans",
+      "has": true
     }
   ],
   "plus": [
@@ -93,12 +97,12 @@
       "has": true
     },
     {
-      "text": "Image safety scans",
+      "text": "1,000 Image Scans",
       "has": true
     },
     {
       "text": "Most AI models",
-      "has": false
+      "has": true
     }
   ],
   "pro": [
@@ -115,11 +119,11 @@
       "has": true
     },
     {
-      "text": "AI trivia",
+      "text": "Stage tools",
       "has": true
     },
     {
-      "text": "Stage tools",
+      "text": "5,000 Image Scans",
       "has": true
     }
   ]
