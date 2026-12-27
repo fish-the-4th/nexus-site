@@ -54,9 +54,10 @@
         <a href="#/notes" data-doc="notes">Staff notes</a>
         <a href="#/automod" data-doc="automod">AutoMod</a>
         <a href="#/ai-moderation" data-doc="ai-moderation">AI moderation</a>
-        <a href="#/raids" data-doc="raids">Raid detector</a>
-        <a href="#/anti-nuke" data-doc="anti-nuke">Anti-nuke</a>
+        <a href="#/raids" data-doc="raids">Raid Detector</a>
+        <a href="#/anti-nuke" data-doc="anti-nuke">Anti-Nuke</a>
         <a href="#/profile-checks" data-doc="profile-checks">Profile checks</a>
+        <a href="#/evasion-guard" data-doc="evasion-guard">Evasion Guard</a>
         <a href="#/logging" data-doc="logging">Logging</a>
       </div>
     </div>
@@ -71,6 +72,7 @@
         <a href="#/reactor" data-doc="reactor">Reactor</a>
         <a href="#/leveling" data-doc="leveling">Leveling</a>
         <a href="#/giveaways" data-doc="giveaways">Giveaways</a>
+        <a href="#/stage-tools" data-doc="stage-tools">Stage Tools</a>
       </div>
     </div>
 
@@ -390,7 +392,7 @@ I will remind you: in 2 hours</div></div>
     <div class="line you"><span class="who">You</span><div>-automod preset balanced</div></div>
     <div class="line you"><span class="who">You</span><div>-automod logging #automod-log</div></div>
   </div>
-  <p>The presets are <code>relaxed</code>, <code>balanced</code> and <code>strict</code>. You can change every limit and every action afterwards on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, where you can also switch on Scam Guard, the raid detector and anti-nuke. <a class="inline" href="#/guide-protect">Protect your server</a> walks through all of it. Your staff are skipped by default.</p>
+  <p>The presets are <code>relaxed</code>, <code>balanced</code> and <code>strict</code>. You can change every limit and every action afterwards on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>, where you can also switch on Scam Guard, the Raid Detector and anti-nuke. <a class="inline" href="#/guide-protect">Protect your server</a> walks through all of it. Your staff are skipped by default.</p>
 
   <h2>4. Give new members a role</h2>
   <p>Join roles are handed out automatically when someone joins. The role must sit below the Nexus role.</p>
@@ -435,10 +437,10 @@ I will remind you: in 2 hours</div></div>
   <div class="grid three">
     <a class="card" href="#/automod"><h4>AutoMod rules</h4><p>Floods, pings, invites, blocked words, and anything else you set a limit for.</p></a>
     <a class="card" href="#/automod"><h4>Scam Guard</h4><p>Scam links and messages, including the ones sent from hacked accounts.</p></a>
-    <a class="card" href="#/raids"><h4>Raid detector</h4><p>Lots of strangers joining, spamming or pinging at once.</p></a>
-    <a class="card" href="#/anti-nuke"><h4>Anti-nuke</h4><p>A hacked admin or bot deleting channels and roles, or banning everyone.</p></a>
-    <a class="card" href="#/automod"><h4>Compromised detector</h4><p>Members whose account was hacked and now posts scams.</p></a>
-    <a class="card" href="#/profile-checks"><h4>Impersonation guard</h4><p>People who copy you or your staff.</p></a>
+    <a class="card" href="#/raids"><h4>Raid Detector</h4><p>Lots of strangers joining, spamming or pinging at once.</p></a>
+    <a class="card" href="#/anti-nuke"><h4>Anti-Nuke</h4><p>A hacked admin or bot deleting channels and roles, or banning everyone.</p></a>
+    <a class="card" href="#/automod"><h4>Compromised Guard</h4><p>Members whose account was hacked and now posts scams.</p></a>
+    <a class="card" href="#/profile-checks"><h4>Impersonation Guard</h4><p>People who copy you or your staff.</p></a>
     <a class="card" href="#/profile-checks"><h4>Profile checks</h4><p>Bad names, unsafe avatars and brand new accounts.</p></a>
     <a class="card" href="#/ai-moderation"><h4>AI moderation</h4><p>Bullying, hate and threats that a word list can't catch.</p></a>
   </div>
@@ -469,15 +471,17 @@ I will remind you: in 2 hours</div></div>
   <h2>3. Switch on the rest</h2>
   <p>These are on the <a class="inline" href="../../Extra/Dashboard/dashboard.html">dashboard</a>. Their starting settings work for most servers, so switching them on is enough.</p>
   <ul>
-    <li><strong>AutoMod → Scam Guard</strong> for scam links and messages.</li>
-    <li><strong>AutoMod → Compromised detector</strong> for hacked accounts.</li>
-    <li><strong>Raid detector</strong> for raids.</li>
-    <li><strong>Anti-nuke</strong> for hacked staff and bots. Only the server owner can change this one.</li>
-    <li><strong>Profile checks</strong> for names and avatars. The impersonation guard is on the same page, and needs you to pick who to protect.</li>
+    <li><strong>Guards → Scam Guard</strong> for scam links and messages.</li>
+    <li><strong>Guards → Compromised Guard</strong> for hacked accounts.</li>
+    <li><strong>Raid Detector</strong> for raids.</li>
+    <li><strong>Anti-Nuke</strong> for hacked staff and bots. Only the server owner can change this one.</li>
+    <li><strong>Guards → Impersonation Guard</strong> for people who copy you or your staff. It needs you to pick who to protect.</li>
+    <li><strong>Guards → Evasion Guard</strong> for banned people who come back on another account.</li>
+    <li><strong>AutoMod → Profile Checks</strong> for names and avatars.</li>
   </ul>
 
   <h2>4. Make a quarantine role</h2>
-  <p>Quarantine takes someone's roles away and leaves them in one channel until staff decide. On the AutoMod page, under <strong>Skips and logs</strong>, press <strong>Make one for me</strong>. Nexus makes the role and a #quarantine channel, and hides your other channels from it.</p>
+  <p>Quarantine takes someone's roles away and leaves them in one channel until staff decide. On the AutoMod page, under <strong>Logging</strong>, press <strong>Make one for me</strong>. Nexus makes the role and a #quarantine channel, and hides your other channels from it.</p>
 
   <h2>5. Try it before it counts</h2>
   <p>Run <code>-automod test</code> with a message to see which rules catch it. Nobody is punished.</p>
@@ -516,7 +520,7 @@ I will remind you: in 2 hours</div></div>
     <div class="step"><div><h4>See who it suspects</h4><p>Press <strong>Who are they?</strong> on the alert.</p></div></div>
     <div class="step"><div><h4>Remove them</h4><p>Press <strong>Kick raiders</strong> or <strong>Ban raiders</strong>. This only touches the people on that list.</p></div></div>
     <div class="step"><div><h4>Reopen the server</h4><p>Nexus opens everything again by itself after 10 quiet minutes. To do it sooner, press <strong>End raid mode</strong> or run <code>-automod raidend</code>.</p></div></div>
-    <div class="step"><div><h4>Look back</h4><p>The Raid detector page shows every raid second by second, so you can see what set it off.</p></div></div>
+    <div class="step"><div><h4>Look back</h4><p>The Raid Detector page shows every raid second by second, so you can see what set it off.</p></div></div>
   </div>
 
   <h2>If someone on your team goes rogue</h2>
@@ -928,8 +932,8 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   </ul>
   <p>You choose what happens at each risk, for example delete and report at 50, and also time out at 80. Nexus then removes the same link from everywhere else they posted it in the last few minutes. Add your own sites to the trusted list so they are never flagged.</p>
 
-  <h2>Compromised detector</h2>
-  <p>When someone's account gets hacked, it usually starts posting scams in every channel, like a fake MrBeast giveaway. The compromised detector looks for the signs and adds them up to a risk from 0 to 100:</p>
+  <h2>Compromised Guard</h2>
+  <p>When someone's account gets hacked, it usually starts posting scams in every channel, like a fake MrBeast giveaway. The Compromised Guard looks for the signs and adds them up to a risk from 0 to 100:</p>
   <ul>
     <li>scam messages, such as fake celebrity giveaways, casino codes and crypto</li>
     <li>the same message, link or pictures in several channels within a minute</li>
@@ -988,7 +992,7 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
 
   <h2>How it decides</h2>
   <p>Nexus tells the AI that this is Discord, shows it the messages that came before, and asks whether a message breaks one of the things you turned on. The AI answers with how sure it is, and you choose what happens. For example, report at 65% and delete at 85%.</p>
-  <p>Each thing it looks for has a level: <strong>Off</strong>, <strong>Min</strong>, <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> or <strong>Max</strong>. Min only catches the most extreme cases. Max catches anything that comes close, so expect some mistakes. The level moves the percentages, and also tells the AI how strict to be. Image safety has the same levels.</p>
+  <p>Each thing it looks for has a level: <strong>Off</strong>, <strong>Min</strong>, <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> or <strong>Max</strong>. Min only catches the most extreme cases. Max catches anything that comes close, so expect some mistakes. The level moves the percentages, and also tells the AI how strict to be. Image Scanner has the same levels.</p>
   <p>It can look for bullying, hate, threats, sexual content, child safety, self-harm, scams, advertising, personal information and illegal activity.</p>
   <div class="callout"><strong>AI can be wrong.</strong> That's why it can never kick or ban by itself. Use <strong>Hold for staff</strong> to keep someone quiet until a person decides.</div>
 
@@ -1007,16 +1011,16 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <h2>Models and tokens</h2>
   <p>AI moderation needs Plus or Pro, and shares your server's daily AI tokens with the other AI features. You can limit how much of them it may use. When they run out, it falls back to the free safety model, which has no context and only catches obvious things. Pick the model on the <strong>AI</strong> page of the dashboard. Every log entry says which model decided and how many tokens are left.</p>
 
-  <h2>Image safety</h2>
-  <p>Image safety checks images, GIFs, stickers and video thumbnails for sexual content, gore, violence and self-harm. It works on every plan, with 100 checks a day on Free, 1,000 on Plus and 5,000 on Pro. The model is made for safety checks and can't be changed. Pictures that were already checked are remembered for a while, so a repost doesn't use another check. Age-restricted channels are skipped unless you change that.</p>
+  <h2>Image Scanner</h2>
+  <p>The Image Scanner checks images, GIFs, stickers and video thumbnails for sexual content, gore, violence and self-harm. It works on every plan, with 100 checks a day on Free, 1,000 on Plus and 5,000 on Pro. The model is made for safety checks and can't be changed. Pictures that were already checked are remembered for a while, so a repost doesn't use another check. Age-restricted channels are skipped unless you change that.</p>
 
   <h2>Privacy</h2>
   <p>Before a message goes to OpenAI, Nexus takes out names, IDs, links, email addresses, phone numbers and street addresses. Nexus never stores the messages or pictures it checks. The <a class="inline" href="../Policies/privacy.html">privacy policy</a> has the details.</p>
 </article>
 
-<article class="doc-page" data-doc="raids" data-title="Raid detector" data-keywords="raid raids lockdown lock mass join joins pings bots attack antiraid raidmode raidend stages">
+<article class="doc-page" data-doc="raids" data-title="Raid Detector" data-keywords="raid raids lockdown lock mass join joins pings bots attack antiraid raidmode raidend stages">
   <div class="doc-crumb">Moderation</div>
-  <h1>Raid detector</h1>
+  <h1>Raid Detector</h1>
   <p class="lead">Nexus learns how many people usually join, and notices when something doesn't fit. It answers in stages, then puts everything back when it's over.</p>
 
   <h2>The stages</h2>
@@ -1050,10 +1054,10 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <p>Locking needs Manage Channels and Manage Roles. Pausing invites and raising verification need Manage Server. The dashboard shows what's missing for the actions you picked.</p>
 </article>
 
-<article class="doc-page" data-doc="anti-nuke" data-title="Anti-nuke" data-keywords="nuke antinuke anti nuke heat mass delete channels roles bans hacked admin rogue staff bot tripwire trusted undo security check blast radius">
+<article class="doc-page" data-doc="anti-nuke" data-title="Anti-Nuke" data-keywords="nuke antinuke anti nuke heat mass delete channels roles bans hacked admin rogue staff bot tripwire trusted undo security check blast radius">
   <div class="doc-crumb">Moderation</div>
-  <h1>Anti-nuke</h1>
-  <p class="lead">A hacked admin or bot can destroy a server in seconds. Anti-nuke watches everyone with power, bots included, and stops them when they do too much too fast.</p>
+  <h1>Anti-Nuke</h1>
+  <p class="lead">A hacked admin or bot can destroy a server in seconds. Anti-Nuke watches everyone with power, bots included, and stops them when they do too much too fast.</p>
 
   <h2>Heat</h2>
   <p>Every risky action adds heat to whoever did it, and heat cools down over time. Deleting a channel adds 30 and banning someone adds 14, so one or two are fine, but four channels in a row pass 100. You can change every number, and how fast people cool down.</p>
@@ -1097,8 +1101,8 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
   <h1>Profile checks</h1>
   <p class="lead">Nexus can look at someone's profile when they join or change it, and rename them, tell staff, or do anything else you choose.</p>
 
-  <h2>Impersonation guard</h2>
-  <p>Pick the people others like to copy, such as you and your staff. Nexus compares everyone else with them and scores how alike they are, from 0 to 100%.</p>
+  <h2>Impersonation Guard</h2>
+  <p>You find this one on the <strong>Guards</strong> page of the dashboard. Pick the people others like to copy, such as you and your staff. Nexus compares everyone else with them and scores how alike they are, from 0 to 100%.</p>
   <div class="table-wrap">
   <table class="ref">
     <thead><tr><th>What it compares</th><th>What it notices</th><th>Plan</th></tr></thead>
@@ -1132,14 +1136,47 @@ B4TH-61DE-ZK9P · Mute · by Jordan · Arguing in #general after a warning</div>
     </tbody>
   </table>
   </div>
-  <p>Each one can be Off or On, and has its own actions. People your AutoMod rules skip are skipped here too, also by the impersonation guard.</p>
+  <p>Each one can be Off or On, and has its own actions. People your AutoMod rules skip are skipped here too, also by the Impersonation Guard.</p>
 
   <h2>Checking people who are already here</h2>
-  <p>On the <strong>Profile checks</strong> page of the dashboard, <strong>Look at everyone</strong> lists every profile that stands out without touching anyone. To look at one person, use the dashboard or a command:</p>
+  <p>On the <strong>AutoMod</strong> page of the dashboard, under <strong>Profile Checks</strong>, <strong>Look at everyone</strong> lists every profile that stands out without touching anyone. To look at one person, use the dashboard or a command:</p>
   <div class="chat">
     <div class="line you"><span class="who">You</span><div>-profilecheck @Sam</div></div>
   </div>
   <p>It shows what stands out, how old the account is and how many strikes they have. You need Moderate Members to use it.</p>
+</article>
+
+<article class="doc-page" data-doc="evasion-guard" data-title="Evasion Guard" data-keywords="evasion evade alt alts alternate second account ban bypass banned timeout quarantine come back return rejoin">
+  <div class="doc-crumb">Moderation</div>
+  <h1>Evasion Guard</h1>
+  <p class="lead">Spots people who come back on another account after they were banned or timed out. It's on the <strong>Guards</strong> page of the dashboard, and works on every plan.</p>
+
+  <h2>How it works</h2>
+  <p>When someone is punished, Nexus remembers a few facts about their account. It compares everyone who joins with those people, adds up the signs, and gives a score of how likely it is that they are the same person.</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Sign</th><th>What it notices</th></tr></thead>
+    <tbody>
+      <tr><td>Matching names</td><td>The same name, swapped letters, small spelling changes, or the old name with something added</td></tr>
+      <tr><td>Matching pictures</td><td>The same profile picture, even cropped or mirrored</td></tr>
+      <tr><td>Shared invites</td><td>They used an invite the other person made, or the same invite that few others use</td></tr>
+      <tr><td>Accounts made together</td><td>Two fairly new accounts, made within an hour of each other</td></tr>
+      <tr><td>Suspicious timing</td><td>An account made right after the ban, or someone who joins soon after it. This only adds to the other signs</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>At first, Nexus tells staff at 60%. At 85% it also holds the person until staff decide. You can change both, and add your own steps.</p>
+  <div class="callout"><strong>It's a guess, not proof.</strong> No bot can see IP addresses or devices. That's why one sign alone can never kick or ban anyone, whatever you pick.</div>
+
+  <h2>Who it watches for</h2>
+  <p>People who were banned, timed out or put in quarantine. You can add kicked people too. Nexus remembers them for 90 days unless you change it, forgets a timeout a few days after it ends, and forgets someone right away when they are unbanned.</p>
+  <p>It only knows people who were punished after you turned it on. Press <strong>Learn from the ban list</strong> to add older bans. Nexus only gets their names and account dates that way, not their pictures.</p>
+
+  <h2>When it's wrong</h2>
+  <p>Press <strong>Undo</strong>, <strong>Release</strong> or <strong>Looks fine</strong> on the log entry, and Nexus won't flag that person again. Staff and people on your whitelist are never checked.</p>
+
+  <h2>What it needs</h2>
+  <p>Ban Members to see bans, View Audit Log to see timeouts and kicks, and Manage Server to see which invite someone used. The dashboard tells you if one is missing.</p>
 </article>
 
 <article class="doc-page" data-doc="logging" data-title="Logging">
@@ -1851,6 +1888,49 @@ Hosted by Alex</div></div>
   <p>There are no separate prizes per winner and no paid entries. Each giveaway has one prize and a number of winners who share it. For several different prizes, run one giveaway per prize.</p>
 </article>
 
+<article class="doc-page" data-doc="stage-tools" data-title="Stage Tools" data-keywords="stage stages speaker speakers queue raise hand hands timer questions q&amp;a host town hall audience report">
+  <div class="doc-crumb">Server tools</div>
+  <h1>Stage Tools</h1>
+  <p class="lead">Stage Tools helps you run Discord stages: a queue for raised hands, a timer, rules for who can speak, questions from the audience, and a report at the end. It needs Pro.</p>
+
+  <h2>Setting it up</h2>
+  <ol>
+    <li>Open <strong>Stage Tools</strong> on the dashboard and pick a control panel channel that only staff can see.</li>
+    <li>Turn it on and save.</li>
+    <li>Give Nexus <strong>Mute Members</strong> in your stage channel. Discord needs it to move speakers.</li>
+    <li>Start a stage in Discord. Nexus joins in by itself.</li>
+  </ol>
+
+  <h2>The control panel</h2>
+  <p>When a stage starts, Nexus posts a panel in your control channel. It shows who is speaking and who is waiting, in the order they raised their hand.</p>
+  <div class="table-wrap">
+  <table class="ref">
+    <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Next</td><td>Ends the turn of whoever is speaking and brings up the first person in the queue</td></tr>
+      <tr><td>Skip</td><td>Moves the first person to the end of the queue</td></tr>
+      <tr><td>Remove</td><td>Takes someone out of the queue. They can raise their hand again</td></tr>
+      <tr><td>+1 minute</td><td>Gives the speaker more time</td></tr>
+      <tr><td>End turn</td><td>Moves the speaker back to the audience</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>People who can mute members in the stage or manage the server can use it, and anyone with the host role you pick.</p>
+
+  <h2>Speaking time</h2>
+  <p>Each speaker from the queue gets 5 minutes at first. Nexus warns them 30 seconds before the end, then moves them back to the audience. You can change both, or turn the limit off. Nexus can also bring up the next person by itself.</p>
+
+  <h2>Who can speak</h2>
+  <p>You can require a role, block roles, ask for a number of days in the server, and limit how many turns each person gets. If someone can't speak, Nexus tells them why. Hosts can always speak.</p>
+
+  <h2>Questions from the audience</h2>
+  <p>People on the stage press <strong>Ask a question</strong> in the stage chat. The question goes to your control channel first. When staff press <strong>Approve</strong>, it appears in the stage chat or the channel you picked for the host. Each person can have 3 questions waiting.</p>
+
+  <h2>The report</h2>
+  <p>When the stage ends, Nexus posts how long it was, the most listeners at once, how many people came, and how long everyone was on stage. The dashboard keeps the last 20 reports for 90 days. If Nexus restarts during a stage, the report starts counting from there.</p>
+  <div class="callout"><strong>Nexus never records or listens to audio.</strong> It only sees who is on stage and who raised their hand.</div>
+</article>
+
 <article class="doc-page" data-doc="games" data-title="Games">
   <div class="doc-crumb">For members</div>
   <h1>Games</h1>
@@ -2320,7 +2400,7 @@ Translated with Google Translate</div></div>
   <ul>
     <li><strong>AutoMod isn't catching anything.</strong> Check that the rule is On, and that the person isn't staff or on the whitelist. Run <code>-automod test</code> with the message to see which rules it breaks. See <a class="inline" href="#/automod">AutoMod</a>.</li>
     <li><strong>AutoMod is deleting too much.</strong> Raise the limit, or turn the rule off. Press Undo on the log entry to take an action back.</li>
-    <li><strong>Anti-nuke didn't stop someone.</strong> Their role is above the Nexus role, or your plan only sends alerts. See <a class="inline" href="#/anti-nuke">Anti-nuke</a>.</li>
+    <li><strong>Anti-Nuke didn't stop someone.</strong> Their role is above the Nexus role, or your plan only sends alerts. See <a class="inline" href="#/anti-nuke">Anti-Nuke</a>.</li>
     <li><strong>Nothing appears in the log channel.</strong> Nexus needs to view and send messages and embeds there. Re-run the <code>-log</code> command for that event and confirm the channel. See <a class="inline" href="#/logging">Logging</a>.</li>
   </ul>
 
