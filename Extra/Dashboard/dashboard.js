@@ -807,7 +807,7 @@ function buildMeStats(main, user, d, servers) {
       el('div', { class: 'dash-panel' }, [el('h3', { text: 'Servers you talk in most' }), topList(d.servers.filter(s => s.minutes).sort((a, b) => b.minutes - a.minutes), x => fmtMinutes(x.minutes), 'No voice time in the last 30 days.')])
     ]));
   }
-  main.appendChild(el('p', { class: 'hint', text: 'Nexus counts messages, it never saves what they say. It keeps 90 days of activity, or a year in servers with Plus or Pro, and deletes anything older automatically.' }));
+  main.appendChild(el('p', { class: 'hint', text: 'Nexus counts messages, it never saves what they say. It keeps 90 days of activity, or a year in servers with Pro, and deletes anything older automatically.' }));
 }
 
 function buildMeGames(main, d) {
@@ -1398,11 +1398,11 @@ function buildGeneral(main, guild, data) {
 }
 
 function planLock(title, plan, what) {
-  const need = (plan && plan.need_name) || 'Plus';
+  const need = (plan && plan.need_name) || 'Pro';
   return el('div', { class: 'plan-lock' }, [
     dIcon('lock', 'plan-lock-ico'),
     el('div', { class: 'plan-lock-text' }, [
-      el('b', { text: title + ' needs ' + need + ' or Pro' }),
+      el('b', { text: title + ' needs ' + need }),
       el('p', { class: 'hint', text: what + ' This server is on the ' + ((plan && plan.tier_name) || 'Free') + ' plan.' })
     ]),
     el('a', { class: 'btn btn-primary btn-small', href: siteHref('premium.html'), text: 'See the plans' })
@@ -1550,7 +1550,7 @@ function buildSnapshots(main, guild, data) {
   });
   name.addEventListener('keydown', e => { if (e.key === 'Enter' && !take.disabled) take.click(); });
 
-  const every = state.auto.every_hours === 24 ? 'every day' : 'every week';
+  const every = 'every day';
   const auto = toggle('Take a snapshot automatically ' + every, state.auto.on);
   const autoMsg = status();
   const autoLast = el('p', { class: 'hint small' });
@@ -1559,7 +1559,7 @@ function buildSnapshots(main, guild, data) {
     const out = await run(auto.input, autoMsg, () => send('PUT', guildPath(guild.id, '/snapshots/auto'), { on: want }), want ? 'On. The first one is taken within half an hour.' : 'Off.');
     if (out) { state = out; drawAll(); } else auto.input.checked = !want;
   });
-  main.appendChild(section('a-snap-auto', 'Automatic snapshots', 'Nexus keeps the latest 2 automatic snapshots and replaces the oldest each time. Pro takes one every day, Plus every week.', [auto, autoMsg, autoLast]));
+  main.appendChild(section('a-snap-auto', 'Automatic snapshots', 'Nexus keeps the latest 2 automatic snapshots and replaces the oldest each time. It takes one every day.', [auto, autoMsg, autoLast]));
 
   const restorePanel = section('a-snap-restore', 'Restore', 'Pick a snapshot to see what changed since, then choose what to put back.');
   const snapSel = select([], 'Pick a snapshot...');
@@ -2850,7 +2850,7 @@ function amHacked(main, data, ctx, mark) {
   main.appendChild(section('a-am-hacked', 'Compromised Guard', 'Spots members whose account was hacked, like someone who suddenly posts a MrBeast giveaway everywhere. It adds up the signs, removes the posts, and keeps the account quiet until staff let it back in.', [
     el('div', { class: 'am-row' }, [amState(d.mode, v => { d.mode = v; mark(); }, 'Compromised Guard'), el('span', { class: 'hint small', text: 'If Scam Guard catches the same message, you get one log entry, not two.' })]), signs,
     amAiLine(main, info, 'this guard'),
-    info.plan.locked ? el('p', { class: 'hint small', text: 'On Plus and Pro, AI also reads new scam pictures. Everything else here is free.' }) : el('p', { class: 'am-row' }, ['AI may use up to ', amNumber(d.budget, 5, 100, 'Share of tokens', n => { d.budget = n; mark(); }), "% of this server's daily tokens to read suspicious pictures"]),
+    info.plan.locked ? el('p', { class: 'hint small', text: 'On Pro, AI also reads new scam pictures. Everything else here is free.' }) : el('p', { class: 'am-row' }, ['AI may use up to ', amNumber(d.budget, 5, 100, 'Share of tokens', n => { d.budget = n; mark(); }), "% of this server's daily tokens to read suspicious pictures"]),
     el('h4', { class: 'tk-sub', text: 'What happens' }), el('p', { class: 'hint small', text: 'The highest condition that fits is used. If only the AI is sure, Nexus holds the account instead of kicking or banning it.' }),
     amConditions(d.conditions, spec, ctx, data.limits.conditions, mark),
     el('p', { class: 'am-row' }, ['Also delete the same thing from their last ', amNumber(d.sweep, 0, 60, 'Minutes to look back', n => { d.sweep = n; mark(); }), ' minutes, in every channel']),
@@ -2908,7 +2908,7 @@ function amGuard(main, guild, data, bar) {
     if (p.paid && locked) {
       row.classList.add('locked');
       row.querySelector('input').disabled = true;
-      row.querySelector('.dash-toggle').appendChild(el('span', { class: 'gtag am-paid', text: 'Plus' }));
+      row.querySelector('.dash-toggle').appendChild(el('span', { class: 'gtag am-paid', text: 'Pro' }));
     }
     return row;
   }));
@@ -3291,7 +3291,7 @@ function buildNuke(main, guild, data) {
       const x = el('button', { type: 'button', class: 'am-x', title: 'Remove', 'aria-label': 'Remove this step' }, [dIcon('trash')]);
       x.addEventListener('click', () => { d.steps.splice(i, 1); drawSteps(); mark(); });
       const picks = el('div', { class: 'am-picks' }, data.actions.map(a => {
-        const b = el('button', { type: 'button', class: 'am-choice' + (s.actions.indexOf(a.id) >= 0 ? ' on' : ''), 'aria-pressed': s.actions.indexOf(a.id) >= 0 ? 'true' : 'false', title: a.about }, [el('b', { text: a.name }), !a.free && data.plan.locked ? el('small', { text: 'Plus' }) : el('span')]);
+        const b = el('button', { type: 'button', class: 'am-choice' + (s.actions.indexOf(a.id) >= 0 ? ' on' : ''), 'aria-pressed': s.actions.indexOf(a.id) >= 0 ? 'true' : 'false', title: a.about }, [el('b', { text: a.name }), !a.free && data.plan.locked ? el('small', { text: 'Pro' }) : el('span')]);
         b.addEventListener('click', () => { const at = s.actions.indexOf(a.id); if (at >= 0) s.actions.splice(at, 1); else s.actions.push(a.id); b.classList.toggle('on', at < 0); b.setAttribute('aria-pressed', at < 0 ? 'true' : 'false'); mark(); });
         return b;
       }));
@@ -4874,7 +4874,7 @@ function buildOverview(main, guild, d) {
     ovTile('Members who chatted', a.active_members, '#8fe0aa'),
     ovTile('Active channels', a.active_channels, '#c9a7f5')
   ]));
-  main.appendChild(el('p', { class: 'hint small ov-sub', text: 'Nexus counts messages and voice time, never what people say. Activity is deleted automatically after 90 days, or after a year with Plus or Pro.' }));
+  main.appendChild(el('p', { class: 'hint small ov-sub', text: 'Nexus counts messages and voice time, never what people say. Activity is deleted automatically after 90 days, or after a year with Pro.' }));
 }
 
 function emojiBit(text, emojis) {
@@ -6120,7 +6120,7 @@ function buildWrapped(main, guild, data) {
       el('div', { class: 'form-col' }, [
         el('div', { class: 'dash-grid' }, [field('Channel', chan)]),
         el('div', { class: 'wrap-kinds' }, kinds),
-        el('p', { class: 'hint small', text: 'Yearly recaps use a small monthly summary Nexus saves while a recap is turned on, since detailed activity is only kept for 90 days, or a year with Plus or Pro.' }),
+        el('p', { class: 'hint small', text: 'Yearly recaps use a small monthly summary Nexus saves while a recap is turned on, since detailed activity is only kept for 90 days, or a year with Pro.' }),
         el('div', { class: 'form-actions' }, [save]), msg
       ]),
       wrappedPreview(guild.name)
@@ -6430,7 +6430,7 @@ function buildStatistics(main, guild, data) {
   const msg = status();
   main.appendChild(el('div', { class: 'stat-bar' }, [
     el('span', { class: 'stat-bar-label', text: 'Show the last' }), pick,
-    el('span', { class: 'hint small stat-bar-note', text: 'Graphs use UTC days. Nexus keeps 90 days of activity, or a year with Plus or Pro.' })
+    el('span', { class: 'hint small stat-bar-note', text: 'Graphs use UTC days. Nexus keeps 90 days of activity, or a year with Pro.' })
   ]));
   main.appendChild(msg);
   const body = el('div', { class: 'stat-body' });
@@ -7488,12 +7488,12 @@ function buildAI(main, guild, data) {
         el('span', { class: 'ai-feat-text' }, [el('b', { text: f.name }), el('small', { text: f.about })]),
         el('span', { class: 'ai-feat-pick' }, [
           el('span', { class: 'ai-chip', text: model.name }),
-          el('small', { text: f.locked ? 'Needs ' + ((f.plan && f.plan.need_name) || 'Plus') : aiEffortName(model, f.effort) })
+          el('small', { text: f.locked ? 'Needs ' + ((f.plan && f.plan.need_name) || 'Pro') : aiEffortName(model, f.effort) })
         ])
       ]);
       if (f.locked) {
         row.disabled = true;
-        row.title = f.name + ' needs ' + ((f.plan && f.plan.need_name) || 'Plus') + ' or Pro.';
+        row.title = f.name + ' needs ' + ((f.plan && f.plan.need_name) || 'Pro') + '.';
       } else {
         row.addEventListener('click', () => openAIPicker(guild, data, f, draw));
       }
