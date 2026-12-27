@@ -7305,6 +7305,7 @@ function aiTipCard(model, data) {
   });
   const kids = [el('b', { class: 'ai-tip-name', text: model.name }), el('p', { class: 'ai-tip-about', text: model.about })].concat(rows);
   if (model.id !== data.default && model.cost > 1) kids.push(el('p', { class: 'ai-tip-note', text: 'Uses your daily AI allowance about ' + model.cost + 'x faster than GPT-6 Luna.' }));
+  if (model.locked) kids.push(el('p', { class: 'ai-tip-note warn', text: 'Needs ' + (model.need || 'Pro') + '.' }));
   if (model.unavailable) kids.push(el('p', { class: 'ai-tip-note warn', text: 'OpenAI turned this model down recently, so Nexus used GPT-6 Luna instead.' }));
   return kids;
 }
@@ -7519,15 +7520,16 @@ function openAIPicker(guild, data, feature, onSaved) {
     const fam = fams.value;
     grid.replaceChildren.apply(grid, data.models.filter(m => fam === 'all' || m.family === fam).map(m => {
       const on = m.id === pickedModel;
-      const b = el('button', { class: 'ai-model' + (on ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false' }, [
+      const b = el('button', { class: 'ai-model' + (on ? ' on' : '') + (m.locked ? ' locked' : ''), type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'aria-disabled': m.locked ? 'true' : 'false' }, [
         el('b', { text: m.name }),
-        m.id === data.default ? el('small', { text: 'Default' }) : (m.unavailable ? el('small', { class: 'warn', text: 'Not working' }) : null)
+        m.locked ? el('small', { class: 'warn', text: 'Needs ' + (m.need || 'Pro') }) : m.id === data.default ? el('small', { text: 'Default' }) : (m.unavailable ? el('small', { class: 'warn', text: 'Not working' }) : null)
       ].filter(Boolean));
       b.addEventListener('mouseenter', () => showTip(b, m));
       b.addEventListener('mouseleave', hideTip);
       b.addEventListener('focus', () => showTip(b, m));
       b.addEventListener('blur', hideTip);
       b.addEventListener('click', () => {
+        if (m.locked) { msg.set(m.name + ' needs ' + (m.need || 'Pro') + '.', 'bad'); return; }
         pickedModel = m.id;
         grid.querySelectorAll('.ai-model').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
         drawEffort();
