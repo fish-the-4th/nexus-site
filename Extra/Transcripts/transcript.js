@@ -222,7 +222,7 @@ function trSummary(state, box) {
   box.hidden = !state || state.state === 'hidden';
   if (box.hidden) return;
   if (state.state === 'locked') {
-    box.replaceChildren(el('h2', { text: 'Want a quick summary?' }), el('p', { text: 'Ticket summaries need ' + (state.need || 'Plus') + ' or Pro. Only admins see this.' }),
+    box.replaceChildren(el('h2', { text: 'Want a quick summary?' }), el('p', { text: 'Ticket summaries need ' + (state.need || 'Pro') + '. Only admins see this.' }),
       el('a', { class: 'btn btn-outline', href: siteHref('premium.html'), text: 'See the plans' }));
     return;
   }
