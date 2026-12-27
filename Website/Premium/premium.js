@@ -1,7 +1,7 @@
 const BUY_TOKEN = 'nexus_dash_token';
 const BUY_INTENT = 'nexus_buy';
-const BUY_PLANS = { plus: 'Nexus Plus', pro: 'Nexus Pro' };
-const BUY_TIERS = { plus: 'Plus', pro: 'Pro' };
+const BUY_PLANS = { pro: 'Nexus Pro' };
+const BUY_TIERS = { pro: 'Pro' };
 const BUY_CHECKOUT = /^https:\/\/checkout\.stripe\.com\/[^\s"'<>\\]+$/;
 const BUY_ID = /^\d{15,21}$/;
 const BUY_LOGIN_ERRORS = {
@@ -203,7 +203,7 @@ function buyPeriodSeg() {
   });
   return el('div', { class: 'period-row buy-period' }, [
     el('div', { class: 'period', role: 'group', 'aria-label': 'Billing period' }, [mk('monthly'), mk('yearly')]),
-    el('span', { class: 'period-save', text: 'Save 20%' })
+    el('span', { class: 'period-save', text: 'Save 25%' })
   ]);
 }
 
@@ -269,13 +269,11 @@ function buyFootKids() {
   if (t === 'loading') {
     kids.push(el('p', { class: 'buy-status', role: 'status', text: 'Checking ' + g.name + '...' }));
   } else if (t && t.tier) {
-    const same = t.tier === BUY.plan;
     kids.push(el('div', { class: 'buy-have', role: 'status' }, [
       el('b', { text: g.name + ' already has Nexus ' + BUY_TIERS[t.tier] + '.' }),
       el('p', {}, [
-        same ? 'There\'s nothing more to buy for it. ' : 'Whoever pays for it can switch to ' + BUY_TIERS[BUY.plan] + ' from their ',
-        same ? el('a', { class: 'inline', href: siteHref('purchases.html'), text: 'See your purchases' }) : el('a', { class: 'inline', href: siteHref('purchases.html'), text: 'Purchases page' }),
-        same ? '' : '.'
+        'There\'s nothing more to buy for it. ',
+        el('a', { class: 'inline', href: siteHref('purchases.html'), text: 'See your purchases' })
       ])
     ]));
   }
@@ -445,7 +443,7 @@ async function initPlanLists() {
   let data;
   try { data = await loadJSON('plans.json'); } catch (e) { return; }
   if (!data || typeof data !== 'object') return;
-  ['free', 'plus', 'pro'].forEach(plan => {
+  ['free', 'pro'].forEach(plan => {
     const items = Array.isArray(data[plan]) ? data[plan].filter(i => i && String(i.text || '').trim()) : [];
     const card = document.querySelector('.plan-' + plan);
     if (!card || !items.length) return;

@@ -18,7 +18,7 @@ Object.assign(ICONS, {
   close: PM_SVG + '<path d="M6 6l12 12M18 6 6 18"/></svg>'
 });
 
-const PM_PLANS = { plus: 'Nexus Plus', pro: 'Nexus Pro', custombot: 'Custom Bot add-on' };
+const PM_PLANS = { pro: 'Nexus Pro', custombot: 'Custom Bot add-on' };
 const PM_CYCLES = { monthly: 'Monthly', yearly: 'Yearly' };
 const PM_REASONS = { subscription_create: 'New subscription', subscription_cycle: 'Renewal', subscription_update: 'Plan change', manual: 'One-off payment' };
 const PM_STATUS = {
@@ -301,7 +301,7 @@ function pmSubCard(s) {
   const pills = el('span', { class: 'pm-pills' }, [pmPill(PM_SUB_STATUS, s.status)]);
   if (s.cancelling && live) pills.appendChild(el('span', { class: 'pm-pill warn', text: 'Cancelling' }));
   const head = el('div', { class: 'pm-sub-head' }, [
-    el('span', { class: 'pm-ico plan-' + (s.plan || 'plus'), 'aria-hidden': 'true' }, [svgIcon(s.plan === 'custombot' ? 'bot' : 'sparkle')]),
+    el('span', { class: 'pm-ico plan-' + (s.plan || 'pro'), 'aria-hidden': 'true' }, [svgIcon(s.plan === 'custombot' ? 'bot' : 'sparkle')]),
     el('span', { class: 'pm-what' }, [
       el('b', { text: pmPlanName(s.plan) }),
       el('small', { text: s.guild_name ? 'For ' + s.guild_name : (s.guild_id ? 'For a server Nexus has left' : 'Server not set') })
@@ -328,8 +328,8 @@ function pmSubCard(s) {
       card.addEventListener('click', () => pmPortal(card, 'payment'));
       actions.appendChild(card);
     }
-    if (!s.cancelling && (s.plan === 'plus' || s.plan === 'pro')) {
-      const change = pmButton(s.plan === 'plus' ? 'Upgrade or change' : 'Change plan', 'refresh');
+    if (!s.cancelling && s.plan === 'pro') {
+      const change = pmButton('Change plan', 'refresh');
       change.addEventListener('click', () => pmPortal(change, 'change', s.id));
       actions.appendChild(change);
     }
