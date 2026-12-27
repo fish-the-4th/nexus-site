@@ -45,33 +45,33 @@
       "has": true
     },
     {
-      "text": "Live text translation",
-      "has": true
-    },
-    {
-      "text": "AI features",
-      "has": true
-    },
-    {
-      "text": "AI moderation",
-      "has": true
-    },
-    {
-      "text": "Server snapshots",
-      "has": true
-    },
-    {
       "text": "0 AI Tokens",
       "has": true
     },
     {
       "text": "100 Image Scans",
       "has": true
-    }
-  ],
-  "plus": [
+    },
     {
       "text": "AI features",
+      "has": false
+    },
+    {
+      "text": "AI moderation",
+      "has": false
+    },
+    {
+      "text": "Server snapshots",
+      "has": false
+    }
+  ],
+  "pro": [
+    {
+      "text": "AI features",
+      "has": true
+    },
+    {
+      "text": "AI moderation",
       "has": true
     },
     {
@@ -87,39 +87,21 @@
       "has": true
     },
     {
+      "text": "Stage tools",
+      "has": true
+    },
+    {
       "text": "Higher limits",
       "has": true,
       "link": "#limits",
       "link_text": "limits"
     },
     {
-      "text": "150K AI tokens",
-      "has": true
-    },
-    {
-      "text": "1,000 Image Scans",
-      "has": true
-    },
-    {
-      "text": "Most AI models",
-      "has": true
-    }
-  ],
-  "pro": [
-    {
-      "text": "Highest limits",
-      "has": true
-    },
-    {
-      "text": "400k AI tokens",
+      "text": "300K AI tokens",
       "has": true
     },
     {
       "text": "All AI models",
-      "has": true
-    },
-    {
-      "text": "Stage tools",
       "has": true
     },
     {
