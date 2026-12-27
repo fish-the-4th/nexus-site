@@ -62,7 +62,7 @@
       <li>Nexus does <strong>not</strong> store the content of your messages, your direct messages, voice audio, attachments, passwords or payment card details. There are two exceptions: ticket transcripts and their summaries, which are encrypted and deleted after 90 days, and a preview of up to 120 characters of messages that reach a server's starboard.</li>
       <li>If a server turns on AI reactions, the text of some messages is sent to <strong>OpenAI</strong> to pick an emoji. Nexus does not store it, and OpenAI does not use it to train its models. Questions asked with the ask command are sent to OpenAI too, and are not stored by Nexus. A closed ticket is sent to OpenAI only when someone asks for a summary of it.</li>
       <li>If a server turns on AI moderation, the Image Scanner, the Impersonation Guard, the Compromised Guard, or the profile checks that use AI, messages, pictures, names, avatars and banners are sent to <strong>OpenAI</strong> to check them. Names, IDs, links, email addresses, phone numbers and street addresses are taken out of messages first. Nexus does not store what it checks. See section 6.</li>
-      <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>, or after a year in servers with Plus or Pro.</li>
+      <li>Message activity, voice activity and join records are deleted automatically after <strong>90 days</strong>, or after a year in servers with Pro.</li>
       <li>If a server turns on leveling, Nexus keeps each member's XP and how much they earned each day, so they can see their history. A member's XP is deleted when they leave, unless the server chooses to keep it.</li>
       <li>If a server turns on Evasion Guard, Nexus remembers a few facts about accounts that were banned or timed out there, to notice when the same person may be back on another account. It is an estimate for that server's staff, is never shared with other servers, and never uses IP addresses. See section 3.1.</li>
       <li>Nexus counts how often its commands and features are used in each server, and keeps a log of which servers added or removed it. These counts never say who did something or what they wrote, and only the Nexus owner can see them.</li>
@@ -91,9 +91,9 @@
         <tr><td>Stage reports</td><td>Stage topic and channel, start and end time, the most listeners, how many people came, how many questions were asked, and the user ID of up to 25 speakers with how long they were on stage. No audio, and not the questions.</td><td>The last 20, for up to 90 days, or a server wipe</td></tr>
         <tr><td>Scam picture fingerprints</td><td>A short code for each picture that was used in a scam, so it is recognised in every server. No picture, user ID or server ID, and the picture can't be rebuilt from it.</td><td>90 days</td></tr>
         <tr><td>Staff notes</td><td>Subject, author (ID and name), note text and time.</td><td>Until deleted by staff, or a server wipe</td></tr>
-        <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days, or a year in servers with Plus or Pro</td></tr>
-        <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days, or a year in servers with Plus or Pro</td></tr>
-        <tr><td>Joins and leaves</td><td>User ID, event type, invite used and time.</td><td>90 days, or a year in servers with Plus or Pro</td></tr>
+        <tr><td>Message activity</td><td>User ID, channel ID and time for each message. The message content is not stored.</td><td>90 days, or a year in servers with Pro</td></tr>
+        <tr><td>Voice activity</td><td>User ID, channel ID, session length and time.</td><td>90 days, or a year in servers with Pro</td></tr>
+        <tr><td>Joins and leaves</td><td>User ID, event type, invite used and time.</td><td>90 days, or a year in servers with Pro</td></tr>
         <tr><td>Invites</td><td>Invite codes, their creators and use counts.</td><td>Until a server wipe</td></tr>
         <tr><td>Roles</td><td>Persistent roles (server, user, role) and timed roles with their expiry.</td><td>Until removed or expired</td></tr>
         <tr><td>Tickets</td><td>Ticket number, channel, category, the member who opened it, anyone added to it, who claimed and closed it, priority, answers to the ticket questions, close reason, and opening, closing and first reply times.</td><td>90 days after the ticket closes</td></tr>
@@ -219,7 +219,7 @@
     <h2 id="retention">8. Retention and deletion</h2>
     <p>We keep information only as long as needed for the purposes in this policy. Specific retention periods are listed in section 3.1. In summary:</p>
     <ul>
-      <li>AutoMod actions and raid and anti-nuke incidents are deleted automatically after 90 days, and activity, voice and join records after 90 days, or after a year in servers with Plus or Pro;</li>
+      <li>AutoMod actions and raid and anti-nuke incidents are deleted automatically after 90 days, and activity, voice and join records after 90 days, or after a year in servers with Pro;</li>
       <li>anything that is deleted, including by a server wipe, can stay in the daily backups for up to 7 more days before it is gone from those too;</li>
       <li>time-limited items such as reminders, timed roles and active punishments are deleted when they end;</li>
       <li>ticket records and their transcripts are deleted 90 days after the ticket closes. Older encrypted copies of a transcript may stay in the storage history, but they cannot be read without the key, which is deleted with the ticket record;</li>
