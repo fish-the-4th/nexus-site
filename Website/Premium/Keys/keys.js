@@ -1,5 +1,5 @@
 const KM_TOKEN = 'nexus_dash_token';
-const KM_TIERS = { plus: 'Plus', pro: 'Pro' };
+const KM_TIERS = { pro: 'Pro' };
 const KM_KEY_STATES = {
   ready: ['Ready', 'good'],
   used: ['Used up', 'info'],
@@ -28,7 +28,7 @@ const KM_LOGIN_ERRORS = {
 ICONS.key = ICONS.key || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l2.5 2.5M14 9l2 2"/></svg>';
 ICONS.copy = ICONS.copy || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 
-const KM = { data: null, query: '', filter: 'all', tier: 'plus', open: {}, shown: {}, fresh: null, busy: false };
+const KM = { data: null, query: '', filter: 'all', tier: 'pro', open: {}, shown: {}, fresh: null, busy: false };
 
 function kmToken(t) {
   try {
@@ -147,7 +147,7 @@ function kmStats() {
   const stat = (label, value, sub, cls) => el('div', { class: 'pm-stat' + (cls ? ' ' + cls : '') }, [el('small', { text: label }), el('b', { text: String(value) }), sub ? el('span', { class: 'pm-stat-sub', text: sub }) : null].filter(Boolean));
   return el('div', { class: 'pm-overview' }, [el('div', { class: 'pm-stats pm-stats-5' }, [
     stat('Keys', s.keys, s.ready + ' ready to use'),
-    stat('Servers with key Premium', s.servers, s.plus + ' Plus · ' + s.pro + ' Pro', 'good'),
+    stat('Servers with key Premium', s.servers, '', 'good'),
     stat('Redeemed in 30 days', s.redeemed_30d),
     stat('Frozen', s.frozen),
     stat('Revoked', s.revoked)
@@ -160,15 +160,6 @@ function kmField(label, input, hint) {
 
 function kmCreateCard() {
   const lim = KM.data.limits;
-  const seg = el('div', { class: 'period km-seg', role: 'group', 'aria-label': 'Plan' });
-  ['plus', 'pro'].forEach(t => {
-    const b = el('button', { type: 'button', class: KM.tier === t ? 'on' : '', 'aria-pressed': KM.tier === t ? 'true' : 'false', text: KM_TIERS[t] });
-    b.addEventListener('click', () => {
-      KM.tier = t;
-      seg.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    });
-    seg.appendChild(b);
-  });
   const days = el('input', { class: 'search', type: 'number', min: '1', max: String(lim.days), placeholder: 'Forever', inputmode: 'numeric' });
   const uses = el('input', { class: 'search', type: 'number', min: '1', max: String(lim.uses), value: '1', inputmode: 'numeric' });
   const count = el('input', { class: 'search', type: 'number', min: '1', max: String(lim.batch), value: '1', inputmode: 'numeric' });
@@ -209,7 +200,6 @@ function kmCreateCard() {
   return el('section', { class: 'pm-card' }, [
     el('div', { class: 'pm-head' }, [el('h2', { text: 'Make keys' }), el('p', { text: 'Each key turns on Premium for one server per use. You can look at a key again later with Show key.' })]),
     el('div', { class: 'km-form' }, [
-      kmField('Plan', seg),
       kmField('Lasts (days)', days, 'Empty means forever. The clock starts when it is redeemed.'),
       kmField('Uses', uses, 'How many servers can use this one key.'),
       kmField('How many keys', count, 'Up to ' + lim.batch + ' at once.'),
@@ -294,19 +284,18 @@ function kmDaysBox(placeholder, onGo) {
 
 function kmEditBox(k) {
   const label = el('input', { class: 'search', type: 'text', maxlength: String(KM.data.limits.label), value: k.label || '' });
-  const tier = el('select', { class: 'search' }, ['plus', 'pro'].map(t => { const o = el('option', { value: t, text: KM_TIERS[t] }); if (k.tier === t) o.selected = true; return o; }));
   const uses = el('input', { class: 'search', type: 'number', min: String(Math.max(1, k.uses)), max: String(KM.data.limits.uses), value: String(k.max_uses) });
   const days = el('input', { class: 'search', type: 'number', min: '1', max: String(KM.data.limits.days), placeholder: 'Forever', value: k.days ? String(k.days) : '' });
   const revoked = k.status === 'revoked';
   const save = kmButton('Save', 'btn-primary', b => {
     const body = { action: 'edit', label: label.value };
-    if (!revoked) Object.assign(body, { tier: tier.value, uses: uses.value, days: days.value.trim() });
+    if (!revoked) Object.assign(body, { uses: uses.value, days: days.value.trim() });
     KM.open[k.id] = null;
     kmCall(b, '/api/keys/' + k.id, 'POST', body, 'Saved key #' + k.id + '.');
   });
   const cancel = kmButton('Cancel', '', () => { KM.open[k.id] = null; kmDraw(); });
   const fields = [kmField('Name', label)];
-  if (!revoked) fields.push(kmField('Plan', tier, 'Also changes servers already using it.'), kmField('Uses', uses), kmField('New redeems last (days)', days, 'Empty means forever.'));
+  if (!revoked) fields.push(kmField('Uses', uses), kmField('New redeems last (days)', days, 'Empty means forever.'));
   return el('div', { class: 'km-edit' }, [el('div', { class: 'km-form' }, fields), el('div', { class: 'pm-actions' }, [save, cancel])]);
 }
 

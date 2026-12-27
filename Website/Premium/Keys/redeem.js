@@ -1,6 +1,6 @@
 const RD_TOKEN = 'nexus_dash_token';
 const RD_ID = /^\d{15,21}$/;
-const RD_TIERS = { plus: 'Plus', pro: 'Pro' };
+const RD_TIERS = { pro: 'Pro' };
 const RD_STATES = {
   active: ['Active', 'good'],
   paused: ['Paused', 'warn'],
@@ -191,7 +191,7 @@ function rdDrawMine() {
     if (g.state === 'active' || g.state === 'paused') when += g.ends_at ? ' · ends ' + rdDate(g.ends_at) : ' · no end date';
     else if (g.ended_at || g.ends_at) when += ' · ended ' + rdDate(g.ended_at || g.ends_at);
     list.appendChild(el('li', {}, [
-      el('span', { class: 'pm-ico plan-' + (g.tier === 'pro' ? 'pro' : 'plus') }, [svgIcon('star')]),
+      el('span', { class: 'pm-ico plan-pro' }, [svgIcon('star')]),
       el('span', { class: 'pm-what' }, [el('b', { text: 'Nexus ' + tier + ' · ' + String(g.guild_name || 'A server Nexus left') }), el('small', { text: when })]),
       el('span', { class: 'pm-pill ' + st[1], text: st[0] })
     ]));
