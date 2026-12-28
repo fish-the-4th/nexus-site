@@ -1,0 +1,154 @@
+{
+  "limits": [
+    {
+      "name": "Prefixes",
+      "free": "3",
+      "pro": "10"
+    },
+    {
+      "name": "AutoMod conditions per rule",
+      "free": "10",
+      "pro": "40"
+    },
+    {
+      "name": "AutoMod lists per rule",
+      "free": "10",
+      "pro": "40"
+    },
+    {
+      "name": "AutoMod blocked words",
+      "free": "300",
+      "pro": "5,000"
+    },
+    {
+      "name": "AutoMod blocked links",
+      "free": "75",
+      "pro": "500"
+    },
+    {
+      "name": "AutoMod whitelist roles",
+      "free": "25",
+      "pro": "300"
+    },
+    {
+      "name": "Impersonation Guard",
+      "free": "Names and status text",
+      "pro": "Pictures and banners too"
+    },
+    {
+      "name": "Compromised Guard reads scam pictures with AI",
+      "free": "No",
+      "pro": "Yes"
+    },
+    {
+      "name": "Regex in word lists",
+      "free": "No",
+      "pro": "Yes"
+    },
+    {
+      "name": "Honeypot whitelist roles",
+      "free": "10",
+      "pro": "100"
+    },
+    {
+      "name": "Anti-Nuke stops and undoes attacks by itself",
+      "free": "No, alerts only",
+      "pro": "Yes"
+    },
+    {
+      "name": "Image Scanner checks a day",
+      "free": "100",
+      "pro": "5,000"
+    },
+    {
+      "name": "Ticket categories",
+      "free": "10",
+      "pro": "50"
+    },
+    {
+      "name": "Ticket panels",
+      "free": "10",
+      "pro": "50"
+    },
+    {
+      "name": "Ticket blacklist roles",
+      "free": "25",
+      "pro": "300"
+    },
+    {
+      "name": "Active giveaways",
+      "free": "5",
+      "pro": "25"
+    },
+    {
+      "name": "Active polls",
+      "free": "5",
+      "pro": "25"
+    },
+    {
+      "name": "Reactor rules",
+      "free": "5",
+      "pro": "50"
+    },
+    {
+      "name": "Role menus",
+      "free": "5",
+      "pro": "30"
+    },
+    {
+      "name": "Server snapshots",
+      "free": "0",
+      "pro": "25"
+    },
+    {
+      "name": "Level role rewards",
+      "free": "10",
+      "pro": "100"
+    },
+    {
+      "name": "XP boosts",
+      "free": "10",
+      "pro": "50"
+    },
+    {
+      "name": "Double XP events",
+      "free": "No",
+      "pro": "Yes"
+    },
+    {
+      "name": "Rank card designs",
+      "free": "4",
+      "pro": "32"
+    },
+    {
+      "name": "AI reaction channels",
+      "free": "None",
+      "pro": "25"
+    },
+    {
+      "name": "Smart slowmode channels",
+      "free": "None",
+      "pro": "50"
+    },
+    {
+      "name": "Stats history",
+      "free": "90 days",
+      "pro": "1 year"
+    },
+    {
+      "name": "Dashboard log",
+      "free": "7 days",
+      "pro": "90 days"
+    },
+    {
+      "name": "Stage Tools",
+      "free": "No",
+      "pro": "Yes"
+    },
+    {
+      "name": "AI tokens a day",
+      "free": "None",
+      "pro": "300,000"
+    }
+  ]
+}
