@@ -733,8 +733,7 @@ function isIncidentActive(i) {
   const last = String(i.ends || i.date || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(last)) return true;
   const n = new Date();
-  const today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-  return last >= today;
+  return last >= utcKey(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());
 }
 
 const Live = {
@@ -795,6 +794,14 @@ async function initHomeStats() {
   } catch (e) { cmds.remove(); }
 
 
+  let pct = null;
+  const showUptime = off => {
+    up.hidden = off || pct === null;
+    if (!up.hidden) up.value.textContent = pct + '%';
+  };
+  up.hidden = true;
+  loadAPI('/public/status').then(d => { pct = uptimePercent(uptimeDays(d.days)); showUptime(!!Live.error); }).catch(() => {});
+
   Live.subscribe(async liveData => {
     const s = liveData.stats;
     if (s && !liveData.error) {
@@ -802,15 +809,14 @@ async function initHomeStats() {
       servers.label.textContent = s.servers === 1 ? 'server' : 'servers';
       animateNumber(users.value, s.users);
       users.label.textContent = s.users === 1 ? 'user' : 'users';
-      up.hidden = typeof s.uptime_30d !== 'number';
-      if (!up.hidden) up.value.textContent = s.uptime_30d + '%';
+      showUptime(false);
       users.hidden = false;
       live.classList.remove('off');
       live.lastChild.textContent = 'LIVE';
     } else {
       live.classList.add('off');
       live.lastChild.textContent = 'OFFLINE';
-      up.hidden = true;
+      showUptime(true);
       if (!users.value._val) users.hidden = true;
     }
   });
@@ -924,6 +930,26 @@ function renderIncident(i) {
   return box;
 }
 
+const UPTIME_FROM = '2026-12-28';
+const UPTIME_MIN_DOWN = 3;
+
+function uptimeDays(list) {
+  const days = {};
+  (Array.isArray(list) ? list : []).forEach(d => {
+    if (!d || !d.date) return;
+    if (!d.tracked || d.date < UPTIME_FROM) days[d.date] = { date: d.date, tracked: false };
+    else days[d.date] = Object.assign({}, d, { down: d.down >= UPTIME_MIN_DOWN ? d.down : 0 });
+  });
+  return days;
+}
+
+function uptimePercent(days) {
+  const recent = Object.keys(days).sort().slice(-30).map(k => days[k]).filter(d => d.tracked);
+  const expected = recent.reduce((n, d) => n + d.expected, 0);
+  if (expected <= 0) return null;
+  return Math.floor((1 - recent.reduce((n, d) => n + d.down, 0) / expected) * 10000) / 100;
+}
+
 function dayLevel(d) {
   if (!d || !d.tracked) return 'none';
   if (d.down <= 0) return 'green';
@@ -934,7 +960,7 @@ function dayLevel(d) {
 
 const LEVEL_TEXT = {
   green: 'Online all day',
-  yellow: 'Down for 30 minutes or less',
+  yellow: 'Down for 3 to 30 minutes',
   orange: 'Down for 30 minutes to 4 hours',
   red: 'Down for more than 4 hours',
   none: 'Not tracked yet'
@@ -1000,11 +1026,10 @@ async function initStatus() {
     if (meta) {
       meta.replaceChildren();
       if (!error) {
-        meta.appendChild(el('span', { text: 'ONLINE FOR ' + fmtUptime((data.now - data.online_since) * 1000).toUpperCase() }));
-        const recent = Object.values(days).filter(d => d.tracked).slice(-30);
-        const exp = recent.reduce((n, d) => n + d.expected, 0);
-        const down = recent.reduce((n, d) => n + d.down, 0);
-        if (exp > 0) meta.appendChild(el('span', { text: (Math.floor((1 - down / exp) * 10000) / 100) + '% UPTIME, LAST 30 DAYS' }));
+        const since = Math.max(Number(data.online_since) || 0, Date.parse(UPTIME_FROM + 'T00:00:00Z') / 1000);
+        if (data.online) meta.appendChild(el('span', { text: 'ONLINE FOR ' + fmtUptime((data.now - since) * 1000).toUpperCase() }));
+        const pct = uptimePercent(days);
+        if (pct !== null) meta.appendChild(el('span', { text: pct + '% UPTIME, LAST 30 DAYS' }));
       } else {
         meta.appendChild(el('span', { text: 'CAN\'T REACH NEXUS' }));
       }
@@ -1015,8 +1040,7 @@ async function initStatus() {
   async function load() {
     try {
       const data = await loadAPI('/public/status');
-      days = {};
-      (data.days || []).forEach(d => { days[d.date] = d; });
+      days = uptimeDays(data.days);
       paint(data, null);
       if (calendar) calendar.update(days, false); else calendar = buildCalendar(calHost, days, notes, false);
     } catch (e) {
@@ -1030,8 +1054,8 @@ async function initStatus() {
 
 function buildCalendar(host, days, notes, offline) {
   if (!host) return null;
-  const now = new Date();
-  const todayKey = utcKey(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  let now = new Date();
+  let todayKey = utcKey(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   let view = { y: now.getUTCFullYear(), m: now.getUTCMonth() };
   let selected = todayKey;
 
@@ -1113,6 +1137,12 @@ function buildCalendar(host, days, notes, offline) {
     update(newDays, isOffline) {
       days = newDays;
       offline = isOffline;
+      now = new Date();
+      const key = utcKey(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      if (key !== todayKey) {
+        if (selected === todayKey) { selected = key; view = { y: now.getUTCFullYear(), m: now.getUTCMonth() }; }
+        todayKey = key;
+      }
       warn.hidden = !offline;
       render();
       showDetail(selected);
