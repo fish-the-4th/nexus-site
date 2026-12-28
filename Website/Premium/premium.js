@@ -454,6 +454,18 @@ async function initPlanLists() {
   });
 }
 
+async function initLimits() {
+  const body = document.querySelector('.limits tbody');
+  if (!body) return;
+  let data;
+  try { data = await loadJSON('limits.json'); } catch (e) { return; }
+  const text = v => (v === undefined || v === null ? '' : String(v).trim());
+  const rows = (Array.isArray(data && data.limits) ? data.limits : []).filter(r => r && text(r.name));
+  if (!rows.length) return;
+  body.replaceChildren.apply(body, rows.map(r => el('tr', {}, [r.name, r.free, r.pro].map(v => el('td', { text: text(v) || '—' })))));
+}
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBuy);
 else initBuy();
 initPlanLists();
+initLimits();
