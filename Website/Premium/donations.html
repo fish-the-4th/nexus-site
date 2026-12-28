@@ -6,106 +6,159 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Donations - Nexus</title>
-<meta name="description" content="Support Nexus with a donation on Ko-fi and get the Donator role and private channels in the support server.">
+<meta name="description" content="Donate to Nexus on Ko-fi. $5 or more in total gets you the Donator role, private channels and early leaks in the support server.">
 <meta property="og:title" content="Donate to Nexus">
 <meta property="og:description" content="Help keep Nexus free for everyone.">
 <link rel="icon" type="image/png" href="../../Assets/Logo/logo.png">
 <link rel="stylesheet" href="../Core/style.css">
+<link rel="stylesheet" href="donations.css?v=9b0f09ca">
 </head>
-<body data-up="../../" data-page="donations">
+<body data-up="../../" data-page="donations" class="dn">
 
 <div id="site-nav"></div>
 
-<header class="page-hero center">
-  <div class="wrap">
-    <p class="eyebrow">Premium · Donations</p>
-    <h1>Keep Nexus <span class="gradient-text">free</span> for everyone.</h1>
-    <p>Nexus is built and run by a small team. Every donation of $5 or more helps pay for hosting and new features, and gets you a thank-you in our support server.</p>
-    <div class="actions don-actions">
-      <a class="btn btn-primary btn-lg" data-link="kofi" href="#" target="_blank" rel="noopener">Donate on Ko-fi</a>
-      <a class="btn btn-outline btn-lg" href="purchases.html">Your purchases</a>
+<header class="dn-hero">
+  <div class="wrap dn-hero-grid">
+    <div class="dn-pitch">
+      <h1>Keep Nexus <span class="dn-warm">free</span> for everyone.</h1>
+      <p>Donations pay for the server Nexus runs on and the time it takes to build new features. Give $5 or more in total and you get three things in our support server, for good.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" data-link="kofi" href="#" target="_blank" rel="noopener">Donate on Ko-fi</a>
+        <a class="btn btn-outline btn-lg" href="purchases.html">Your donations</a>
+      </div>
     </div>
+
+    <section class="dn-try" id="perks" aria-labelledby="dn-try-title" data-open>
+      <div class="dn-dial">
+        <div class="dn-dial-top">
+          <h2 id="dn-try-title"><label for="dn-range">See what your total unlocks</label></h2>
+          <output id="dn-total" for="dn-range">$5</output>
+        </div>
+        <div class="dn-range">
+          <input type="range" id="dn-range" min="0" max="20" step="1" value="5" aria-describedby="dn-say">
+          <span class="dn-mark" aria-hidden="true">$5</span>
+        </div>
+        <p class="dn-say" id="dn-say" role="status">Everything is unlocked, and it never expires.</p>
+      </div>
+
+      <div class="dn-app">
+        <ul class="dn-rooms">
+          <li class="dn-cat">Everyone</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/></svg>general</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/></svg>support</li>
+          <li class="dn-cat">Donators</li>
+          <li class="dn-perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/></svg>text channel<svg class="dn-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></li>
+          <li class="dn-perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>voice channel<svg class="dn-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></li>
+          <li class="dn-perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>feature leaks<svg class="dn-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></li>
+        </ul>
+        <div class="dn-chat">
+          <div class="dn-msg">
+            <img src="../../Assets/Logo/logo.png" alt="" width="36" height="36">
+            <div><p class="dn-who">Nexus</p><p class="dn-when-shut">Hi! You can chat in the open channels.</p><p class="dn-when-open">Thank you! I gave you the Donator role.</p></div>
+          </div>
+          <div class="dn-msg dn-you">
+            <span class="dn-face" aria-hidden="true">Y</span>
+            <div><p class="dn-who">You <span class="dn-role">Donator</span></p><p class="dn-when-shut">What are the locked ones?</p><p class="dn-when-open">That was fast!</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </header>
 
-<div class="supporters" id="supporters" hidden>
+<div class="supporters dn-sup" id="supporters" hidden>
   <div class="belt" id="sup-belt" hidden>
-    <p class="belt-label">Thank you to our supporters</p>
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track" id="sup-track"></div>
     </div>
   </div>
-  <p class="sup-count"><b id="sup-num">0</b> <span id="sup-label">supporters</span></p>
-  <p class="belt-note">Want to be on the belt? Opt in from the privacy manager on your <a class="inline" href="purchases.html">Purchases page</a>.</p>
+  <div class="wrap">
+    <div class="dn-sup-row">
+      <p class="sup-count"><b id="sup-num">0</b> <span id="sup-label">supporters</span> so far. Thank you.</p>
+      <p>Want your name shown here? Turn it on from your <a class="inline" href="purchases.html">Purchases page</a>. You're hidden unless you do.</p>
+    </div>
+  </div>
 </div>
 
 <main class="wrap">
 
-  <section class="section" id="money">
-    <div class="section-head">
-      <h2>Where your money goes</h2>
-      <p>Money donated to Nexus goes back into development and making the bot better.</p>
+  <section class="section dn-how" id="how">
+    <div class="dn-side">
+      <h2>How to get your role</h2>
+      <p>It's automatic, as long as Nexus knows which Discord account is yours.</p>
     </div>
-    <div class="values">
-      <div class="card"><span class="icon" aria-hidden="true">🖥️</span><h4>Hosting</h4><p>Keeps Nexus online 24/7, with enough room to stay fast as more servers add it.</p></div>
-      <div class="card"><span class="icon" aria-hidden="true">🛠️</span><h4>New features</h4><p>Time and tools to build what you ask for, from new games to new moderation tools.</p></div>
-      <div class="card"><span class="icon" aria-hidden="true">🌐</span><h4>Domain and tools</h4><p>The nexusbothq.com domain, our email addresses and the services that run this website.</p></div>
+    <ol class="dn-steps">
+      <li class="dn-key">
+        <h3>Connect Discord on Ko-fi</h3>
+        <p>Do this <strong>before you pay</strong>. It's how Nexus knows the donation is from you.</p>
+      </li>
+      <li>
+        <h3>Donate any amount</h3>
+        <p>Small donations add up. You get your role once your total reaches $5.</p>
+      </li>
+      <li>
+        <h3>Open the support server</h3>
+        <p>Your role is waiting in the <a class="inline" data-link="support" href="#" target="_blank" rel="noopener">support server</a>. If you leave and come back later, you get it back.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section dn-money" id="money">
+    <h2>Where your money goes</h2>
+    <dl>
+      <div><dt>Hosting</dt><dd>The server that keeps Nexus online day and night, with room to stay fast as more communities add it.</dd></div>
+      <div><dt>New features</dt><dd>The time and tools to build what you ask for, from games to moderation.</dd></div>
+      <div><dt>This website</dt><dd>The nexusbothq.com domain, our email addresses and the services behind the dashboard.</dd></div>
+    </dl>
+  </section>
+
+  <section class="section dn-versus" id="premium">
+    <h2>A donation or Nexus Pro?</h2>
+    <div class="dn-pair">
+      <div class="dn-opt dn-opt-gift">
+        <h3>Donation</h3>
+        <p class="dn-for">A gift that helps everyone, with perks for you.</p>
+        <ul>
+          <li>Any amount, whenever you like</li>
+          <li>Donator role, private channels and leaks</li>
+          <li>Perks never expire</li>
+        </ul>
+        <a class="btn btn-primary" data-link="kofi" href="#" target="_blank" rel="noopener">Donate on Ko-fi</a>
+      </div>
+      <div class="dn-opt">
+        <h3>Nexus Pro</h3>
+        <p class="dn-for">A plan that upgrades one of your servers.</p>
+        <ul>
+          <li>Paid monthly or yearly, per server</li>
+          <li>AI features, Stage Tools and higher limits</li>
+          <li>Active for as long as you subscribe</li>
+        </ul>
+        <a class="btn btn-outline" href="premium.html">See Nexus Pro</a>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="perks">
-    <div class="section-head">
-      <h2>What you get</h2>
-      <p>Donate $5 or more in total and these are yours. They never expire.</p>
-    </div>
-    <div class="perk-grid">
-      <div class="card"><span class="icon" aria-hidden="true">💜</span><h4>Donator role</h4><p>A Donator role in the Nexus support server, shown next to your name.</p></div>
-      <div class="card"><span class="icon" aria-hidden="true">💬</span><h4>Donator-only channels</h4><p>Access to a private text channel and voice channel just for donators.</p></div>
-      <div class="card"><span class="icon" aria-hidden="true">👀</span><h4>Leaks</h4><p>Early sneak peeks at upcoming Nexus features, before anyone else sees them.</p></div>
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <div class="section-head">
-      <h2>How you get your role</h2>
-      <p>It's automatic. You don't have to message anyone.</p>
-    </div>
-    <div class="journey">
-      <div class="card"><h4>Connect Discord on Ko-fi</h4><p>When you donate, connect your Discord account on Ko-fi so Nexus knows who you are.</p></div>
-      <div class="card"><h4>Donate $5 or more</h4><p>One donation or a few smaller ones both count. It's the total that matters.</p></div>
-      <div class="card"><h4>Get your role</h4><p>Nexus gives you the Donator role in the <a class="inline" data-link="support" href="#" target="_blank" rel="noopener">support server</a>. Not in it yet? You'll get it when you join.</p></div>
-    </div>
-  </section>
-
-  <section class="section" id="premium">
-    <div class="soon">
-      <b>Coming soon</b>
-      <h2>Premium is coming soon</h2>
-      <p>Want more features for your own server? Premium plans are on their way. Keep an eye on the <a class="inline" href="premium.html">Premium page</a>.</p>
-    </div>
-  </section>
-
-  <section class="section" id="faq" style="padding-top:0">
-    <div class="section-head center">
-      <h2>Frequently asked questions</h2>
+  <section class="section dn-ask" id="faq">
+    <div class="dn-side">
+      <h2>Donation questions</h2>
       <p>Still stuck? Email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a>.</p>
     </div>
-    <div class="don-faq">
-      <details class="faq">
-        <summary>Are donations refundable?</summary>
-        <div class="a"><p>No. Donations are gifts to help Nexus, so they can't be refunded. See our <a class="inline" href="../Policies/refunds.html#donations">Refund Policy</a> for more.</p></div>
-      </details>
-      <details class="faq">
-        <summary>How do I join or leave the supporters belt?</summary>
-        <div class="a"><p>Log in on your <a class="inline" href="purchases.html">Purchases page</a>. It has a history of your purchases and a privacy manager where you can opt in or out of the belt at any time. You're never on it unless you opt in.</p></div>
-      </details>
-      <details class="faq">
-        <summary>Do perks expire?</summary>
-        <div class="a"><p>No. Once you've donated $5 or more in total, your perks are yours to keep.</p></div>
-      </details>
+    <div class="dn-faq">
       <details class="faq">
         <summary>My donation isn't showing up. What do I do?</summary>
-        <div class="a"><p>Make sure you connected your Discord account on Ko-fi before donating. If you didn't, email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a> with your Ko-fi receipt and we'll link it for you.</p></div>
+        <div class="a"><p>Discord probably wasn't connected on Ko-fi when you paid. Email <a class="inline" href="mailto:billing@nexusbothq.com">billing@nexusbothq.com</a> with your Ko-fi receipt and we'll link it to you.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does donating give my server Pro?</summary>
+        <div class="a"><p>No. A donation gives you perks in our support server. Pro is a separate plan for your own server, and you can get it on the <a class="inline" href="premium.html">Premium page</a>.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I get a refund?</summary>
+        <div class="a"><p>No. Donations are gifts to help Nexus, so they can't be refunded. Our <a class="inline" href="../Policies/refunds.html#donations">Refund Policy</a> has the details.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Who can see that I donated?</summary>
+        <div class="a"><p>People in our support server can see your Donator role. Your name and total only show on this page if you turn that on from your <a class="inline" href="purchases.html">Purchases page</a>, and you can turn it off again whenever you want.</p></div>
       </details>
     </div>
   </section>
@@ -114,5 +167,6 @@
 
 <div id="site-footer"></div>
 <script src="../Core/site.js"></script>
+<script src="donations.js?v=f5330702"></script>
 </body>
 </html>
