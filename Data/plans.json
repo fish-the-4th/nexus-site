@@ -1,23 +1,15 @@
 {
   "free": [
     {
-      "text": "Moderation",
+      "text": "Moderation & Automod",
       "has": true
     },
     {
-      "text": "Automod with raid and nuke protection",
+      "text": "Server Logging",
       "has": true
     },
     {
-      "text": "Server logging",
-      "has": true
-    },
-    {
-      "text": "Tickets with transcripts",
-      "has": true
-    },
-    {
-      "text": "Giveaways and polls",
+      "text": "Tickets with Transcripts",
       "has": true
     },
     {
@@ -25,11 +17,7 @@
       "has": true
     },
     {
-      "text": "Server stats and charts",
-      "has": true
-    },
-    {
-      "text": "12 games",
+      "text": "Stats and Charts",
       "has": true
     },
     {
@@ -37,15 +25,11 @@
       "has": true
     },
     {
-      "text": "Command permissions",
+      "text": "Giveaways, Polls, and 12 Games",
       "has": true
     },
     {
       "text": "Web dashboard",
-      "has": true
-    },
-    {
-      "text": "0 AI Tokens",
       "has": true
     },
     {
@@ -57,55 +41,59 @@
       "has": false
     },
     {
-      "text": "AI moderation",
+      "text": "Server snapshots",
       "has": false
     },
     {
-      "text": "Server snapshots",
+      "text": "0 AI Tokens",
       "has": false
     }
   ],
   "pro": [
     {
-      "text": "AI features",
+      "text": "Smart Slowmode",
       "has": true
     },
     {
-      "text": "AI moderation",
+      "text": "AI Moderation",
       "has": true
     },
     {
-      "text": "Server snapshots",
+      "text": "Advanced Guards",
       "has": true
     },
     {
-      "text": "Smart slowmode",
+      "text": "Stage Tools",
       "has": true
     },
     {
-      "text": "Ticket summaries",
-      "has": true
-    },
-    {
-      "text": "Stage tools",
-      "has": true
-    },
-    {
-      "text": "Higher limits",
+      "text": "Higher Limits",
       "has": true,
       "link": "#limits",
-      "link_text": "limits"
+      "link_text": "Limits"
     },
     {
-      "text": "300K AI tokens",
+      "text": "Server Snaphots",
       "has": true
     },
     {
-      "text": "All AI models",
+      "text": "All AI Models",
       "has": true
     },
     {
-      "text": "5,000 Image Scans",
+      "text": "300,000 AI Tokens a Day",
+      "has": true
+    },
+    {
+      "text": "5,000 Image Checks a Day",
+      "has": true
+    },
+    {
+      "text": "Priority Support",
+      "has": true
+    },
+    {
+      "text": "Perks like premium-only roles and channels",
       "has": true
     }
   ]
