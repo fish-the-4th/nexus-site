@@ -6,39 +6,59 @@
       "pro": "10"
     },
     {
-      "name": "AutoMod conditions per rule",
+      "name": "Days of stat history",
+      "free": "90",
+      "pro": "365"
+    },
+    {
+      "name": "Days of dashboard logs",
+      "free": "7",
+      "pro": "90"
+    },
+    {
+      "name": "Server snapshots",
+      "free": "3",
+      "pro": "25"
+    },
+    {
+      "name": "Automatic snaphots",
+      "free": "Once a week",
+      "pro": "Everyday"
+    },
+    {
+      "name": "Smart slowmode channels",
+      "free": "0",
+      "pro": "25"
+    },
+    {
+      "name": "Stage tools",
+      "free": "No",
+      "pro": "Yes"
+    },
+    {
+      "name": "Automod conditions per rule",
       "free": "10",
       "pro": "40"
     },
     {
-      "name": "AutoMod lists per rule",
+      "name": "Automod lists per rule",
       "free": "10",
       "pro": "40"
     },
     {
-      "name": "AutoMod blocked words",
-      "free": "300",
+      "name": "Max blocked words",
+      "free": "1,000",
       "pro": "5,000"
     },
     {
-      "name": "AutoMod blocked links",
-      "free": "75",
-      "pro": "500"
+      "name": "Max blocked links",
+      "free": "200",
+      "pro": "1,000"
     },
     {
-      "name": "AutoMod whitelist roles",
-      "free": "25",
+      "name": "Max whitelist roles",
+      "free": "30",
       "pro": "300"
-    },
-    {
-      "name": "Impersonation Guard",
-      "free": "Names and status text",
-      "pro": "Pictures and banners too"
-    },
-    {
-      "name": "Compromised Guard reads scam pictures with AI",
-      "free": "No",
-      "pro": "Yes"
     },
     {
       "name": "Regex in word lists",
@@ -46,19 +66,14 @@
       "pro": "Yes"
     },
     {
-      "name": "Honeypot whitelist roles",
-      "free": "10",
-      "pro": "100"
-    },
-    {
-      "name": "Anti-Nuke stops and undoes attacks by itself",
-      "free": "No, alerts only",
-      "pro": "Yes"
-    },
-    {
-      "name": "Image Scanner checks a day",
-      "free": "100",
+      "name": "Image scans a day",
+      "free": "200",
       "pro": "5,000"
+    },
+    {
+      "name": "Impersonation Guard",
+      "free": "Name and status text",
+      "pro": "Avatars and banners too"
     },
     {
       "name": "Ticket categories",
@@ -76,29 +91,24 @@
       "pro": "300"
     },
     {
-      "name": "Active giveaways",
+      "name": "Active Giveaways",
       "free": "5",
       "pro": "25"
     },
     {
-      "name": "Active polls",
+      "name": "Active Polls",
       "free": "5",
       "pro": "25"
     },
     {
-      "name": "Reactor rules",
-      "free": "5",
-      "pro": "50"
+      "name": "Reactor Roles",
+      "free": "10",
+      "pro": "100"
     },
     {
-      "name": "Role menus",
+      "name": "Role Menus",
       "free": "5",
       "pro": "30"
-    },
-    {
-      "name": "Server snapshots",
-      "free": "0",
-      "pro": "25"
     },
     {
       "name": "Level role rewards",
@@ -111,44 +121,29 @@
       "pro": "50"
     },
     {
-      "name": "Double XP events",
-      "free": "No",
-      "pro": "Yes"
-    },
-    {
       "name": "Rank card designs",
       "free": "4",
       "pro": "32"
     },
     {
-      "name": "AI reaction channels",
-      "free": "None",
-      "pro": "25"
-    },
-    {
-      "name": "Smart slowmode channels",
-      "free": "None",
-      "pro": "50"
-    },
-    {
-      "name": "Stats history",
-      "free": "90 days",
-      "pro": "1 year"
-    },
-    {
-      "name": "Dashboard log",
-      "free": "7 days",
-      "pro": "90 days"
-    },
-    {
-      "name": "Stage Tools",
+      "name": "Double XP events",
       "free": "No",
       "pro": "Yes"
     },
     {
       "name": "AI tokens a day",
-      "free": "None",
+      "free": "0",
       "pro": "300,000"
+    },
+    {
+      "name": "AI models",
+      "free": "0",
+      "pro": "All 15"
+    },
+    {
+      "name": "AI features",
+      "free": "None",
+      "pro": "All"
     }
   ]
 }
