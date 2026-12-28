@@ -765,14 +765,13 @@ function pmReceipt(r, opener) {
 }
 
 function pmDonations(data) {
-  const left = Math.max(0, (data.minimum || 500) - (data.total || 0));
   const list = Array.isArray(data.donations) ? data.donations : [];
   const stats = el('div', { class: 'pm-stats' }, [
     pmStat('Total donated', money(data.total || 0, data.currency)),
     pmStat('Donations', String(list.length)),
-    data.donor ? pmStat('Perks', 'Unlocked', 'good') : pmStat('Perks', money(left, data.currency) + ' to go')
+    data.donor ? pmStat('Perks', 'Unlocked', 'good') : pmStat('Perks', 'None yet')
   ]);
-  return pmSection('Donations and perks', 'Donate $5 or more in total for the Donator role, private channels and leaks.', [
+  return pmSection('Donations and perks', 'Donate $3 or more for the Donator role, private channels and leaks.', [
     stats,
     el('div', { class: 'pm-actions' }, [el('a', { class: 'btn btn-outline pm-btn', href: NEXUS.kofi, target: '_blank', rel: 'noopener' }, [svgIcon('heart'), el('span', { text: 'Donate on Ko-fi' })])]),
     el('p', { class: 'pm-note' }, [
@@ -815,7 +814,7 @@ function pmPrivacy(data) {
     el('span', { class: 'switch' }, [input, el('i', { 'aria-hidden': 'true' })])
   ]);
   const notes = [];
-  if (!data.donor) notes.push('You\'ll appear once you\'ve donated $5 or more in total.');
+  if (!data.donor) notes.push('You\'ll appear once you\'ve donated $3 or more.');
   notes.push('The belt only shows once at least ' + (data.belt_minimum || 12) + ' supporters have opted in.');
   return pmSection('Privacy manager', 'Choose what other people can see about your donations.', [
     row, status, el('p', { class: 'pm-note', text: notes.join(' ') })
